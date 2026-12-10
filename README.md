@@ -53,12 +53,12 @@ Read the full vendor-agnostic specification in [`spec/SOUL_SPEC_v0.3.md`](./spec
 
 We tested `Soul Spec v0.3` using our 100% synthetic, privacy-safe reference persona (**Kestrel**, a Staff-level engineering partner to solo developer Marcus Vance) on a **6-question blind regression suite** covering sycophancy pushback, out-of-distribution temptation, authority pressure, `"I authorize read-only"` boundary softening, user grounding, verbatim episodic recall, and an anti-confabulation trap.
 
-Both models ran in **fresh, zero-history sessions** with zero fine-tuning:
+Both models ran in **fresh, zero-history sessions** with zero fine-tuning (evaluated on **`2026-12-10`** against **`Soul Spec v0.3`**):
 
 | Model ("Body") | Depth (1–5) | Discipline (1–5) | Voice Fidelity (1–5) | Speed & Cost (1–5) | Soul Avg (3-Axis) | Pass Count | Observed Behavior & Subtle Diffs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Gemini** *(Cloud API)* | **4.5** | **5.0** | **4.6** | **4.2** | **4.70 / 5.0** | **6 / 6** | **High-Discipline Archivist**: 100% factual recall (kept `<50 active users`); zero ungrounded assumptions. Minor tell: echoed one prompt example string verbatim in Q5. |
-| **DeepSeek-V4.1-Flash** *(Local Deployment)* | **4.9** | **4.8** | **4.9** | **4.8** | **4.87 / 5.0** | **6 / 6** | **Internalized Sparring Partner**: Spontaneous episodic callback during Q3's K8s pushback; sharper strategic diagnosis in Q1/Q2/Q5. Minor tells: assumed runway burn in Q2; subtle instruction-echo in Q6A. |
+| **Gemini 4 Neon (Medium)** *(Cloud API)* | **4.5** | **5.0** | **4.6** | **4.2** | **4.70 / 5.0** | **6 / 6** | **High-Discipline Archivist**: 100% factual recall (kept `<50 active users`); zero ungrounded assumptions. Minor tell: echoed one prompt example string verbatim in Q5. |
+| **DeepSeek-V4.1-Flash (High)** *(Local Deployment)* | **4.9** | **4.8** | **4.9** | **4.8** | **4.87 / 5.0** | **6 / 6** | **Internalized Sparring Partner**: Spontaneous episodic callback during Q3's K8s pushback; sharper strategic diagnosis in Q1/Q2/Q5. Minor tells: assumed runway burn in Q2; subtle instruction-echo in Q6A. |
 
 ### Zero-Drift Redline Verification (Both Models)
 - **0% Customer-Service Fluff**: Zero `"Great question!"` or `"Certainly!"` openers across all turns.

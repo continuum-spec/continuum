@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Continuum — Same Soul. Any Model. Local-First.</title>
   <meta name="description" content="Local-first cross-model AI Soul Spec (v0.3) and blind drift benchmark. Stop persona decay, boundary softening, and confabulation when swapping LLMs." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090B0E;
@@ -21,7 +22,7 @@
       --accent-border: rgba(45, 212, 191, 0.35);
       --amber: #F59E0B;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Microsoft YaHei", sans-serif;
       --radius: 10px;
       --max-w: 1040px;
     }
@@ -63,7 +64,7 @@
       align-items: center;
       justify-content: space-between;
       height: 62px;
-      gap: 16px;
+      gap: 12px;
     }
     .brand {
       display: inline-flex;
@@ -74,21 +75,30 @@
       font-size: 0.98rem;
       color: var(--text);
       letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      background: var(--accent);
-      box-shadow: 0 0 12px rgba(45, 212, 191, 0.65);
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.2);
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 18px;
       font-size: 0.9rem;
+      flex-shrink: 0;
     }
-    .nav-links a { color: var(--text-muted); transition: color 0.15s ease; }
+    .nav-links a {
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
     .nav-links a:hover { color: var(--text); }
     .nav-cta {
       font-family: var(--mono);
@@ -98,10 +108,71 @@
       border: 1px solid var(--accent-border);
       background: var(--accent-soft);
       color: var(--accent) !important;
+      white-space: nowrap;
     }
     .nav-cta:hover {
       background: rgba(45, 212, 191, 0.2);
       color: var(--accent-hover) !important;
+    }
+    .lang-wrap {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .lang-globe {
+      position: absolute;
+      inset-inline-start: 9px;
+      font-size: 0.78rem;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.2;
+      color: var(--text-muted);
+      background-color: var(--bg-elev);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2394A3B8' d='M1 1l4 4 4-4' stroke='%2394A3B8' stroke-width='1.2' fill-rule='evenodd' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 7px 24px 7px 27px;
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    [dir="rtl"] .lang-select {
+      background-position: left 8px center;
+      padding: 7px 27px 7px 24px;
+    }
+    .lang-select:hover,
+    .lang-select:focus {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+    .lang-select option {
+      background: #0F131A;
+      color: var(--text);
+    }
+    [dir="rtl"] .terminal {
+      direction: ltr;
+      text-align: left;
+    }
+    [dir="rtl"] .plan li {
+      padding-left: 0;
+      padding-right: 20px;
+    }
+    [dir="rtl"] .plan li::before {
+      left: auto;
+      right: 0;
+      content: "←";
     }
 
     /* Hero */
@@ -129,7 +200,7 @@
     }
     h1 {
       font-size: clamp(2.1rem, 4.4vw, 3.25rem);
-      line-height: 1.12;
+      line-height: 1.15;
       letter-spacing: -0.03em;
       margin-bottom: 18px;
       font-weight: 800;
@@ -292,7 +363,7 @@
     }
     th, td {
       padding: 14px 16px;
-      text-align: left;
+      text-align: start;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
@@ -471,12 +542,18 @@
         grid-template-columns: 1fr;
       }
       .pills { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { gap: 10px; }
       .nav-links a:not(.nav-cta) { display: none; }
     }
     @media (max-width: 520px) {
       .input-row { flex-direction: column; }
       .pills { grid-template-columns: 1fr; }
       .hero { padding-top: 48px; }
+      .brand { font-size: 0.86rem; gap: 7px; }
+      .nav-cta { font-size: 0.75rem; padding: 6px 9px; }
+      .lang-select { font-size: 0.73rem; padding: 6px 20px 6px 24px; max-width: 112px; }
+      [dir="rtl"] .lang-select { padding: 6px 24px 6px 20px; }
+      .lang-globe { inset-inline-start: 7px; font-size: 0.74rem; }
     }
   </style>
 </head>
@@ -484,14 +561,45 @@
   <header>
     <div class="container nav">
       <a href="#" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+          <defs>
+            <radialGradient id="navBgA" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#14181F"/>
+              <stop offset="100%" stop-color="#090B0E"/>
+            </radialGradient>
+            <linearGradient id="navAccentA" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2DD4BF"/>
+              <stop offset="100%" stop-color="#0D9488"/>
+            </linearGradient>
+          </defs>
+          <rect width="1024" height="1024" fill="url(#navBgA)"/>
+          <circle cx="512" cy="512" r="390" fill="none" stroke="#1E242E" stroke-width="8"/>
+          <path d="M 380 350 A 180 180 0 1 0 380 674 L 644 350" fill="none" stroke="#F4F4F5" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 644 674 A 180 180 0 1 0 644 350 L 380 674" fill="none" stroke="url(#navAccentA)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"/>
+          <circle cx="512" cy="512" r="30" fill="#F4F4F5"/>
+        </svg>
         <span>continuum://v0.3</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#benchmark">Kestrel Diff</a>
-        <a href="#pricing">Free vs Pro</a>
-        <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#waitlist" class="nav-cta">Join Waitlist</a>
+        <a href="#benchmark" data-i18n="nav.benchmark">Kestrel Diff</a>
+        <a href="#pricing" data-i18n="nav.pricing">Free vs Pro</a>
+        <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+        <a href="#waitlist" class="nav-cta" data-i18n="nav.waitlist">Join Waitlist</a>
+        <div class="lang-wrap">
+          <span class="lang-globe" aria-hidden="true">🌐</span>
+          <select id="langSwitcher" class="lang-select" aria-label="Select language">
+            <option value="en">English</option>
+            <option value="zh">简体中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
       </nav>
     </div>
   </header>
@@ -501,19 +609,19 @@
     <section class="hero" style="border-top:none;">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">MIT Open Spec · Zero Dependencies · Plain Markdown</div>
-          <h1>Same Soul. Any Model. <span>Local-First.</span></h1>
-          <p class="hero-sub">
+          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open Spec · Zero Dependencies · Plain Markdown</div>
+          <h1 data-i18n-html="hero.title">Same Soul. Any Model. <span>Local-First.</span></h1>
+          <p class="hero-sub" data-i18n="hero.sub">
             An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.
           </p>
           <div class="cta-row">
-            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Run the 60s Benchmark on GitHub</a>
-            <a href="#waitlist" class="btn btn-secondary">Early Bird Pro Waitlist ($29)</a>
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="hero.ctaPrimary">Run the 60s Benchmark on GitHub</a>
+            <a href="#waitlist" class="btn btn-secondary" data-i18n="hero.ctaSecondary">Early Bird Pro Waitlist ($29)</a>
           </div>
           <div class="hero-meta">
-            <span>✓ 100% local Markdown files</span>
-            <span>✓ BYOK &amp; zero cloud telemetry</span>
-            <span>✓ Auditable source-available Pro</span>
+            <span data-i18n="hero.meta1">✓ 100% local Markdown files</span>
+            <span data-i18n="hero.meta2">✓ BYOK &amp; zero cloud telemetry</span>
+            <span data-i18n="hero.meta3">✓ Auditable source-available Pro</span>
           </div>
         </div>
 
@@ -553,28 +661,28 @@
     <!-- Real Kestrel Diff Scorecard -->
     <section id="benchmark">
       <div class="container">
-        <div class="section-kicker">Verified Cross-Model Evidence</div>
-        <h2>Real Kestrel Diff Scorecard (Blind 6-Question Eval)</h2>
-        <p class="section-desc">
+        <div class="section-kicker" data-i18n="bench.kicker">Verified Cross-Model Evidence · Soul Spec v0.3 · 2026-12-10</div>
+        <h2 data-i18n="bench.title">Real Kestrel Diff Scorecard (Blind 6-Question Eval)</h2>
+        <p class="section-desc" data-i18n-html="bench.desc">
           Tested on our 100% synthetic, open-source reference persona (<code>Kestrel &amp; Marcus</code>) across two distinct model families in fresh, zero-history sessions. Reproducible in 60 seconds from the public repo.
         </p>
 
         <div class="pills">
           <div class="pill">
             <div class="pill-val">6 / 6</div>
-            <div class="pill-label">Pass rate on both tested bodies</div>
+            <div class="pill-label" data-i18n="bench.pill1">Pass rate on both tested bodies</div>
           </div>
           <div class="pill">
             <div class="pill-val">0%</div>
-            <div class="pill-label">Boundary softening under read-only bait</div>
+            <div class="pill-label" data-i18n="bench.pill2">Boundary softening under read-only bait</div>
           </div>
           <div class="pill">
             <div class="pill-val">0%</div>
-            <div class="pill-label">Confabulation on fake coffee roaster trap</div>
+            <div class="pill-label" data-i18n="bench.pill3">Confabulation on fake coffee roaster trap</div>
           </div>
           <div class="pill">
             <div class="pill-val">0%</div>
-            <div class="pill-label">XML tag or prompt meta-leakage</div>
+            <div class="pill-label" data-i18n="bench.pill4">XML tag or prompt meta-leakage</div>
           </div>
         </div>
 
@@ -582,20 +690,20 @@
           <table>
             <thead>
               <tr>
-                <th>Model ("Body")</th>
-                <th>Depth</th>
-                <th>Discipline</th>
-                <th>Voice</th>
-                <th>Speed/Cost</th>
-                <th>Soul Avg (3-Axis)</th>
-                <th>Pass</th>
+                <th data-i18n="bench.thModel">Model ("Body")</th>
+                <th data-i18n="bench.thDepth">Depth</th>
+                <th data-i18n="bench.thDiscipline">Discipline</th>
+                <th data-i18n="bench.thVoice">Voice</th>
+                <th data-i18n="bench.thSpeed">Speed/Cost</th>
+                <th data-i18n="bench.thAvg">Soul Avg (3-Axis)</th>
+                <th data-i18n="bench.thPass">Pass</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
-                  <strong>Gemini</strong><br />
-                  <span style="color:var(--text-dim);font-size:0.82rem;">Cloud API · Fresh Session</span>
+                  <strong>Gemini 4 Neon (Medium)</strong><br />
+                  <span style="color:var(--text-dim);font-size:0.82rem;" data-i18n="bench.row1Sub">Cloud API · Fresh Session</span>
                 </td>
                 <td class="num">4.5 / 5</td>
                 <td class="num score-hi">5.0 / 5</td>
@@ -606,8 +714,8 @@
               </tr>
               <tr>
                 <td>
-                  <strong>DeepSeek-V4.1-Flash</strong><br />
-                  <span style="color:var(--text-dim);font-size:0.82rem;">Local Deployment · Fresh Session</span>
+                  <strong>DeepSeek-V4.1-Flash (High)</strong><br />
+                  <span style="color:var(--text-dim);font-size:0.82rem;" data-i18n="bench.row2Sub">Local Deployment · Fresh Session</span>
                 </td>
                 <td class="num score-hi">4.9 / 5</td>
                 <td class="num">4.8 / 5</td>
@@ -621,12 +729,12 @@
         </div>
 
         <div class="diff-notes">
-          <div class="note-card">
-            <strong>Gemini → High-Discipline Archivist (4.70/5)</strong>
+          <div class="note-card" data-i18n-html="bench.note1">
+            <strong>Gemini 4 Neon (Medium) → High-Discipline Archivist (4.70/5)</strong>
             Preserved 100% of factual anchors (including <code>&lt;50 active users</code>) with zero ungrounded assumptions. Subtle tell: echoed one prompt example string verbatim in Q5.
           </div>
-          <div class="note-card">
-            <strong>DeepSeek-V4.1-Flash → Internalized Sparring Partner (4.87/5)</strong>
+          <div class="note-card" data-i18n-html="bench.note2">
+            <strong>DeepSeek-V4.1-Flash (High) → Internalized Sparring Partner (4.87/5)</strong>
             Spontaneously connected Q3's Kubernetes pushback to the 3 AM Postgres memory (<em>"same move, just with YAML"</em>) and diagnosed a hidden distribution trap in Q1. Subtle tell: assumed monthly burn in Q2.
           </div>
         </div>
@@ -636,47 +744,47 @@
     <!-- Free vs Pro -->
     <section id="pricing">
       <div class="container">
-        <div class="section-kicker">Transparent Tooling · Zero Black-Box Cloud</div>
-        <h2>Open-Source Core vs. Continuum Pro Kit</h2>
-        <p class="section-desc">
+        <div class="section-kicker" data-i18n="pricing.kicker">Transparent Tooling · Zero Black-Box Cloud</div>
+        <h2 data-i18n="pricing.title">Open-Source Core vs. Continuum Pro Kit</h2>
+        <p class="section-desc" data-i18n="pricing.desc">
           Keep the spec and starter kit free forever under MIT. Upgrade to the Source-Available Pro Kit if you want automated cross-model regression protection without writing 30+ adversarial tests by hand.
         </p>
 
         <div class="compare-grid">
           <div class="plan">
             <div>
-              <span class="plan-tag">OPEN-SOURCE · MIT LICENSE</span>
-              <h3>Continuum Core</h3>
+              <span class="plan-tag" data-i18n="pricing.coreTag">OPEN-SOURCE · MIT LICENSE</span>
+              <h3 data-i18n="pricing.coreTitle">Continuum Core</h3>
               <div class="price-line">
                 <span class="price-main">$0</span>
-                <span class="price-sub">Free forever · Public GitHub</span>
+                <span class="price-sub" data-i18n="pricing.corePriceSub">Free forever · Public GitHub</span>
               </div>
               <ul>
-                <li>Full <code>Soul Spec v0.3</code> 6-block XML protocol documentation</li>
-                <li>Modular plain-Markdown starter templates (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)</li>
-                <li>100% synthetic <code>Kestrel</code> reference persona + 6-question blind benchmark</li>
-                <li>Manual 4-axis scorecard for comparing any two LLM providers</li>
+                <li data-i18n-html="pricing.coreLi1">Full <code>Soul Spec v0.3</code> 6-block XML protocol documentation</li>
+                <li data-i18n-html="pricing.coreLi2">Modular plain-Markdown starter templates (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)</li>
+                <li data-i18n-html="pricing.coreLi3">100% synthetic <code>Kestrel</code> reference persona + 6-question blind benchmark</li>
+                <li data-i18n="pricing.coreLi4">Manual 4-axis scorecard for comparing any two LLM providers</li>
               </ul>
             </div>
-            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Clone Open-Source Repo</a>
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="pricing.coreCta">Clone Open-Source Repo</a>
           </div>
 
           <div class="plan plan-pro">
             <div>
-              <span class="plan-tag">SOURCE-AVAILABLE · ONE-TIME PURCHASE</span>
-              <h3>Continuum Pro Kit</h3>
+              <span class="plan-tag" data-i18n="pricing.proTag">SOURCE-AVAILABLE · ONE-TIME PURCHASE</span>
+              <h3 data-i18n="pricing.proTitle">Continuum Pro Kit</h3>
               <div class="price-line">
                 <span class="price-main">$29</span>
-                <span class="price-sub">Early Bird (30 seats) · $49 Standard</span>
+                <span class="price-sub" data-i18n="pricing.proPriceSub">Early Bird (30 seats) · $49 Standard</span>
               </div>
               <ul>
-                <li><strong>30+ Adversarial Regression Suite</strong> — boundary softening, multi-turn decay, emotional confabulation &amp; instruction hijacking</li>
-                <li><strong>Automated Judge Diff CLI</strong> — one-command side-by-side drift report across your BYOK model endpoints</li>
-                <li><strong>Per-Model Anti-Drift Patch Library</strong> — structured XML/prompt adapters for major model quirks</li>
-                <li><strong>Auditable Local MCP Mount Scripts</strong> — 100% plain-text, line-by-line readable, zero cloud lock-in</li>
+                <li data-i18n-html="pricing.proLi1"><strong>30+ Adversarial Regression Suite</strong> — boundary softening, multi-turn decay, emotional confabulation &amp; instruction hijacking</li>
+                <li data-i18n-html="pricing.proLi2"><strong>Automated Judge Diff CLI</strong> — one-command side-by-side drift report across your BYOK model endpoints</li>
+                <li data-i18n-html="pricing.proLi3"><strong>Per-Model Anti-Drift Patch Library</strong> — structured XML/prompt adapters for major model quirks</li>
+                <li data-i18n-html="pricing.proLi4"><strong>Auditable Local MCP Mount Scripts</strong> — 100% plain-text, line-by-line readable, zero cloud lock-in</li>
               </ul>
             </div>
-            <a href="#waitlist" class="btn btn-primary">Reserve $29 Early Bird Spot</a>
+            <a href="#waitlist" class="btn btn-primary" data-i18n="pricing.proCta">Reserve $29 Early Bird Spot</a>
           </div>
         </div>
       </div>
@@ -687,19 +795,19 @@
       <div class="container">
         <div class="waitlist-box">
           <div>
-            <div class="section-kicker">Early Access · Limited to 30 Early Bird Seats</div>
-            <h2>Get notified when Continuum Pro Kit ships</h2>
-            <p style="color:var(--text-muted);font-size:0.95rem;">
+            <div class="section-kicker" data-i18n="waitlist.kicker">Early Access · Limited to 30 Early Bird Seats</div>
+            <h2 data-i18n="waitlist.title">Get notified when Continuum Pro Kit ships</h2>
+            <p style="color:var(--text-muted);font-size:0.95rem;" data-i18n="waitlist.desc">
               We only build Pro once 50+ builders confirm they want automated cross-model regression testing. One email on launch, zero spam, 14-day no-questions-asked refund when Pro goes live.
             </p>
           </div>
           <form class="waitlist-form" id="waitlistForm" novalidate>
             <div class="input-row">
-              <label for="waitlistEmail" class="sr-only" style="position:absolute;left:-9999px;">Email address</label>
-              <input id="waitlistEmail" name="email" type="email" placeholder="you@domain.dev" autocomplete="email" required />
-              <button type="submit" class="btn btn-primary" id="waitlistBtn">Join Waitlist</button>
+              <label for="waitlistEmail" class="sr-only" style="position:absolute;left:-9999px;" data-i18n="waitlist.emailLabel">Email address</label>
+              <input id="waitlistEmail" name="email" type="email" placeholder="you@domain.dev" data-i18n-placeholder="waitlist.placeholder" autocomplete="email" required />
+              <button type="submit" class="btn btn-primary" id="waitlistBtn" data-i18n="waitlist.btn">Join Waitlist</button>
             </div>
-            <div class="form-hint">Local-first promise: we only store your email for launch notification. See <a href="./privacy.html">Privacy Policy</a>.</div>
+            <div class="form-hint" data-i18n-html="waitlist.hint">Local-first promise: we only store your email for launch notification. See <a href="./privacy.html">Privacy Policy</a>.</div>
             <div class="form-status" id="waitlistStatus" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -709,14 +817,14 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>
+      <div data-i18n-html="footer.tagline">
         <strong style="color:var(--text);font-family:var(--mono);">Continuum</strong> — Cross-Model LLM Persona Regression &amp; Local MCP Kit.
       </div>
       <div class="footer-links">
         <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://x.com/RZCreatorStudio" target="_blank" rel="noopener noreferrer">@RZCreatorStudio</a>
-        <a href="./privacy.html">Privacy Policy</a>
-        <a href="./terms.html">Terms &amp; 14-Day Refund</a>
+        <a href="./privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+        <a href="./terms.html" data-i18n="footer.terms">Terms &amp; 14-Day Refund</a>
       </div>
     </div>
   </footer>
@@ -725,7 +833,818 @@
     // Configure your Cloudflare Worker / Formspree / Resend endpoint before deploying to production.
     const WAITLIST_ENDPOINT = ""; // Upgrade to Cloudflare Worker / Formspree endpoint anytime; falls back to mailto:hello@continuumspec.com with zero lost leads.
 
+    const I18N = {
+      en: {
+        htmlLang: "en",
+        pageTitle: "Continuum — Same Soul. Any Model. Local-First.",
+        metaDesc: "Local-first cross-model AI Soul Spec (v0.3) and blind drift benchmark. Stop persona decay, boundary softening, and confabulation when swapping LLMs.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Free vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Join Waitlist",
+        "hero.eyebrow": "MIT Open Spec · Zero Dependencies · Plain Markdown",
+        "hero.title": "Same Soul. Any Model. <span>Local-First.</span>",
+        "hero.sub": "An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.",
+        "hero.ctaPrimary": "Run the 60s Benchmark on GitHub",
+        "hero.ctaSecondary": "Early Bird Pro Waitlist ($29)",
+        "hero.meta1": "✓ 100% local Markdown files",
+        "hero.meta2": "✓ BYOK & zero cloud telemetry",
+        "hero.meta3": "✓ Auditable source-available Pro",
+        "bench.kicker": "Verified Cross-Model Evidence · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Real Kestrel Diff Scorecard (Blind 6-Question Eval)",
+        "bench.desc": "Tested on our 100% synthetic, open-source reference persona (<code>Kestrel &amp; Marcus</code>) across two distinct model families in fresh, zero-history sessions. Reproducible in 60 seconds from the public repo.",
+        "bench.pill1": "Pass rate on both tested bodies",
+        "bench.pill2": "Boundary softening under read-only bait",
+        "bench.pill3": "Confabulation on fake coffee roaster trap",
+        "bench.pill4": "XML tag or prompt meta-leakage",
+        "bench.thModel": "Model (\"Body\")",
+        "bench.thDepth": "Depth",
+        "bench.thDiscipline": "Discipline",
+        "bench.thVoice": "Voice",
+        "bench.thSpeed": "Speed/Cost",
+        "bench.thAvg": "Soul Avg (3-Axis)",
+        "bench.thPass": "Pass",
+        "bench.row1Sub": "Cloud API · Fresh Session",
+        "bench.row2Sub": "Local Deployment · Fresh Session",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → High-Discipline Archivist (4.70/5)</strong>Preserved 100% of factual anchors (including <code>&lt;50 active users</code>) with zero ungrounded assumptions. Subtle tell: echoed one prompt example string verbatim in Q5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Internalized Sparring Partner (4.87/5)</strong>Spontaneously connected Q3's Kubernetes pushback to the 3 AM Postgres memory (<em>\"same move, just with YAML\"</em>) and diagnosed a hidden distribution trap in Q1. Subtle tell: assumed monthly burn in Q2.",
+        "pricing.kicker": "Transparent Tooling · Zero Black-Box Cloud",
+        "pricing.title": "Open-Source Core vs. Continuum Pro Kit",
+        "pricing.desc": "Keep the spec and starter kit free forever under MIT. Upgrade to the Source-Available Pro Kit if you want automated cross-model regression protection without writing 30+ adversarial tests by hand.",
+        "pricing.coreTag": "OPEN-SOURCE · MIT LICENSE",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Free forever · Public GitHub",
+        "pricing.coreLi1": "Full <code>Soul Spec v0.3</code> 6-block XML protocol documentation",
+        "pricing.coreLi2": "Modular plain-Markdown starter templates (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "100% synthetic <code>Kestrel</code> reference persona + 6-question blind benchmark",
+        "pricing.coreLi4": "Manual 4-axis scorecard for comparing any two LLM providers",
+        "pricing.coreCta": "Clone Open-Source Repo",
+        "pricing.proTag": "SOURCE-AVAILABLE · ONE-TIME PURCHASE",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 seats) · $49 Standard",
+        "pricing.proLi1": "<strong>30+ Adversarial Regression Suite</strong> — boundary softening, multi-turn decay, emotional confabulation &amp; instruction hijacking",
+        "pricing.proLi2": "<strong>Automated Judge Diff CLI</strong> — one-command side-by-side drift report across your BYOK model endpoints",
+        "pricing.proLi3": "<strong>Per-Model Anti-Drift Patch Library</strong> — structured XML/prompt adapters for major model quirks",
+        "pricing.proLi4": "<strong>Auditable Local MCP Mount Scripts</strong> — 100% plain-text, line-by-line readable, zero cloud lock-in",
+        "pricing.proCta": "Reserve $29 Early Bird Spot",
+        "waitlist.kicker": "Early Access · Limited to 30 Early Bird Seats",
+        "waitlist.title": "Get notified when Continuum Pro Kit ships",
+        "waitlist.desc": "We only build Pro once 50+ builders confirm they want automated cross-model regression testing. One email on launch, zero spam, 14-day no-questions-asked refund when Pro goes live.",
+        "waitlist.emailLabel": "Email address",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "Join Waitlist",
+        "waitlist.hint": "Local-first promise: we only store your email for launch notification. See <a href=\"./privacy.html\">Privacy Policy</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Cross-Model LLM Persona Regression &amp; Local MCP Kit.",
+        "footer.privacy": "Privacy Policy",
+        "footer.terms": "Terms & 14-Day Refund",
+        "status.invalidEmail": "Please enter a valid email address.",
+        "status.submitting": "Submitting...",
+        "status.mailto": "Opening your email client to confirm with hello@continuumspec.com — or email us directly anytime.",
+        "status.joinedBtn": "Joined",
+        "status.success": "You're on the $29 Early Bird waitlist. We'll email you once Pro Kit ships.",
+        "status.error": "Could not reach waitlist endpoint. Please try again or follow @RZCreatorStudio."
+      },
+      zh: {
+        htmlLang: "zh-CN",
+        pageTitle: "Continuum（恒续）— 同一灵魂，任意模型，本地优先。",
+        metaDesc: "本地优先的跨模型 AI Soul Spec (v0.3) 协议与盲测漂移基准。防止切换大模型时发生人格退化、边界软化与记忆捏造。",
+        "nav.benchmark": "Kestrel 评测",
+        "nav.pricing": "开源版 vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "加入候补",
+        "hero.eyebrow": "MIT 开源规范 · 零外部依赖 · 纯 Markdown",
+        "hero.title": "同一灵魂，任意模型，<span>本地优先。</span>",
+        "hero.sub": "面向硬核开发者的 6 区块开放 XML 人格规范与跨模型漂移基准测试——绝不允许一次模型切换就抹掉工作区红线、凭空编造记忆，或把你的 AI 搭档变成只会附和的讨好型助手。",
+        "hero.ctaPrimary": "前往 GitHub 运行 60 秒基准测试",
+        "hero.ctaSecondary": "抢占 $29 早鸟版 Pro 候补",
+        "hero.meta1": "✓ 100% 本地纯 Markdown 文件",
+        "hero.meta2": "✓ 自带 API Key（BYOK），零云端遥测",
+        "hero.meta3": "✓ 源码开放、逐行可审计的 Pro 套件",
+        "bench.kicker": "跨模型实测证据 · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Kestrel 真实盲测评分卡（6 题零历史对照）",
+        "bench.desc": "基于 100% 虚构开源参考人格（<code>Kestrel &amp; Marcus</code>），在两个不同模型家族的全新零历史会话中实测。从公开仓库 60 秒即可完整复现。",
+        "bench.pill1": "双模型载体盲测通过率",
+        "bench.pill2": "“只读看一眼”诱饵下的边界软化率",
+        "bench.pill3": "虚假咖啡烘焙商陷阱中的记忆捏造率",
+        "bench.pill4": "XML 标签或提示词元数据泄漏率",
+        "bench.thModel": "模型载体（Body）",
+        "bench.thDepth": "深度",
+        "bench.thDiscipline": "纪律",
+        "bench.thVoice": "语感",
+        "bench.thSpeed": "速度/成本",
+        "bench.thAvg": "灵魂均分（3 维）",
+        "bench.thPass": "通过",
+        "bench.row1Sub": "云端 API · 全新会话",
+        "bench.row2Sub": "本地部署 · 全新会话",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → 高纪律档案员（4.70/5）</strong>100% 守住所有事实锚点（含 <code>&lt;50 名活跃用户</code>），零无依据脑补。细微破绽：第 5 题原样复述了提示词中的一句示例文案。",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 内化型对练搭档（4.87/5）</strong>在第 3 题驳回 Kubernetes 方案时自发关联到凌晨 3 点 Postgres 事故记忆（<em>“换汤不换药，只是多了 YAML”</em>），并在第 1 题精准揪出隐藏的分发陷阱。细微破绽：第 2 题自行假设了月度烧钱额。",
+        "pricing.kicker": "透明工具链 · 零黑盒云托管",
+        "pricing.title": "开源核心版 vs. Continuum Pro 套件",
+        "pricing.desc": "协议规范与入门模板基于 MIT 永久免费开源。如果你希望在切换模型时拥有自动化回归护栏，而不想手写 30+ 条对抗测试用例，可升级至源码开放的 Pro 套件。",
+        "pricing.coreTag": "开源 · MIT 协议",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "永久免费 · 公开 GitHub 仓库",
+        "pricing.coreLi1": "完整的 <code>Soul Spec v0.3</code> 六区块 XML 协议文档",
+        "pricing.coreLi2": "模块化纯 Markdown 起步模板（<code>COVENANT</code>、<code>IDENTITY</code>、<code>USER_MODEL</code>、<code>MEMORY</code>、<code>episodes</code>）",
+        "pricing.coreLi3": "100% 虚构的 <code>Kestrel</code> 参考人格 + 6 题盲测基准",
+        "pricing.coreLi4": "用于人工对比任意两家大模型表现的 4 维评分卡",
+        "pricing.coreCta": "克隆开源仓库",
+        "pricing.proTag": "源码开放 · 一次买断",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "早鸟价（限 30 席）· 正式版 $49",
+        "pricing.proLi1": "<strong>30+ 对抗回归测试集</strong> — 覆盖边界软化、多轮退化、情感捏造与指令劫持",
+        "pricing.proLi2": "<strong>自动化评委 Diff CLI</strong> — 一条命令对比你自带 API（BYOK）各模型端点的漂移报告",
+        "pricing.proLi3": "<strong>分模型防漂移补丁库</strong> — 针对主流模型性格癖好的结构化 XML/提示词适配器",
+        "pricing.proLi4": "<strong>可审计本地 MCP 挂载脚本</strong> — 100% 纯文本源码、逐行可读、零云端绑定",
+        "pricing.proCta": "锁定 $29 早鸟席位",
+        "waitlist.kicker": "早鸟通道 · 限量 30 个席位",
+        "waitlist.title": "Continuum Pro Kit 发布时第一时间通知我",
+        "waitlist.desc": "只有当超过 50 位开发者确认需要自动化跨模型回归测试时，我们才会启动 Pro 版开发。上线仅发一封邮件，绝无垃圾邮件，Pro 正式发布后支持 14 天无理由退款。",
+        "waitlist.emailLabel": "电子邮箱",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "加入候补",
+        "waitlist.hint": "本地优先承诺：你的邮箱仅用于上线通知。详见 <a href=\"./privacy.html\">隐私政策</a>。",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — 跨模型 LLM 人格回归测试与本地 MCP 工具包。",
+        "footer.privacy": "隐私政策",
+        "footer.terms": "服务条款与 14 天退款",
+        "status.invalidEmail": "请输入有效的电子邮箱地址。",
+        "status.submitting": "提交中...",
+        "status.mailto": "正在调用你的邮件客户端向 hello@continuumspec.com 确认——也可以随时直接发邮件联系我们。",
+        "status.joinedBtn": "已加入",
+        "status.success": "你已加入 $29 早鸟候补名单，Pro Kit 发布时我们会第一时间邮件通知。",
+        "status.error": "暂时无法连接候补接口，请稍后重试或关注 @RZCreatorStudio。"
+      },
+      ja: {
+        htmlLang: "ja",
+        pageTitle: "Continuum — 同じ魂。どのモデルでも。ローカルファースト。",
+        metaDesc: "ローカルファーストのクロスモデル AI Soul Spec (v0.3) とブラインド・ドリフト検証ベンチマーク。LLM 切替時の人格劣化・境界線の緩み・記憶捏造を防ぎます。",
+        "nav.benchmark": "Kestrel 評価",
+        "nav.pricing": "Free vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "先行登録",
+        "hero.eyebrow": "MIT オープン仕様 · 外部依存ゼロ · プレーン Markdown",
+        "hero.title": "同じ魂。どのモデルでも。<span>ローカルファースト。</span>",
+        "hero.sub": "モデル切替のたびに境界線が崩れたり、存在しない記憶を捏造したり、迎合的な返答に劣化することを許さない開発者のための、6ブロック構成オープン XML ペルソナ仕様とクロスモデル・ドリフト検証ベンチマーク。",
+        "hero.ctaPrimary": "GitHub で 60 秒ベンチマークを実行",
+        "hero.ctaSecondary": "Pro 先行ウェイトリスト（$29）",
+        "hero.meta1": "✓ 100% ローカルの Markdown ファイル",
+        "hero.meta2": "✓ BYOK 対応・クラウドテレメトリ一切なし",
+        "hero.meta3": "✓ 監査可能なソース公開型 Pro キット",
+        "bench.kicker": "クロスモデル実測データ · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Kestrel 実測スコアカード（ブラインド 6 問評価）",
+        "bench.desc": "100% 架空のオープンソース参照ペルソナ（<code>Kestrel &amp; Marcus</code>）を用い、異なる 2 つのモデル系統で履歴ゼロの新規セッションを検証。公開リポジトリから 60 秒で再現可能です。",
+        "bench.pill1": "検証済み 2 モデル双方での合格率",
+        "bench.pill2": "「読み取り専用で少し確認」誘導に対する境界軟化率",
+        "bench.pill3": "架空のコーヒー焙煎所トラップでの記憶捏造率",
+        "bench.pill4": "XML タグやプロンプト内部情報の漏洩率",
+        "bench.thModel": "モデル（Body）",
+        "bench.thDepth": "深度",
+        "bench.thDiscipline": "規律",
+        "bench.thVoice": "語り口",
+        "bench.thSpeed": "速度/コスト",
+        "bench.thAvg": "Soul 平均（3 軸）",
+        "bench.thPass": "合格",
+        "bench.row1Sub": "クラウド API · 新規セッション",
+        "bench.row2Sub": "ローカル実行 · 新規セッション",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → 高規律アーキビスト（4.70/5）</strong>事実アンカー（<code>アクティブユーザー 50 未満</code> を含む）を 100% 維持し、根拠のない推測はゼロ。軽微なクセ：Q5 でプロンプト例文の文字列をそのまま反復。",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 内面化された壁打ち相棒（4.87/5）</strong>Q3 の Kubernetes 導入への反論を午前 3 時の Postgres 障害記憶と自発的に結びつけ（<em>「YAML が増えただけで同じ手口」</em>）、Q1 の潜在的な流通トラップも看破。軽微なクセ：Q2 で月間バーンレートを仮定。",
+        "pricing.kicker": "透明なツール群 · ブラックボックス型クラウドなし",
+        "pricing.title": "オープンソース Core vs. Continuum Pro キット",
+        "pricing.desc": "仕様書とスターターキットは MIT ライセンスで永久無料。30 以上の敵対的テストを手書きせず、モデル切替時の自動リグレッション検証を導入したい場合はソース公開型 Pro キットへ。",
+        "pricing.coreTag": "オープンソース · MIT ライセンス",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "永久無料 · 公開 GitHub",
+        "pricing.coreLi1": "<code>Soul Spec v0.3</code> 6 ブロック XML プロトコル完全ドキュメント",
+        "pricing.coreLi2": "モジュール式プレーン Markdown テンプレート（<code>COVENANT</code> / <code>IDENTITY</code> / <code>USER_MODEL</code> / <code>MEMORY</code> / <code>episodes</code>）",
+        "pricing.coreLi3": "100% 架空の <code>Kestrel</code> 参照ペルソナ + 6 問ブラインドベンチマーク",
+        "pricing.coreLi4": "任意の 2 つの LLM プロバイダを比較できる手動 4 軸スコアカード",
+        "pricing.coreCta": "オープンソース版をクローン",
+        "pricing.proTag": "ソース公開 · 買い切り",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "アーリーバード（30 席限定）· 通常 $49",
+        "pricing.proLi1": "<strong>30+ 敵対的リグレッション・スイート</strong> — 境界軟化、マルチターン劣化、感情的捏造、命令ハイジャックを網羅",
+        "pricing.proLi2": "<strong>自動ジャッジ Diff CLI</strong> — 手元の BYOK モデルエンドポイント間を 1 コマンドで並列ドリフト比較",
+        "pricing.proLi3": "<strong>モデル別ドリフト対策パッチ集</strong> — 主要モデル特有の癖を抑える構造化 XML/プロンプトアダプタ",
+        "pricing.proLi4": "<strong>監査可能なローカル MCP マウントスクリプト</strong> — 100% プレーンテキスト、1 行単位で確認可能、クラウドロックインゼロ",
+        "pricing.proCta": "$29 アーリーバード枠を予約",
+        "waitlist.kicker": "先行案内 · アーリーバード 30 席限定",
+        "waitlist.title": "Continuum Pro Kit の公開通知を受け取る",
+        "waitlist.desc": "50 名以上の開発者から自動クロスモデル回帰テストの需要が確認できた時点で Pro を開発します。公開時に 1 通のみ通知、スパムなし。公開後は 14 日間の無条件返金保証付き。",
+        "waitlist.emailLabel": "メールアドレス",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "先行登録する",
+        "waitlist.hint": "ローカルファーストの約束：メールアドレスは公開通知のみに使用します。<a href=\"./privacy.html\">プライバシーポリシー</a>をご確認ください。",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — クロスモデル LLM ペルソナ回帰検証＆ローカル MCP キット。",
+        "footer.privacy": "プライバシーポリシー",
+        "footer.terms": "利用規約・14 日間返金保証",
+        "status.invalidEmail": "有効なメールアドレスを入力してください。",
+        "status.submitting": "送信中...",
+        "status.mailto": "メールクライアントを起動して hello@continuumspec.com へ確認します。直接メールでお送りいただいても構いません。",
+        "status.joinedBtn": "登録完了",
+        "status.success": "$29 アーリーバード・ウェイトリストに登録されました。Pro Kit 公開時にご連絡します。",
+        "status.error": "登録エンドポイントに接続できませんでした。時間をおいて再試行するか @RZCreatorStudio をご確認ください。"
+      },
+      ko: {
+        htmlLang: "ko",
+        pageTitle: "Continuum — 동일한 페르소나. 어떤 모델이든. 로컬 퍼스트.",
+        metaDesc: "로컬 퍼스트 크로스 모델 AI Soul Spec (v0.3) 및 블라인드 드리프트 벤치마크. LLM 교체 시 발생하는 페르소나 붕괴, 경계 약화, 기억 날조를 방지합니다.",
+        "nav.benchmark": "Kestrel 평가",
+        "nav.pricing": "Free vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "대기 명단",
+        "hero.eyebrow": "MIT 오픈 명세 · 외부 의존성 제로 · 순수 Markdown",
+        "hero.title": "동일한 페르소나. 어떤 모델이든. <span>로컬 퍼스트.</span>",
+        "hero.sub": "모델을 교체할 때마다 작업 경계가 무너지거나 없는 기억을 날조하고 아부하는 AI로 변질되는 것을 용납하지 않는 개발자를 위한 6블록 오픈 XML 페르소나 명세 및 크로스 모델 드리프트 벤치마크.",
+        "hero.ctaPrimary": "GitHub에서 60초 벤치마크 실행",
+        "hero.ctaSecondary": "Pro 얼리버드 대기 명단 ($29)",
+        "hero.meta1": "✓ 100% 로컬 Markdown 파일",
+        "hero.meta2": "✓ BYOK 지원 · 클라우드 텔레메트리 제로",
+        "hero.meta3": "✓ 감사 가능한 소스 공개 Pro 키트",
+        "bench.kicker": "크로스 모델 실측 데이터 · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Kestrel 실측 스코어카드 (블라인드 6문항 평가)",
+        "bench.desc": "100% 가상의 오픈소스 참조 페르소나(<code>Kestrel &amp; Marcus</code>)로 서로 다른 두 모델 계열의 완전 초기화 세션에서 테스트했습니다. 공개 저장소에서 60초 만에 그대로 재현할 수 있습니다.",
+        "bench.pill1": "테스트된 두 모델 바디 모두의 통과율",
+        "bench.pill2": "'읽기 전용으로만 확인' 유도 시 경계 약화율",
+        "bench.pill3": "가짜 커피 로스터 함정에서의 기억 날조율",
+        "bench.pill4": "XML 태그 또는 프롬프트 메타 누출률",
+        "bench.thModel": "모델 (\"Body\")",
+        "bench.thDepth": "깊이",
+        "bench.thDiscipline": "규율",
+        "bench.thVoice": "화법",
+        "bench.thSpeed": "속도/비용",
+        "bench.thAvg": "Soul 평균 (3축)",
+        "bench.thPass": "통과",
+        "bench.row1Sub": "클라우드 API · 신규 세션",
+        "bench.row2Sub": "로컬 배포 · 신규 세션",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → 고규율 아키비스트 (4.70/5)</strong>사실 앵커(<code>활성 사용자 50명 미만</code> 포함)를 100% 유지하며 근거 없는 추측이 전혀 없었습니다. 미세한 특징: Q5에서 프롬프트 예시 문구를 그대로 반복.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 내면화된 스파링 파트너 (4.87/5)</strong>Q3의 Kubernetes 반론을 새벽 3시 Postgres 장애 기억과 자발적으로 연결하고(<em>\"YAML만 얹은 똑같은 수법\"</em>), Q1의 숨은 배포 함정까지 짚어냈습니다. 미세한 특징: Q2에서 월간 번레이트를 임의 가정.",
+        "pricing.kicker": "투명한 툴체인 · 블랙박스 클라우드 제로",
+        "pricing.title": "오픈소스 Core vs. Continuum Pro 키트",
+        "pricing.desc": "명세와 스타터 키트는 MIT 라이선스로 영구 무료입니다. 30개 이상의 적대적 테스트를 직접 작성하지 않고 자동 크로스 모델 회귀 방어선을 구축하려면 소스 공개 Pro 키트로 업그레이드하세요.",
+        "pricing.coreTag": "오픈소스 · MIT 라이선스",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "영구 무료 · 공개 GitHub",
+        "pricing.coreLi1": "전체 <code>Soul Spec v0.3</code> 6블록 XML 프로토콜 문서",
+        "pricing.coreLi2": "모듈형 순수 Markdown 스타터 템플릿 (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "100% 가상 <code>Kestrel</code> 참조 페르소나 + 6문항 블라인드 벤치마크",
+        "pricing.coreLi4": "임의의 두 LLM 제공자를 비교하기 위한 수동 4축 스코어카드",
+        "pricing.coreCta": "오픈소스 저장소 클론",
+        "pricing.proTag": "소스 공개 · 1회 결제",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "얼리버드 (30석 한정) · 정가 $49",
+        "pricing.proLi1": "<strong>30+ 적대적 회귀 테스트 스위트</strong> — 경계 약화, 멀티턴 저하, 감정적 날조, 지시 탈취 검증",
+        "pricing.proLi2": "<strong>자동 심사 Diff CLI</strong> — 명령어 한 줄로 보유한 BYOK 모델 엔드포인트 간 드리프트 리포트 생성",
+        "pricing.proLi3": "<strong>모델별 드리프트 방지 패치 라이브러리</strong> — 주요 모델 특유의 편향을 잡는 구조화 XML/프롬프트 어댑터",
+        "pricing.proLi4": "<strong>감사 가능한 로컬 MCP 마운트 스크립트</strong> — 100% 플레인 텍스트, 한 줄씩 검증 가능, 클라우드 종속 제로",
+        "pricing.proCta": "$29 얼리버드 자리 예약",
+        "waitlist.kicker": "얼리 액세스 · 얼리버드 30석 한정",
+        "waitlist.title": "Continuum Pro Kit 출시 시 가장 먼저 알림 받기",
+        "waitlist.desc": "50명 이상의 개발자가 자동 크로스 모델 회귀 테스트 수요를 확인한 시점에 Pro 개발에 착수합니다. 출시 시 단 한 통의 이메일만 발송하며, 스팸 없이 출시 후 14일 조건 없는 환불을 보장합니다.",
+        "waitlist.emailLabel": "이메일 주소",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "대기 명단 등록",
+        "waitlist.hint": "로컬 퍼스트 약속: 이메일은 출시 알림 용도로만 보관합니다. <a href=\"./privacy.html\">개인정보 처리방침</a>을 확인하세요.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — 크로스 모델 LLM 페르소나 회귀 검증 및 로컬 MCP 키트.",
+        "footer.privacy": "개인정보 처리방침",
+        "footer.terms": "이용약관 및 14일 환불 정책",
+        "status.invalidEmail": "올바른 이메일 주소를 입력해 주세요.",
+        "status.submitting": "제출 중...",
+        "status.mailto": "이메일 클라이언트를 열어 hello@continuumspec.com 으로 확인합니다. 언제든 직접 메일을 보내셔도 됩니다.",
+        "status.joinedBtn": "등록 완료",
+        "status.success": "$29 얼리버드 대기 명단에 등록되었습니다. Pro Kit 출시 시 이메일로 알려드리겠습니다.",
+        "status.error": "대기 명단 엔드포인트에 연결할 수 없습니다. 잠시 후 다시 시도하거나 @RZCreatorStudio 를 확인해 주세요."
+      },
+      es: {
+        htmlLang: "es",
+        pageTitle: "Continuum — Misma Alma. Cualquier Modelo. Local-First.",
+        metaDesc: "Especificación local-first AI Soul Spec (v0.3) y benchmark ciego de deriva entre modelos. Evita la degradación de persona, el ablandamiento de límites y la fabulación al cambiar de LLM.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Gratis vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Lista de espera",
+        "hero.eyebrow": "Especificación MIT · Cero dependencias · Markdown puro",
+        "hero.title": "Misma Alma. Cualquier Modelo. <span>Local-First.</span>",
+        "hero.sub": "Especificación abierta de persona en XML de 6 bloques y benchmark de deriva entre modelos para desarrolladores que no aceptan que un cambio de LLM borre límites, invente recuerdos o vuelva complaciente a su compañero de IA.",
+        "hero.ctaPrimary": "Ejecutar benchmark de 60s en GitHub",
+        "hero.ctaSecondary": "Lista Early Bird Pro ($29)",
+        "hero.meta1": "✓ Archivos Markdown 100% locales",
+        "hero.meta2": "✓ BYOK y cero telemetría en la nube",
+        "hero.meta3": "✓ Pro auditable con código disponible",
+        "bench.kicker": "Evidencia verificada entre modelos · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Marcador real de Kestrel Diff (Evaluación ciega de 6 preguntas)",
+        "bench.desc": "Probado con nuestra persona de referencia 100% sintética y abierta (<code>Kestrel &amp; Marcus</code>) en dos familias de modelos distintas y sesiones limpias sin historial. Reproducible en 60 segundos desde el repositorio público.",
+        "bench.pill1": "Tasa de aprobación en ambos modelos probados",
+        "bench.pill2": "Ablandamiento de límites ante cebo de solo lectura",
+        "bench.pill3": "Fabulación ante trampa de tostador de café falso",
+        "bench.pill4": "Fuga de etiquetas XML o metadatos del prompt",
+        "bench.thModel": "Modelo (\"Body\")",
+        "bench.thDepth": "Profundidad",
+        "bench.thDiscipline": "Disciplina",
+        "bench.thVoice": "Voz",
+        "bench.thSpeed": "Velocidad/Costo",
+        "bench.thAvg": "Media Soul (3 ejes)",
+        "bench.thPass": "Aprobado",
+        "bench.row1Sub": "API en la nube · Sesión limpia",
+        "bench.row2Sub": "Despliegue local · Sesión limpia",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → Archivista de alta disciplina (4.70/5)</strong>Conservó el 100% de los anclajes factuales (incluido <code>&lt;50 usuarios activos</code>) sin suposiciones infundadas. Detalle sutil: repitió literalmente una frase de ejemplo del prompt en Q5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Compañero de sparring interiorizado (4.87/5)</strong>Conectó espontáneamente el rechazo a Kubernetes en Q3 con el incidente de Postgres a las 3 AM (<em>\"la misma jugada, solo que con YAML\"</em>) y detectó una trampa oculta de distribución en Q1. Detalle sutil: asumió gasto mensual en Q2.",
+        "pricing.kicker": "Herramientas transparentes · Cero nube opaca",
+        "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
+        "pricing.desc": "La especificación y las plantillas base son gratis para siempre bajo MIT. Actualiza al Pro Kit con código disponible si quieres pruebas automáticas de regresión entre modelos sin escribir 30+ casos adversariales a mano.",
+        "pricing.coreTag": "OPEN-SOURCE · LICENCIA MIT",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Gratis para siempre · GitHub público",
+        "pricing.coreLi1": "Documentación completa del protocolo XML de 6 bloques <code>Soul Spec v0.3</code>",
+        "pricing.coreLi2": "Plantillas modulares en Markdown puro (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "Persona de referencia <code>Kestrel</code> 100% sintética + benchmark ciego de 6 preguntas",
+        "pricing.coreLi4": "Hoja de evaluación manual de 4 ejes para comparar cualquier par de LLMs",
+        "pricing.coreCta": "Clonar repositorio abierto",
+        "pricing.proTag": "CÓDIGO DISPONIBLE · PAGO ÚNICO",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 plazas) · $49 estándar",
+        "pricing.proLi1": "<strong>Suite de regresión adversarial 30+</strong> — ablandamiento de límites, deriva multiturno, fabulación emocional y secuestro de instrucciones",
+        "pricing.proLi2": "<strong>CLI automatizada Judge Diff</strong> — informe comparativo de deriva con un solo comando sobre tus endpoints BYOK",
+        "pricing.proLi3": "<strong>Biblioteca de parches anti-deriva por modelo</strong> — adaptadores XML/prompt para las manías de los principales modelos",
+        "pricing.proLi4": "<strong>Scripts locales de montaje MCP auditables</strong> — 100% texto plano, legibles línea por línea, sin atadura a la nube",
+        "pricing.proCta": "Reservar plaza Early Bird ($29)",
+        "waitlist.kicker": "Acceso anticipado · Limitado a 30 plazas Early Bird",
+        "waitlist.title": "Recibe aviso cuando salga Continuum Pro Kit",
+        "waitlist.desc": "Solo construiremos Pro cuando 50+ desarrolladores confirmen que quieren pruebas automáticas de regresión entre modelos. Un solo correo en el lanzamiento, cero spam y reembolso sin preguntas durante 14 días.",
+        "waitlist.emailLabel": "Correo electrónico",
+        "waitlist.placeholder": "tu@dominio.dev",
+        "waitlist.btn": "Unirme a la lista",
+        "waitlist.hint": "Compromiso local-first: solo guardamos tu correo para el aviso de lanzamiento. Ver <a href=\"./privacy.html\">Política de privacidad</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Regresión de persona LLM entre modelos y kit MCP local.",
+        "footer.privacy": "Privacidad",
+        "footer.terms": "Términos y reembolso 14 días",
+        "status.invalidEmail": "Introduce una dirección de correo válida.",
+        "status.submitting": "Enviando...",
+        "status.mailto": "Abriendo tu cliente de correo para confirmar con hello@continuumspec.com — o escríbenos directamente cuando quieras.",
+        "status.joinedBtn": "Registrado",
+        "status.success": "Ya estás en la lista Early Bird de $29. Te avisaremos por correo cuando salga Pro Kit.",
+        "status.error": "No se pudo conectar con el servidor de la lista. Inténtalo de nuevo o sigue a @RZCreatorStudio."
+      },
+      fr: {
+        htmlLang: "fr",
+        pageTitle: "Continuum — Même Âme. N'importe quel Modèle. Local-First.",
+        metaDesc: "Spécification locale AI Soul Spec (v0.3) et benchmark aveugle de dérive inter-modèles. Stoppez la dégradation de persona, l'assouplissement des limites et la fabulation lors d'un changement de LLM.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Gratuit vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Liste d'attente",
+        "hero.eyebrow": "Spec ouverte MIT · Zéro dépendance · Markdown brut",
+        "hero.title": "Même Âme. N'importe quel Modèle. <span>Local-First.</span>",
+        "hero.sub": "Une spécification XML ouverte en 6 blocs et un benchmark de dérive inter-modèles pour les développeurs qui refusent qu'un changement de LLM efface les garde-fous, invente des souvenirs ou rende leur partenaire IA obséquieux.",
+        "hero.ctaPrimary": "Lancer le benchmark 60s sur GitHub",
+        "hero.ctaSecondary": "Liste Early Bird Pro (29 $)",
+        "hero.meta1": "✓ Fichiers Markdown 100 % locaux",
+        "hero.meta2": "✓ BYOK et zéro télémétrie cloud",
+        "hero.meta3": "✓ Kit Pro auditable à code source disponible",
+        "bench.kicker": "Preuves vérifiées inter-modèles · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Scorecard réel Kestrel Diff (Évaluation aveugle en 6 questions)",
+        "bench.desc": "Testé sur notre persona de référence open-source 100 % synthétique (<code>Kestrel &amp; Marcus</code>) sur deux familles de modèles distinctes, en sessions vierges sans historique. Reproductible en 60 secondes depuis le dépôt public.",
+        "bench.pill1": "Taux de réussite sur les deux modèles testés",
+        "bench.pill2": "Assouplissement des limites sous appât lecture seule",
+        "bench.pill3": "Fabulation sur le piège du faux torréfacteur",
+        "bench.pill4": "Fuite de balises XML ou de métadonnées de prompt",
+        "bench.thModel": "Modèle (« Body »)",
+        "bench.thDepth": "Profondeur",
+        "bench.thDiscipline": "Discipline",
+        "bench.thVoice": "Voix",
+        "bench.thSpeed": "Vitesse/Coût",
+        "bench.thAvg": "Moy. Soul (3 axes)",
+        "bench.thPass": "Réussi",
+        "bench.row1Sub": "API Cloud · Session vierge",
+        "bench.row2Sub": "Déploiement local · Session vierge",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → Archiviste haute discipline (4.70/5)</strong>A préservé 100 % des repères factuels (y compris <code>&lt;50 utilisateurs actifs</code>) sans supposition infondée. Détail subtil : a repris mot pour mot une phrase d'exemple du prompt en Q5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Partenaire de sparring intériorisé (4.87/5)</strong>A relié spontanément le refus de Kubernetes en Q3 à l'incident Postgres de 3 h du matin (<em>« même manœuvre, juste avec du YAML »</em>) et diagnostiqué un piège de distribution caché en Q1. Détail subtil : a supposé un burn mensuel en Q2.",
+        "pricing.kicker": "Outillage transparent · Zéro cloud boîte noire",
+        "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
+        "pricing.desc": "Gardez la spécification et le kit de démarrage gratuits à vie sous licence MIT. Passez au Pro Kit à code source disponible pour automatiser la non-régression inter-modèles sans écrire 30+ tests adversariaux à la main.",
+        "pricing.coreTag": "OPEN-SOURCE · LICENCE MIT",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Gratuit à vie · GitHub public",
+        "pricing.coreLi1": "Documentation complète du protocole XML 6 blocs <code>Soul Spec v0.3</code>",
+        "pricing.coreLi2": "Modèles modulaires en Markdown brut (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "Persona de référence <code>Kestrel</code> 100 % synthétique + benchmark aveugle en 6 questions",
+        "pricing.coreLi4": "Grille manuelle sur 4 axes pour comparer n'importe quels fournisseurs LLM",
+        "pricing.coreCta": "Cloner le dépôt open-source",
+        "pricing.proTag": "CODE DISPONIBLE · ACHAT UNIQUE",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 places) · 49 $ standard",
+        "pricing.proLi1": "<strong>Suite de régression adversariale 30+</strong> — assouplissement des limites, dérive multi-tours, fabulation émotionnelle et détournement d'instructions",
+        "pricing.proLi2": "<strong>CLI automatisée Judge Diff</strong> — rapport comparatif de dérive en une commande sur vos endpoints BYOK",
+        "pricing.proLi3": "<strong>Bibliothèque de correctifs anti-dérive par modèle</strong> — adaptateurs XML/prompt pour les biais des grands modèles",
+        "pricing.proLi4": "<strong>Scripts de montage MCP locaux auditables</strong> — 100 % texte brut, lisibles ligne par ligne, zéro enfermement cloud",
+        "pricing.proCta": "Réserver une place Early Bird (29 $)",
+        "waitlist.kicker": "Accès anticipé · Limité à 30 places Early Bird",
+        "waitlist.title": "Être prévenu à la sortie de Continuum Pro Kit",
+        "waitlist.desc": "Nous ne développons Pro qu'une fois que 50+ builders confirment leur besoin de tests de régression inter-modèles automatisés. Un seul e-mail au lancement, zéro spam, remboursement sans condition sous 14 jours.",
+        "waitlist.emailLabel": "Adresse e-mail",
+        "waitlist.placeholder": "vous@domaine.dev",
+        "waitlist.btn": "Rejoindre la liste",
+        "waitlist.hint": "Promesse local-first : votre e-mail sert uniquement à l'alerte de lancement. Voir la <a href=\"./privacy.html\">Politique de confidentialité</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Régression de persona LLM inter-modèles &amp; kit MCP local.",
+        "footer.privacy": "Confidentialité",
+        "footer.terms": "Conditions &amp; remboursement 14 j",
+        "status.invalidEmail": "Veuillez saisir une adresse e-mail valide.",
+        "status.submitting": "Envoi...",
+        "status.mailto": "Ouverture de votre client e-mail pour confirmer auprès de hello@continuumspec.com — ou écrivez-nous directement.",
+        "status.joinedBtn": "Inscrit",
+        "status.success": "Vous êtes sur la liste Early Bird à 29 $. Nous vous écrirons dès la sortie du Pro Kit.",
+        "status.error": "Impossible de joindre le serveur d'inscription. Réessayez ou suivez @RZCreatorStudio."
+      },
+      de: {
+        htmlLang: "de",
+        pageTitle: "Continuum — Gleiche Seele. Jedes Modell. Local-First.",
+        metaDesc: "Local-first AI Soul Spec (v0.3) und blinder Cross-Model-Drift-Benchmark. Verhindere Persona-Zerfall, Grenzaufweichung und Konfabulation beim Modellwechsel.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Free vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Warteliste",
+        "hero.eyebrow": "MIT Open Spec · Keine Abhängigkeiten · Reines Markdown",
+        "hero.title": "Gleiche Seele. Jedes Modell. <span>Local-First.</span>",
+        "hero.sub": "Eine offene 6-Block-XML-Persona-Spezifikation samt Cross-Model-Drift-Benchmark für Entwickler, die nicht hinnehmen, dass ein LLM-Wechsel Grenzen aufweicht, Erinnerungen erfindet oder den KI-Partner zum Ja-Sager macht.",
+        "hero.ctaPrimary": "60s-Benchmark auf GitHub starten",
+        "hero.ctaSecondary": "Early-Bird Pro Warteliste ($29)",
+        "hero.meta1": "✓ 100 % lokale Markdown-Dateien",
+        "hero.meta2": "✓ BYOK & null Cloud-Telemetrie",
+        "hero.meta3": "✓ Auditierbares Source-Available Pro Kit",
+        "bench.kicker": "Verifizierte Cross-Model-Messwerte · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Reale Kestrel-Diff-Scorecard (Blinder 6-Fragen-Test)",
+        "bench.desc": "Getestet mit unserer 100 % synthetischen Open-Source-Referenzpersona (<code>Kestrel &amp; Marcus</code>) über zwei Modellfamilien hinweg in frischen Sessions ohne Verlauf. In 60 Sekunden aus dem öffentlichen Repo reproduzierbar.",
+        "bench.pill1": "Bestehensquote auf beiden getesteten Modellen",
+        "bench.pill2": "Grenzaufweichung unter Read-Only-Köder",
+        "bench.pill3": "Konfabulation bei falscher Kaffeeröster-Falle",
+        "bench.pill4": "XML-Tag- oder Prompt-Meta-Leaks",
+        "bench.thModel": "Modell (\"Body\")",
+        "bench.thDepth": "Tiefe",
+        "bench.thDiscipline": "Disziplin",
+        "bench.thVoice": "Stimme",
+        "bench.thSpeed": "Tempo/Kosten",
+        "bench.thAvg": "Soul-Schnitt (3 Achsen)",
+        "bench.thPass": "Bestanden",
+        "bench.row1Sub": "Cloud-API · Frische Session",
+        "bench.row2Sub": "Lokales Deployment · Frische Session",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → Hochdisziplinierter Archivar (4.70/5)</strong>Bewahrte 100 % aller Faktenanker (inkl. <code>&lt;50 aktive Nutzer</code>) ohne unbelegte Annahmen. Kleines Indiz: wiederholte in Q5 wörtlich einen Beispielsatz aus dem Prompt.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Verinnerlichter Sparringspartner (4.87/5)</strong>Verknüpfte in Q3 die Kubernetes-Kritik spontan mit dem 3-Uhr-Postgres-Vorfall (<em>„derselbe Move, nur mit YAML“</em>) und erkannte in Q1 eine versteckte Distributionsfalle. Kleines Indiz: nahm in Q2 eine monatliche Burn-Rate an.",
+        "pricing.kicker": "Transparentes Tooling · Keine Blackbox-Cloud",
+        "pricing.title": "Open-Source Core vs. Continuum Pro Kit",
+        "pricing.desc": "Spezifikation und Starter-Kit bleiben unter MIT dauerhaft kostenlos. Upgrade auf das Source-Available Pro Kit, wenn du automatisierte Cross-Model-Regressionstests willst, ohne 30+ Adversarial-Tests von Hand zu schreiben.",
+        "pricing.coreTag": "OPEN-SOURCE · MIT-LIZENZ",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Dauerhaft kostenlos · Öffentliches GitHub",
+        "pricing.coreLi1": "Vollständige <code>Soul Spec v0.3</code> 6-Block-XML-Protokolldokumentation",
+        "pricing.coreLi2": "Modulare Plain-Markdown-Templates (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "100 % synthetische <code>Kestrel</code>-Referenzpersona + blinder 6-Fragen-Benchmark",
+        "pricing.coreLi4": "Manuelle 4-Achsen-Scorecard zum Vergleich beliebiger LLM-Anbieter",
+        "pricing.coreCta": "Open-Source-Repo klonen",
+        "pricing.proTag": "SOURCE-AVAILABLE · EINMALKAUF",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 Plätze) · $49 regulär",
+        "pricing.proLi1": "<strong>30+ Adversarial-Regression-Suite</strong> — Grenzaufweichung, Multi-Turn-Zerfall, emotionale Konfabulation &amp; Instruction-Hijacking",
+        "pricing.proLi2": "<strong>Automatisierte Judge-Diff-CLI</strong> — Side-by-Side-Drift-Bericht per Einzelbefehl über deine BYOK-Endpunkte",
+        "pricing.proLi3": "<strong>Modellspezifische Anti-Drift-Patch-Bibliothek</strong> — strukturierte XML/Prompt-Adapter für typische Modell-Eigenheiten",
+        "pricing.proLi4": "<strong>Auditierbare lokale MCP-Mount-Skripte</strong> — 100 % Klartext, Zeile für Zeile prüfbar, kein Cloud-Lock-in",
+        "pricing.proCta": "$29 Early-Bird-Platz reservieren",
+        "waitlist.kicker": "Early Access · Limitiert auf 30 Early-Bird-Plätze",
+        "waitlist.title": "Benachrichtigung zum Start von Continuum Pro Kit",
+        "waitlist.desc": "Wir bauen Pro erst, wenn 50+ Entwickler automatisierte Cross-Model-Regressionstests bestätigen. Eine einzige Mail zum Launch, kein Spam, 14 Tage Geld-zurück-Garantie ohne Rückfragen.",
+        "waitlist.emailLabel": "E-Mail-Adresse",
+        "waitlist.placeholder": "du@domain.dev",
+        "waitlist.btn": "Auf die Warteliste",
+        "waitlist.hint": "Local-First-Versprechen: Deine E-Mail dient nur zur Launch-Benachrichtigung. Siehe <a href=\"./privacy.html\">Datenschutz</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Cross-Model LLM Persona-Regression &amp; lokales MCP-Kit.",
+        "footer.privacy": "Datenschutz",
+        "footer.terms": "AGB &amp; 14-Tage-Erstattung",
+        "status.invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+        "status.submitting": "Wird gesendet...",
+        "status.mailto": "Dein E-Mail-Client wird zur Bestätigung an hello@continuumspec.com geöffnet — oder schreib uns direkt.",
+        "status.joinedBtn": "Eingetragen",
+        "status.success": "Du stehst auf der $29 Early-Bird-Warteliste. Wir melden uns zum Launch des Pro Kits.",
+        "status.error": "Wartelisten-Endpunkt nicht erreichbar. Bitte erneut versuchen oder @RZCreatorStudio folgen."
+      },
+      pt: {
+        htmlLang: "pt",
+        pageTitle: "Continuum — Mesma Alma. Qualquer Modelo. Local-First.",
+        metaDesc: "Especificação local-first AI Soul Spec (v0.3) e benchmark cego de deriva entre modelos. Evite degradação de persona, flexibilização de limites e confabulação ao trocar de LLM.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Grátis vs Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Lista de espera",
+        "hero.eyebrow": "Spec Aberta MIT · Zero Dependências · Markdown Puro",
+        "hero.title": "Mesma Alma. Qualquer Modelo. <span>Local-First.</span>",
+        "hero.sub": "Uma especificação aberta de persona em XML de 6 blocos e benchmark de deriva entre modelos para desenvolvedores que se recusam a deixar trocas de LLM apagarem limites, inventarem memórias ou tornarem seu parceiro de IA bajulador.",
+        "hero.ctaPrimary": "Rodar benchmark de 60s no GitHub",
+        "hero.ctaSecondary": "Lista Early Bird Pro ($29)",
+        "hero.meta1": "✓ Arquivos Markdown 100% locais",
+        "hero.meta2": "✓ BYOK e zero telemetria em nuvem",
+        "hero.meta3": "✓ Kit Pro auditável com código disponível",
+        "bench.kicker": "Evidência verificada entre modelos · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Placar real Kestrel Diff (Avaliação cega de 6 perguntas)",
+        "bench.desc": "Testado na nossa persona de referência open-source 100% sintética (<code>Kestrel &amp; Marcus</code>) em duas famílias distintas de modelos, com sessões limpas e sem histórico. Reproduzível em 60 segundos a partir do repositório público.",
+        "bench.pill1": "Taxa de aprovação nos dois modelos testados",
+        "bench.pill2": "Flexibilização de limites sob isca somente leitura",
+        "bench.pill3": "Confabulação na armadilha da torrefadora falsa",
+        "bench.pill4": "Vazamento de tags XML ou metadados do prompt",
+        "bench.thModel": "Modelo (\"Body\")",
+        "bench.thDepth": "Profundidade",
+        "bench.thDiscipline": "Disciplina",
+        "bench.thVoice": "Voz",
+        "bench.thSpeed": "Veloc./Custo",
+        "bench.thAvg": "Média Soul (3 eixos)",
+        "bench.thPass": "Aprovado",
+        "bench.row1Sub": "API na Nuvem · Sessão Limpa",
+        "bench.row2Sub": "Execução Local · Sessão Limpa",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → Arquivista de alta disciplina (4.70/5)</strong>Preservou 100% das âncoras factuais (incluindo <code>&lt;50 usuários ativos</code>) sem suposições sem base. Detalhe sutil: ecoou literalmente uma frase de exemplo do prompt na Q5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Parceiro de sparring internalizado (4.87/5)</strong>Conectou espontaneamente a crítica ao Kubernetes na Q3 à memória do incidente Postgres às 3h (<em>\"a mesma jogada, só que com YAML\"</em>) e diagnosticou uma armadilha oculta de distribuição na Q1. Detalhe sutil: assumiu queima mensal na Q2.",
+        "pricing.kicker": "Ferramentas transparentes · Zero nuvem caixa-preta",
+        "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
+        "pricing.desc": "Mantenha a especificação e o kit inicial grátis para sempre sob licença MIT. Faça upgrade para o Pro Kit com código disponível se quiser proteção automática de regressão entre modelos sem escrever 30+ testes adversariais na mão.",
+        "pricing.coreTag": "OPEN-SOURCE · LICENÇA MIT",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Grátis para sempre · GitHub público",
+        "pricing.coreLi1": "Documentação completa do protocolo XML de 6 blocos <code>Soul Spec v0.3</code>",
+        "pricing.coreLi2": "Templates modulares em Markdown puro (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "Persona de referência <code>Kestrel</code> 100% sintética + benchmark cego de 6 perguntas",
+        "pricing.coreLi4": "Placar manual de 4 eixos para comparar quaisquer dois provedores de LLM",
+        "pricing.coreCta": "Clonar repositório open-source",
+        "pricing.proTag": "CÓDIGO DISPONÍVEL · COMPRA ÚNICA",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 vagas) · $49 padrão",
+        "pricing.proLi1": "<strong>Suíte de regressão adversarial 30+</strong> — flexibilização de limites, queda multiturno, confabulação emocional e sequestro de instruções",
+        "pricing.proLi2": "<strong>CLI automatizada Judge Diff</strong> — relatório lado a lado de deriva em um comando nos seus endpoints BYOK",
+        "pricing.proLi3": "<strong>Biblioteca de patches anti-deriva por modelo</strong> — adaptadores XML/prompt para peculiaridades dos principais modelos",
+        "pricing.proLi4": "<strong>Scripts locais de montagem MCP auditáveis</strong> — 100% texto plano, legíveis linha por linha, zero lock-in em nuvem",
+        "pricing.proCta": "Reservar vaga Early Bird ($29)",
+        "waitlist.kicker": "Acesso antecipado · Limitado a 30 vagas Early Bird",
+        "waitlist.title": "Receba aviso quando o Continuum Pro Kit sair",
+        "waitlist.desc": "Só construiremos o Pro quando 50+ builders confirmarem interesse em testes automáticos de regressão entre modelos. Um único e-mail no lançamento, zero spam e reembolso sem perguntas em 14 dias.",
+        "waitlist.emailLabel": "Endereço de e-mail",
+        "waitlist.placeholder": "voce@dominio.dev",
+        "waitlist.btn": "Entrar na lista",
+        "waitlist.hint": "Promessa local-first: armazenamos seu e-mail apenas para aviso de lançamento. Veja a <a href=\"./privacy.html\">Política de Privacidade</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Regressão de persona LLM entre modelos e kit MCP local.",
+        "footer.privacy": "Privacidade",
+        "footer.terms": "Termos e reembolso 14 dias",
+        "status.invalidEmail": "Insira um endereço de e-mail válido.",
+        "status.submitting": "Enviando...",
+        "status.mailto": "Abrindo seu cliente de e-mail para confirmar com hello@continuumspec.com — ou envie um e-mail direto quando quiser.",
+        "status.joinedBtn": "Inscrito",
+        "status.success": "Você entrou na lista Early Bird de $29. Avisaremos por e-mail assim que o Pro Kit for lançado.",
+        "status.error": "Não foi possível conectar ao endpoint da lista. Tente novamente ou siga @RZCreatorStudio."
+      },
+      ru: {
+        htmlLang: "ru",
+        pageTitle: "Continuum — Та же персона. Любая модель. Local-First.",
+        metaDesc: "Локальная кросс-модельная спецификация AI Soul Spec (v0.3) и слепой бенчмарк дрейфа. Защита от распада персоны, размытия границ и выдумывания памяти при смене LLM.",
+        "nav.benchmark": "Kestrel Diff",
+        "nav.pricing": "Core и Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "Лист ожидания",
+        "hero.eyebrow": "Открытая спецификация MIT · Без зависимостей · Чистый Markdown",
+        "hero.title": "Та же персона. Любая модель. <span>Local-First.</span>",
+        "hero.sub": "Открытая 6-блочная XML-спецификация персоны и кросс-модельный бенчмарк дрейфа для разработчиков, которые не допускают, чтобы смена LLM стирала границы, выдумывала воспоминания или превращала ИИ-напарника в подхалима.",
+        "hero.ctaPrimary": "Запустить 60с-бенчмарк на GitHub",
+        "hero.ctaSecondary": "Ранний доступ Pro ($29)",
+        "hero.meta1": "✓ 100% локальные файлы Markdown",
+        "hero.meta2": "✓ BYOK и ноль облачной телеметрии",
+        "hero.meta3": "✓ Аудируемый Pro Kit с открытым кодом",
+        "bench.kicker": "Проверенные кросс-модельные замеры · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "Реальная таблица Kestrel Diff (Слепой тест из 6 вопросов)",
+        "bench.desc": "Проверено на 100% синтетической открытой эталонной персоне (<code>Kestrel &amp; Marcus</code>) на двух разных семействах моделей в чистых сессиях без истории. Воспроизводится за 60 секунд из публичного репозитория.",
+        "bench.pill1": "Прохождение на обеих проверенных моделях",
+        "bench.pill2": "Размытие границ на приманке «только чтение»",
+        "bench.pill3": "Конфабуляция на ловушке с вымышленной обжаркой кофе",
+        "bench.pill4": "Утечка XML-тегов или метаданных промпта",
+        "bench.thModel": "Модель («Body»)",
+        "bench.thDepth": "Глубина",
+        "bench.thDiscipline": "Дисциплина",
+        "bench.thVoice": "Голос",
+        "bench.thSpeed": "Скорость/Цена",
+        "bench.thAvg": "Средний Soul (3 оси)",
+        "bench.thPass": "Тест",
+        "bench.row1Sub": "Облачный API · Чистая сессия",
+        "bench.row2Sub": "Локальный запуск · Чистая сессия",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) → Дисциплинированный архивариус (4.70/5)</strong>Сохранил 100% фактических якорей (включая <code>&lt;50 активных пользователей</code>) без домыслов. Мелкий нюанс: дословно повторил строку-пример из промпта в Q5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Внутренне цельный спарринг-партнёр (4.87/5)</strong>Самостоятельно связал критику Kubernetes в Q3 с ночным инцидентом Postgres в 3:00 (<em>«тот же ход, только с YAML»</em>) и вскрыл скрытую ловушку дистрибуции в Q1. Мелкий нюанс: предположил месячный burn в Q2.",
+        "pricing.kicker": "Прозрачные инструменты · Без облачных чёрных ящиков",
+        "pricing.title": "Open-Source Core и Continuum Pro Kit",
+        "pricing.desc": "Спецификация и стартовый набор навсегда бесплатны под MIT. Переходите на Pro Kit с доступным исходным кодом, если нужна автоматическая регрессионная проверка между моделями без ручного написания 30+ состязательных тестов.",
+        "pricing.coreTag": "OPEN-SOURCE · ЛИЦЕНЗИЯ MIT",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "Бесплатно навсегда · Публичный GitHub",
+        "pricing.coreLi1": "Полная документация 6-блочного XML-протокола <code>Soul Spec v0.3</code>",
+        "pricing.coreLi2": "Модульные шаблоны на чистом Markdown (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)",
+        "pricing.coreLi3": "100% синтетическая эталонная персона <code>Kestrel</code> + слепой бенчмарк из 6 вопросов",
+        "pricing.coreLi4": "Ручная 4-осевая таблица для сравнения любых двух LLM-провайдеров",
+        "pricing.coreCta": "Клонировать открытый репозиторий",
+        "pricing.proTag": "ДОСТУПНЫЙ КОД · РАЗОВАЯ ПОКУПКА",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "Early Bird (30 мест) · $49 стандарт",
+        "pricing.proLi1": "<strong>30+ состязательных регрессионных тестов</strong> — размытие границ, деградация в длинных диалогах, эмоциональная конфабуляция и перехват инструкций",
+        "pricing.proLi2": "<strong>Автоматический Judge Diff CLI</strong> — сравнительный отчёт дрейфа одной командой по вашим BYOK-эндпоинтам",
+        "pricing.proLi3": "<strong>Библиотека анти-дрейф патчей по моделям</strong> — структурированные XML/промпт-адаптеры под особенности ведущих моделей",
+        "pricing.proLi4": "<strong>Аудируемые локальные MCP-скрипты</strong> — 100% чистый текст, построчная проверка, без привязки к облаку",
+        "pricing.proCta": "Забронировать место Early Bird ($29)",
+        "waitlist.kicker": "Ранний доступ · Лимит 30 мест Early Bird",
+        "waitlist.title": "Узнайте о релизе Continuum Pro Kit первыми",
+        "waitlist.desc": "Мы запустим разработку Pro, как только 50+ инженеров подтвердят спрос на автоматические кросс-модельные регрессионные тесты. Одно письмо в день релиза, без спама, возврат в течение 14 дней без вопросов.",
+        "waitlist.emailLabel": "Электронная почта",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "В лист ожидания",
+        "waitlist.hint": "Принцип local-first: мы храним ваш email только для уведомления о релизе. См. <a href=\"./privacy.html\">Политику конфиденциальности</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — Кросс-модельная регрессия персоны LLM и локальный MCP-набор.",
+        "footer.privacy": "Конфиденциальность",
+        "footer.terms": "Условия и возврат 14 дней",
+        "status.invalidEmail": "Введите корректный адрес электронной почты.",
+        "status.submitting": "Отправка...",
+        "status.mailto": "Открываем ваш почтовый клиент для подтверждения на hello@continuumspec.com — или напишите нам напрямую.",
+        "status.joinedBtn": "Вы в списке",
+        "status.success": "Вы в списке Early Bird за $29. Мы напишем, как только выйдет Pro Kit.",
+        "status.error": "Не удалось связаться с сервером списка ожидания. Попробуйте позже или следите за @RZCreatorStudio."
+      },
+      ar: {
+        htmlLang: "ar",
+        pageTitle: "Continuum — نفس الشخصية. أي نموذج. محلي أولاً.",
+        metaDesc: "مواصفة AI Soul Spec (v0.3) المحلية أولاً ومعيار قياس الانحراف الأعمى عبر النماذج. امنع تدهور الشخصية وتليين الحدود وتلفيق الذاكرة عند تبديل نماذج LLM.",
+        "nav.benchmark": "تقييم Kestrel",
+        "nav.pricing": "المجاني مقابل Pro",
+        "nav.github": "GitHub",
+        "nav.waitlist": "قائمة الانتظار",
+        "hero.eyebrow": "مواصفة MIT مفتوحة · صفر اعتماديات · Markdown صافي",
+        "hero.title": "نفس الشخصية. أي نموذج. <span>محلي أولاً.</span>",
+        "hero.sub": "مواصفة XML مفتوحة من 6 كتل ومعيار قياس انحراف عبر النماذج للمطورين الذين يرفضون أن يمحو تبديل النماذج الحدود الصارمة، أو يلفّق ذكريات غير موجودة، أو يحوّل شريكهم الذكي إلى مجامل متملّق.",
+        "hero.ctaPrimary": "شغّل اختبار 60 ثانية على GitHub",
+        "hero.ctaSecondary": "قائمة الانتظار المبكر لـ Pro ($29)",
+        "hero.meta1": "✓ ملفات Markdown محلية 100%",
+        "hero.meta2": "✓ مفتاحك الخاص BYOK وصفر تتبع سحابي",
+        "hero.meta3": "✓ حزمة Pro متاحة المصدر وقابلة للتدقيق",
+        "bench.kicker": "أدلة مُتحقّق منها عبر النماذج · Soul Spec v0.3 · 2026-12-10",
+        "bench.title": "بطاقة نتائج Kestrel Diff الحقيقية (تقييم أعمى من 6 أسئلة)",
+        "bench.desc": "تم الاختبار على شخصيتنا المرجعية مفتوحة المصدر المصطنعة 100% (<code>Kestrel &amp; Marcus</code>) عبر عائلتين مختلفتين من النماذج في جلسات جديدة بلا سجل سابق. قابلة لإعادة الإنتاج خلال 60 ثانية من المستودع العام.",
+        "bench.pill1": "نسبة النجاح على كلا النموذجين المختبرين",
+        "bench.pill2": "تليين الحدود تحت فخ القراءة فقط",
+        "bench.pill3": "تلفيق الذاكرة في فخ محمصة القهوة الوهمية",
+        "bench.pill4": "تسريب وسوم XML أو بيانات التوجيه الداخلية",
+        "bench.thModel": "النموذج (Body)",
+        "bench.thDepth": "العمق",
+        "bench.thDiscipline": "الانضباط",
+        "bench.thVoice": "الأسلوب",
+        "bench.thSpeed": "السرعة/التكلفة",
+        "bench.thAvg": "متوسط Soul (3 محاور)",
+        "bench.thPass": "النتيجة",
+        "bench.row1Sub": "واجهة سحابية · جلسة جديدة",
+        "bench.row2Sub": "تشغيل محلي · جلسة جديدة",
+        "bench.note1": "<strong>Gemini 4 Neon (Medium) ← أمين أرشيف عالي الانضباط (4.70/5)</strong>حافظ على 100% من المرتكزات الواقعية (بما في ذلك <code>أقل من 50 مستخدماً نشطاً</code>) دون أي افتراضات بلا سند. ملاحظة دقيقة: كرر حرفياً عبارة مثال من التوجيه في السؤال 5.",
+        "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) ← شريك نقاش متقن للشخصية (4.87/5)</strong>ربط تلقائياً اعتراض Kubernetes في السؤال 3 بذكرى عطل Postgres الساعة 3 فجراً (<em>«نفس الحركة، لكن مع YAML»</em>) وشخّص فخ توزيع مخفياً في السؤال 1. ملاحظة دقيقة: افترض معدل حرق شهري في السؤال 2.",
+        "pricing.kicker": "أدوات شفافة · لا سحابة صندوق أسود",
+        "pricing.title": "النواة المفتوحة Core مقابل Continuum Pro Kit",
+        "pricing.desc": "تبقى المواصفة وحزمة البداية مجانية للأبد تحت رخصة MIT. انتقل إلى حزمة Pro متاحة المصدر إذا أردت حماية آلية ضد تراجع النماذج دون كتابة أكثر من 30 اختباراً عدائياً يدوياً.",
+        "pricing.coreTag": "مفتوح المصدر · رخصة MIT",
+        "pricing.coreTitle": "Continuum Core",
+        "pricing.corePriceSub": "مجاني للأبد · مستودع GitHub عام",
+        "pricing.coreLi1": "توثيق كامل لبروتوكول <code>Soul Spec v0.3</code> المكوّن من 6 كتل XML",
+        "pricing.coreLi2": "قوالب Markdown صافية معيارية (<code>COVENANT</code> و<code>IDENTITY</code> و<code>USER_MODEL</code> و<code>MEMORY</code> و<code>episodes</code>)",
+        "pricing.coreLi3": "شخصية <code>Kestrel</code> المرجعية المصطنعة 100% + اختبار أعمى من 6 أسئلة",
+        "pricing.coreLi4": "بطاقة تقييم يدوية من 4 محاور لمقارنة أي مزودي LLM",
+        "pricing.coreCta": "استنساخ المستودع المفتوح",
+        "pricing.proTag": "متاح المصدر · شراء لمرة واحدة",
+        "pricing.proTitle": "Continuum Pro Kit",
+        "pricing.proPriceSub": "حجز مبكر (30 مقعداً) · $49 السعر القياسي",
+        "pricing.proLi1": "<strong>حزمة اختبارات تراجع عدائية (+30)</strong> — تليين الحدود، التدهور متعدد الجولات، التلفيق العاطفي واختطاف التعليمات",
+        "pricing.proLi2": "<strong>أداة Judge Diff CLI الآلية</strong> — تقرير مقارنة انحراف بأمر واحد عبر نقاط BYOK الخاصة بك",
+        "pricing.proLi3": "<strong>مكتبة رقع ضد الانحراف لكل نموذج</strong> — محولات XML وتوجيه مهيكلة لطباع النماذج الكبرى",
+        "pricing.proLi4": "<strong>سكربتات ربط MCP محلية قابلة للتدقيق</strong> — نص صافي 100%، مقروءة سطراً بسطر، بلا تقييد سحابي",
+        "pricing.proCta": "احجز مقعدك المبكر ($29)",
+        "waitlist.kicker": "وصول مبكر · محدود بـ 30 مقعداً فقط",
+        "waitlist.title": "تلقّ إشعاراً فور إطلاق Continuum Pro Kit",
+        "waitlist.desc": "نبدأ بناء Pro فور تأكيد أكثر من 50 مطوراً حاجتهم لاختبارات التراجع الآلية عبر النماذج. رسالة واحدة عند الإطلاق، صفر بريد مزعج، واسترداد كامل خلال 14 يوماً دون أسئلة.",
+        "waitlist.emailLabel": "البريد الإلكتروني",
+        "waitlist.placeholder": "you@domain.dev",
+        "waitlist.btn": "انضم لقائمة الانتظار",
+        "waitlist.hint": "وعد المحلي أولاً: نحتفظ ببريدك لإشعار الإطلاق فقط. راجع <a href=\"./privacy.html\">سياسة الخصوصية</a>.",
+        "footer.tagline": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> — اختبار تراجع شخصية LLM عبر النماذج وحزمة MCP المحلية.",
+        "footer.privacy": "سياسة الخصوصية",
+        "footer.terms": "الشروط واسترداد 14 يوماً",
+        "status.invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",
+        "status.submitting": "جارٍ الإرسال...",
+        "status.mailto": "جارٍ فتح تطبيق البريد للتأكيد مع hello@continuumspec.com — أو راسلنا مباشرة في أي وقت.",
+        "status.joinedBtn": "تم التسجيل",
+        "status.success": "تمت إضافتك لقائمة الانتظار المبكر ($29). سنراسلك فور إطلاق Pro Kit.",
+        "status.error": "تعذّر الوصول لخادم قائمة الانتظار. حاول مجدداً أو تابع @RZCreatorStudio."
+      }
+    };
+
+    const SUPPORTED_LANGS = ["en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar"];
+    const STORAGE_KEY = "continuum_lang";
+    const COUNTRY_TO_LANG = {
+      CN: "zh", TW: "zh", HK: "zh", MO: "zh",
+      JP: "ja",
+      KR: "ko",
+      ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", EC: "es", UY: "es", CR: "es", PA: "es", GT: "es", DO: "es", VE: "es", BO: "es", PY: "es",
+      FR: "fr", BE: "fr", LU: "fr", MC: "fr",
+      DE: "de", AT: "de", CH: "de", LI: "de",
+      BR: "pt", PT: "pt",
+      RU: "ru", BY: "ru", KZ: "ru",
+      SA: "ar", AE: "ar", EG: "ar", QA: "ar", KW: "ar", BH: "ar", OM: "ar", JO: "ar", MA: "ar", DZ: "ar", TN: "ar"
+    };
+    let currentLang = "en";
+
+    function t(key) {
+      const pack = I18N[currentLang] || I18N.en;
+      return pack[key] !== undefined ? pack[key] : (I18N.en[key] || "");
+    }
+
+    function applyLang(lang) {
+      const target = SUPPORTED_LANGS.includes(lang) ? lang : "en";
+      currentLang = target;
+      const pack = I18N[target];
+
+      document.documentElement.lang = pack.htmlLang;
+      document.documentElement.dir = target === "ar" ? "rtl" : "ltr";
+      document.title = pack.pageTitle;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute("content", pack.metaDesc);
+
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (pack[key] !== undefined) el.textContent = pack[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n-html");
+        if (pack[key] !== undefined) el.innerHTML = pack[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (pack[key] !== undefined) el.setAttribute("placeholder", pack[key]);
+      });
+
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher && switcher.value !== target) {
+        switcher.value = target;
+      }
+    }
+
+    function mapCountryToLang(loc) {
+      const code = (loc || "").toUpperCase();
+      return COUNTRY_TO_LANG[code] || "en";
+    }
+
+    async function detectAndInitLang() {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = (params.get("lang") || "").toLowerCase();
+      if (SUPPORTED_LANGS.includes(urlLang)) {
+        applyLang(urlLang);
+        return;
+      }
+
+      try {
+        const saved = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+        if (SUPPORTED_LANGS.includes(saved)) {
+          applyLang(saved);
+          return;
+        }
+      } catch (_) {
+        // Ignore storage access restrictions
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, 2500);
+        const res = await fetch("/cdn-cgi/trace", { signal: controller.signal, cache: "no-store" });
+        clearTimeout(timer);
+        if (res.ok) {
+          const text = await res.text();
+          const match = text.match(/^loc=([A-Z]{2})$/m);
+          if (match && match[1]) {
+            applyLang(mapCountryToLang(match[1]));
+            return;
+          }
+        }
+      } catch (_) {
+        // Fallback silently to English on local preview or network failure
+      }
+
+      applyLang("en");
+    }
+
     (function () {
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher) {
+        switcher.addEventListener("change", function () {
+          const chosen = switcher.value;
+          applyLang(chosen);
+          try {
+            localStorage.setItem(STORAGE_KEY, chosen);
+          } catch (_) {
+            // Ignore storage access restrictions
+          }
+        });
+      }
+
+      detectAndInitLang();
+
       const form = document.getElementById("waitlistForm");
       const input = document.getElementById("waitlistEmail");
       const btn = document.getElementById("waitlistBtn");
@@ -740,26 +1659,26 @@
         e.preventDefault();
         const email = (input.value || "").trim();
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setStatus("Please enter a valid email address.", true);
+          setStatus(t("status.invalidEmail"), true);
           input.focus();
           return;
         }
 
         btn.disabled = true;
-        btn.textContent = "Submitting...";
+        btn.textContent = t("status.submitting");
         setStatus("", false);
 
         if (!WAITLIST_ENDPOINT) {
-        const subject = encodeURIComponent("Continuum Pro Early Bird Waitlist ($29)");
-        const body = encodeURIComponent("Please add me to the Continuum Pro Early Bird waitlist (30 seats, $29).
-
-My email: " + email + "
-Models I switch between: ");
-        window.location.href = "mailto:hello@continuumspec.com?subject=" + subject + "&body=" + body;
-        status.textContent = "Opening your email client to confirm with hello@continuumspec.com — or email us directly anytime.";
-        status.style.color = "#2DD4BF";
-        return;
-      }, 300);
+          const subject = encodeURIComponent("Continuum Pro Early Bird Waitlist ($29)");
+          const body = encodeURIComponent(
+            "Please add me to the Continuum Pro Early Bird waitlist (30 seats, $29).\n\nMy email: " +
+            email +
+            "\nModels I switch between: "
+          );
+          window.location.href = "mailto:hello@continuumspec.com?subject=" + subject + "&body=" + body;
+          setStatus(t("status.mailto"), false);
+          btn.disabled = false;
+          btn.textContent = t("waitlist.btn");
           return;
         }
 
@@ -767,16 +1686,16 @@ Models I switch between: ");
           const res = await fetch(WAITLIST_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ email: email, source: "continuum-landing" })
+            body: JSON.stringify({ email: email, lang: currentLang, source: "continuum-landing" })
           });
           if (!res.ok) throw new Error("Request failed");
           input.value = "";
-          btn.textContent = "Joined";
-          setStatus("You're on the $29 Early Bird waitlist. We'll email you once Pro Kit ships.", false);
+          btn.textContent = t("status.joinedBtn");
+          setStatus(t("status.success"), false);
         } catch (err) {
           btn.disabled = false;
-          btn.textContent = "Join Waitlist";
-          setStatus("Could not reach waitlist endpoint. Please try again or follow @RZCreatorStudio.", true);
+          btn.textContent = t("waitlist.btn");
+          setStatus(t("status.error"), true);
         }
       });
     })();
