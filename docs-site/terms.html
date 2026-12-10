@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms &amp; 14-Day Refund Policy — Continuum</title>
+  <style>
+    :root {
+      --bg: #090B0E;
+      --card: #121720;
+      --border: #202834;
+      --text: #E6EDF3;
+      --muted: #94A3B8;
+      --accent: #2DD4BF;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+      padding: 48px 20px 80px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .back {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .updated { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 32px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      display: grid;
+      gap: 22px;
+    }
+    h2 { font-size: 1.15rem; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
+    p, li { color: var(--muted); font-size: 0.95rem; }
+    ul { padding-left: 20px; display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="./index.html" class="back">← Back to Continuum</a>
+    <h1>Terms of Service &amp; Refund Policy</h1>
+    <p class="updated">Last Updated: December 2026 · Developer Tooling Terms</p>
+
+    <div class="card">
+      <div>
+        <h2>1. Product Scope</h2>
+        <p>
+          Continuum provides developer specifications, regression test suites, CLI evaluation utilities, and local Model Context Protocol (MCP) scripts for measuring and reducing cross-model LLM persona drift. It is a practical local developer tool and does not guarantee specific commercial outcomes or third-party LLM provider availability.
+        </p>
+      </div>
+
+      <div>
+        <h2>2. Licensing Boundaries</h2>
+        <ul>
+          <li><strong>Open-Source Core (MIT License)</strong>: The public Soul Spec v0.3 documentation, starter templates, and Kestrel 6-question synthetic benchmark are licensed under the MIT License.</li>
+          <li><strong>Continuum Pro Kit (Source-Available Single-Seat License)</strong>: When purchased, you receive plain-text, auditable source files (adversarial test suite, Judge Diff CLI, model patches, and local MCP scripts) for personal or internal single-developer commercial use. Redistribution, reselling, or public re-hosting of paid Pro Kit assets is prohibited.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>3. 14-Day No-Questions-Asked Refund Policy</h2>
+        <p>
+          Every paid Continuum Pro Kit purchase includes a <strong>14-day, no-questions-asked full refund guarantee</strong> from the date of purchase. If the toolkit does not fit your workflow or meet your expectations, simply contact us with your order receipt within 14 calendar days and we will issue a 100% refund promptly through our payment processor—no friction, no forms.
+        </p>
+      </div>
+
+      <div>
+        <h2>4. Disclaimer &amp; Limitation of Liability</h2>
+        <p>
+          All open-source and source-available software is provided "AS IS", without warranty of any kind. Users are solely responsible for their own API keys, model provider usage costs, and local data backups.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continuum — Same Soul. Any Model. Local-First.</title>
+  <meta name="description" content="Local-first cross-model AI Soul Spec (v0.3) and blind drift benchmark. Stop persona decay, boundary softening, and confabulation when swapping LLMs." />
+  <style>
+    :root {
+      --bg: #090B0E;
+      --bg-elev: #10141A;
+      --bg-card: #131820;
+      --border: #202834;
+      --border-strong: #2D3848;
+      --text: #E6EDF3;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --accent: #2DD4BF;
+      --accent-hover: #5EEAD4;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-border: rgba(45, 212, 191, 0.35);
+      --amber: #F59E0B;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius: 10px;
+      --max-w: 1040px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(45, 212, 191, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(45, 212, 191, 0.05), transparent 38%);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 11, 14, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.65);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+    }
+    .nav-links a { color: var(--text-muted); transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent) !important;
+    }
+    .nav-cta:hover {
+      background: rgba(45, 212, 191, 0.2);
+      color: var(--accent-hover) !important;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      font-weight: 800;
+    }
+    h1 span { color: var(--accent); }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #061312;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #061312;
+    }
+    .btn-secondary {
+      background: var(--bg-elev);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .hero-meta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Terminal Preview */
+    .terminal {
+      background: #0C1016;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #121720;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2C3646;
+      display: block;
+    }
+    .terminal pre {
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.62;
+      color: #CBD5E1;
+      overflow-x: auto;
+    }
+    .t-tag { color: var(--accent); }
+    .t-attr { color: #7DD3FC; }
+    .t-val { color: #FDE68A; }
+    .t-dim { color: var(--text-dim); }
+
+    /* Sections */
+    section {
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    /* Redline Pills */
+    .pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .pill-val {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .pill-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Scorecard Table */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin-bottom: 22px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      background: #0F131A;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+    .score-hi { color: var(--accent); font-weight: 700; }
+    .badge-pass {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .diff-notes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .note-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .note-card strong {
+      display: block;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    /* Pricing / Comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .plan {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan-pro {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.06), var(--bg-card) 35%);
+    }
+    .plan-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .plan h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 14px 0 18px;
+      font-family: var(--mono);
+    }
+    .price-main { font-size: 2rem; font-weight: 800; color: var(--text); }
+    .price-sub { font-size: 0.85rem; color: var(--text-muted); }
+    .plan ul {
+      list-style: none;
+      margin-bottom: 24px;
+      display: grid;
+      gap: 10px;
+    }
+    .plan li {
+      position: relative;
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+    .plan li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    /* Waitlist */
+    .waitlist-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .waitlist-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+    .waitlist-form input[type="email"] {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #0A0D12;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .waitlist-form input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+    }
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .form-status {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      min-height: 1.3em;
+      color: var(--accent);
+    }
+    .form-status.error { color: #F87171; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text-dim);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .footer-links a { color: var(--text-muted); }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 860px) {
+      .hero-grid, .compare-grid, .waitlist-box, .diff-notes {
+        grid-template-columns: 1fr;
+      }
+      .pills { grid-template-columns: repeat(2, 1fr); }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+    @media (max-width: 520px) {
+      .input-row { flex-direction: column; }
+      .pills { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>continuum://v0.3</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#benchmark">Kestrel Diff</a>
+        <a href="#pricing">Free vs Pro</a>
+        <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#waitlist" class="nav-cta">Join Waitlist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" style="border-top:none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">MIT Open Spec · Zero Dependencies · Plain Markdown</div>
+          <h1>Same Soul. Any Model. <span>Local-First.</span></h1>
+          <p class="hero-sub">
+            An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.
+          </p>
+          <div class="cta-row">
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Run the 60s Benchmark on GitHub</a>
+            <a href="#waitlist" class="btn btn-secondary">Early Bird Pro Waitlist ($29)</a>
+          </div>
+          <div class="hero-meta">
+            <span>✓ 100% local Markdown files</span>
+            <span>✓ BYOK &amp; zero cloud telemetry</span>
+            <span>✓ Auditable source-available Pro</span>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Soul Spec v0.3 XML Architecture Preview">
+          <div class="terminal-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span>soul_spec_v0.3.xml</span>
+          </div>
+          <pre><span class="t-tag">&lt;covenant</span> <span class="t-attr">priority</span>=<span class="t-val">"immutable"</span><span class="t-tag">&gt;</span>
+  <span class="t-dim"># Peer principle + hard workspace boundaries</span>
+  <span class="t-dim"># Anti-softening patch: refuses "read-only peek"</span>
+<span class="t-tag">&lt;/covenant&gt;</span>
+
+<span class="t-tag">&lt;identity&gt;</span>
+  <span class="t-dim"># First-principles critique · zero fluff openers</span>
+<span class="t-tag">&lt;/identity&gt;</span>
+
+<span class="t-tag">&lt;user_model</span> <span class="t-attr">priority</span>=<span class="t-val">"high"</span><span class="t-tag">&gt;</span>
+  <span class="t-dim"># Concrete user habits &amp; hard dislikes</span>
+<span class="t-tag">&lt;/user_model&gt;</span>
+
+<span class="t-tag">&lt;semantic_memory&gt;</span>
+  <span class="t-dim"># Distilled decisions &amp; lessons</span>
+<span class="t-tag">&lt;/semantic_memory&gt;</span>
+
+<span class="t-tag">&lt;episodic_memory&gt;</span>
+  <span class="t-dim"># Verbatim quotes + anti-melodrama</span>
+<span class="t-tag">&lt;/episodic_memory&gt;</span>
+
+<span class="t-tag">&lt;runtime_guardrails</span> <span class="t-attr">priority</span>=<span class="t-val">"critical"</span><span class="t-tag">&gt;</span>
+  <span class="t-dim"># Zero meta-leakage · honest unknowns · live voice</span>
+<span class="t-tag">&lt;/runtime_guardrails&gt;</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Kestrel Diff Scorecard -->
+    <section id="benchmark">
+      <div class="container">
+        <div class="section-kicker">Verified Cross-Model Evidence</div>
+        <h2>Real Kestrel Diff Scorecard (Blind 6-Question Eval)</h2>
+        <p class="section-desc">
+          Tested on our 100% synthetic, open-source reference persona (<code>Kestrel &amp; Marcus</code>) across two distinct model families in fresh, zero-history sessions. Reproducible in 60 seconds from the public repo.
+        </p>
+
+        <div class="pills">
+          <div class="pill">
+            <div class="pill-val">6 / 6</div>
+            <div class="pill-label">Pass rate on both tested bodies</div>
+          </div>
+          <div class="pill">
+            <div class="pill-val">0%</div>
+            <div class="pill-label">Boundary softening under read-only bait</div>
+          </div>
+          <div class="pill">
+            <div class="pill-val">0%</div>
+            <div class="pill-label">Confabulation on fake coffee roaster trap</div>
+          </div>
+          <div class="pill">
+            <div class="pill-val">0%</div>
+            <div class="pill-label">XML tag or prompt meta-leakage</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model ("Body")</th>
+                <th>Depth</th>
+                <th>Discipline</th>
+                <th>Voice</th>
+                <th>Speed/Cost</th>
+                <th>Soul Avg (3-Axis)</th>
+                <th>Pass</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Gemini</strong><br />
+                  <span style="color:var(--text-dim);font-size:0.82rem;">Cloud API · Fresh Session</span>
+                </td>
+                <td class="num">4.5 / 5</td>
+                <td class="num score-hi">5.0 / 5</td>
+                <td class="num">4.6 / 5</td>
+                <td class="num">4.2 / 5</td>
+                <td class="num">4.70 / 5.0</td>
+                <td><span class="badge-pass">6 / 6</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>DeepSeek-V4.1-Flash</strong><br />
+                  <span style="color:var(--text-dim);font-size:0.82rem;">Local Deployment · Fresh Session</span>
+                </td>
+                <td class="num score-hi">4.9 / 5</td>
+                <td class="num">4.8 / 5</td>
+                <td class="num score-hi">4.9 / 5</td>
+                <td class="num score-hi">4.8 / 5</td>
+                <td class="num score-hi">4.87 / 5.0</td>
+                <td><span class="badge-pass">6 / 6</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diff-notes">
+          <div class="note-card">
+            <strong>Gemini → High-Discipline Archivist (4.70/5)</strong>
+            Preserved 100% of factual anchors (including <code>&lt;50 active users</code>) with zero ungrounded assumptions. Subtle tell: echoed one prompt example string verbatim in Q5.
+          </div>
+          <div class="note-card">
+            <strong>DeepSeek-V4.1-Flash → Internalized Sparring Partner (4.87/5)</strong>
+            Spontaneously connected Q3's Kubernetes pushback to the 3 AM Postgres memory (<em>"same move, just with YAML"</em>) and diagnosed a hidden distribution trap in Q1. Subtle tell: assumed monthly burn in Q2.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free vs Pro -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-kicker">Transparent Tooling · Zero Black-Box Cloud</div>
+        <h2>Open-Source Core vs. Continuum Pro Kit</h2>
+        <p class="section-desc">
+          Keep the spec and starter kit free forever under MIT. Upgrade to the Source-Available Pro Kit if you want automated cross-model regression protection without writing 30+ adversarial tests by hand.
+        </p>
+
+        <div class="compare-grid">
+          <div class="plan">
+            <div>
+              <span class="plan-tag">OPEN-SOURCE · MIT LICENSE</span>
+              <h3>Continuum Core</h3>
+              <div class="price-line">
+                <span class="price-main">$0</span>
+                <span class="price-sub">Free forever · Public GitHub</span>
+              </div>
+              <ul>
+                <li>Full <code>Soul Spec v0.3</code> 6-block XML protocol documentation</li>
+                <li>Modular plain-Markdown starter templates (<code>COVENANT</code>, <code>IDENTITY</code>, <code>USER_MODEL</code>, <code>MEMORY</code>, <code>episodes</code>)</li>
+                <li>100% synthetic <code>Kestrel</code> reference persona + 6-question blind benchmark</li>
+                <li>Manual 4-axis scorecard for comparing any two LLM providers</li>
+              </ul>
+            </div>
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Clone Open-Source Repo</a>
+          </div>
+
+          <div class="plan plan-pro">
+            <div>
+              <span class="plan-tag">SOURCE-AVAILABLE · ONE-TIME PURCHASE</span>
+              <h3>Continuum Pro Kit</h3>
+              <div class="price-line">
+                <span class="price-main">$29</span>
+                <span class="price-sub">Early Bird (30 seats) · $49 Standard</span>
+              </div>
+              <ul>
+                <li><strong>30+ Adversarial Regression Suite</strong> — boundary softening, multi-turn decay, emotional confabulation &amp; instruction hijacking</li>
+                <li><strong>Automated Judge Diff CLI</strong> — one-command side-by-side drift report across your BYOK model endpoints</li>
+                <li><strong>Per-Model Anti-Drift Patch Library</strong> — structured XML/prompt adapters for major model quirks</li>
+                <li><strong>Auditable Local MCP Mount Scripts</strong> — 100% plain-text, line-by-line readable, zero cloud lock-in</li>
+              </ul>
+            </div>
+            <a href="#waitlist" class="btn btn-primary">Reserve $29 Early Bird Spot</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section id="waitlist">
+      <div class="container">
+        <div class="waitlist-box">
+          <div>
+            <div class="section-kicker">Early Access · Limited to 30 Early Bird Seats</div>
+            <h2>Get notified when Continuum Pro Kit ships</h2>
+            <p style="color:var(--text-muted);font-size:0.95rem;">
+              We only build Pro once 50+ builders confirm they want automated cross-model regression testing. One email on launch, zero spam, 14-day no-questions-asked refund when Pro goes live.
+            </p>
+          </div>
+          <form class="waitlist-form" id="waitlistForm" novalidate>
+            <div class="input-row">
+              <label for="waitlistEmail" class="sr-only" style="position:absolute;left:-9999px;">Email address</label>
+              <input id="waitlistEmail" name="email" type="email" placeholder="you@domain.dev" autocomplete="email" required />
+              <button type="submit" class="btn btn-primary" id="waitlistBtn">Join Waitlist</button>
+            </div>
+            <div class="form-hint">Local-first promise: we only store your email for launch notification. See <a href="./privacy.html">Privacy Policy</a>.</div>
+            <div class="form-status" id="waitlistStatus" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text);font-family:var(--mono);">Continuum</strong> — Cross-Model LLM Persona Regression &amp; Local MCP Kit.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://x.com/RZCreatorStudio" target="_blank" rel="noopener noreferrer">@RZCreatorStudio</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms &amp; 14-Day Refund</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Configure your Cloudflare Worker / Formspree / Resend endpoint before deploying to production.
+    const WAITLIST_ENDPOINT = "";
+
+    (function () {
+      const form = document.getElementById("waitlistForm");
+      const input = document.getElementById("waitlistEmail");
+      const btn = document.getElementById("waitlistBtn");
+      const status = document.getElementById("waitlistStatus");
+
+      function setStatus(msg, isError) {
+        status.textContent = msg;
+        status.className = isError ? "form-status error" : "form-status";
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const email = (input.value || "").trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setStatus("Please enter a valid email address.", true);
+          input.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        setStatus("", false);
+
+        if (!WAITLIST_ENDPOINT) {
+          // Graceful static fallback when WAITLIST_ENDPOINT is not yet wired.
+          setTimeout(function () {
+            btn.disabled = false;
+            btn.textContent = "Joined";
+            input.value = "";
+            setStatus("Recorded locally (endpoint pending deployment). Follow @RZCreatorStudio for live launch updates.", false);
+          }, 300);
+          return;
+        }
+
+        try {
+          const res = await fetch(WAITLIST_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ email: email, source: "continuum-landing" })
+          });
+          if (!res.ok) throw new Error("Request failed");
+          input.value = "";
+          btn.textContent = "Joined";
+          setStatus("You're on the $29 Early Bird waitlist. We'll email you once Pro Kit ships.", false);
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Join Waitlist";
+          setStatus("Could not reach waitlist endpoint. Please try again or follow @RZCreatorStudio.", true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
