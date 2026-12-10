@@ -137,7 +137,7 @@ For power users and indie developers who swap models frequently and want automat
 | **Auditable Local MCP Mount Scripts** *(line-by-line readable, zero cloud telemetry)* | — | **Included** |
 | **Pricing** | **Free forever** | **$29 Early Bird** *(30 seats)* / **$49 Standard** *(one-time purchase)* |
 
-> **[Join the Early Bird Waitlist ($29, limited to 30 seats) →](https://x.com/RZCreatorStudio)**  
+> **[Join the Early Bird Waitlist ($29, limited to 30 seats) →](https://continuumspec.com/#waitlist)**  
 > *(Landing page anchor: `docs-site/index.html#waitlist` — updates also posted on X at `@RZCreatorStudio`.)*
 
 ---

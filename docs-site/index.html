@@ -723,7 +723,7 @@
 
   <script>
     // Configure your Cloudflare Worker / Formspree / Resend endpoint before deploying to production.
-    const WAITLIST_ENDPOINT = "";
+    const WAITLIST_ENDPOINT = ""; // Upgrade to Cloudflare Worker / Formspree endpoint anytime; falls back to mailto:hello@continuumspec.com with zero lost leads.
 
     (function () {
       const form = document.getElementById("waitlistForm");
@@ -750,13 +750,16 @@
         setStatus("", false);
 
         if (!WAITLIST_ENDPOINT) {
-          // Graceful static fallback when WAITLIST_ENDPOINT is not yet wired.
-          setTimeout(function () {
-            btn.disabled = false;
-            btn.textContent = "Joined";
-            input.value = "";
-            setStatus("Recorded locally (endpoint pending deployment). Follow @RZCreatorStudio for live launch updates.", false);
-          }, 300);
+        const subject = encodeURIComponent("Continuum Pro Early Bird Waitlist ($29)");
+        const body = encodeURIComponent("Please add me to the Continuum Pro Early Bird waitlist (30 seats, $29).
+
+My email: " + email + "
+Models I switch between: ");
+        window.location.href = "mailto:hello@continuumspec.com?subject=" + subject + "&body=" + body;
+        status.textContent = "Opening your email client to confirm with hello@continuumspec.com — or email us directly anytime.";
+        status.style.color = "#2DD4BF";
+        return;
+      }, 300);
           return;
         }
 
