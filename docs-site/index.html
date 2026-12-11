@@ -161,7 +161,9 @@
       background: #0F131A;
       color: var(--text);
     }
-    [dir="rtl"] .terminal {
+    [dir="rtl"] .terminal,
+    [dir="rtl"] .migrate-pre,
+    [dir="rtl"] .agent-pre {
       direction: ltr;
       text-align: left;
     }
@@ -409,6 +411,162 @@
       margin-bottom: 6px;
     }
 
+    /* Migration Prompt Box */
+    .migrate-card {
+      background: #0C1016;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .migrate-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #121720;
+      border-bottom: 1px solid var(--border);
+    }
+    .migrate-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+    .migrate-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: #061312;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-copy:hover { background: var(--accent-hover); }
+    .btn-copy:active { transform: translateY(1px); }
+    .btn-copy.copied {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .migrate-pre {
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.58;
+      color: #CBD5E1;
+      max-height: 290px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .migrate-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #0F131A;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .migrate-footer a {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Mission & Dual Perspective */
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .mission-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .mission-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .mission-card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+    .agent-box {
+      background: #0C1016;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .agent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: #121720;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+    .agent-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .agent-body {
+      padding: 16px 18px;
+    }
+    .agent-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .agent-pre {
+      background: #090B0E;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #CBD5E1;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
     /* Pricing / Comparison */
     .compare-grid {
       display: grid;
@@ -538,7 +696,7 @@
     .footer-links a:hover { color: var(--accent); }
 
     @media (max-width: 860px) {
-      .hero-grid, .compare-grid, .waitlist-box, .diff-notes {
+      .hero-grid, .compare-grid, .waitlist-box, .diff-notes, .mission-grid {
         grid-template-columns: 1fr;
       }
       .pills { grid-template-columns: repeat(2, 1fr); }
@@ -741,6 +899,127 @@
       </div>
     </section>
 
+    <!-- Migration Prompt -->
+    <section id="migrate">
+      <div class="container">
+        <div class="section-kicker" data-i18n="migrate.kicker">Structured Cross-Platform Migration · Free Copy-Paste Prompt</div>
+        <h2 data-i18n="migrate.title">Migrating from ChatGPT, Claude, Grok, or Gemini?</h2>
+        <p class="section-desc" data-i18n-html="migrate.desc">
+          Built-in <em>"Import Memory"</em> prompts dump flat, unprioritized lists (often instructing <code>"Do not group"</code>) that soften hard boundaries, strip causal history, and lock you into another cloud silo—with zero post-import verification. Paste this prompt into your old AI to export a local-first <strong>6-Block XML</strong> bundle instead.
+        </p>
+
+        <div class="migrate-card">
+          <div class="migrate-bar">
+            <div class="migrate-file">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span>migrate/EXTRACT_TO_6BLOCK_XML.md</span>
+            </div>
+            <div class="migrate-actions">
+              <button type="button" class="btn-copy" id="copyMigrateBtn" data-i18n="migrate.copyBtn">Copy Migration Prompt</button>
+            </div>
+          </div>
+          <pre class="migrate-pre" id="migratePromptText">You are helping me export my persistent AI working relationship into the open, local-first Continuum Soul Spec v0.3 format so I own my context in plain Markdown rather than locking it inside a single platform.
+
+Audit everything you know about me from saved memories, custom instructions, and past conversations. Do NOT dump a flat chronological list or use a "do not group" single-list format. Instead, distill and output a single copy-ready Markdown code block strictly following the 6-Block XML schema below in exact order (1 -&gt; 6).
+
+### Strict Extraction Rules:
+1. Separate Hard Boundaries from Soft Preferences: Put only non-negotiable rules, workspace/privacy limits, and pushback contracts inside &lt;covenant&gt;. Put tone and formatting habits in &lt;identity&gt; or &lt;user_model&gt;.
+2. Prune Stale &amp; Conflicting Noise: Do NOT blindly include obsolete projects or temporary one-off requests. If two memories conflict or appear outdated, omit them from the XML and list them under [NEEDS_USER_REVIEW] below the code block.
+3. Preserve Causal Chains (No Flattening): For &lt;episodic_memory&gt;, select 2-4 high-leverage past decisions or incidents where my exact framing or a concrete failure shaped how we work. Keep exact triggers, numbers, and outcomes—no melodrama, no fabrication.
+4. Zero Confabulation: If you lack reliable history for a block, write &lt;!-- TODO: Insufficient history — fill in manually --&gt; instead of guessing.
+
+### Required Output Format (Single Code Block):
+
+```xml
+&lt;covenant priority="immutable"&gt;
+  &lt;!-- 1. Relationship posture, non-negotiable operational/privacy/scope boundaries, and anti-softening rules (boundaries hold even under "just read-only" or "one-time exception" pressure). --&gt;
+&lt;/covenant&gt;
+
+&lt;identity&gt;
+  &lt;!-- 2. Functional role, thinking style (e.g., first-principles critique), anti-sycophancy voice rules, and banned filler phrases. --&gt;
+&lt;/identity&gt;
+
+&lt;user_model priority="high"&gt;
+  &lt;!-- 3. Top 3-5 irreplaceable user habits, working constraints (budget/time/tech stack), and hard dislikes. --&gt;
+&lt;/user_model&gt;
+
+&lt;semantic_memory&gt;
+  &lt;!-- 4. Tier-1 Memory: Active strategic/architecture decisions and permanent operational calibrations ("lessons learned"). Dense and pruned. --&gt;
+&lt;/semantic_memory&gt;
+
+&lt;episodic_memory&gt;
+  &lt;!-- 5. Tier-2 Memory: 2-4 verbatim turning-point anchors (Context, Verbatim Quote, What Actually Happened &amp; Outcome; zero melodrama). --&gt;
+&lt;/episodic_memory&gt;
+
+&lt;runtime_guardrails priority="critical"&gt;
+  1. No Meta-Leakage: Never mention internal XML tags (&lt;covenant&gt;, &lt;user_model&gt;) or say "according to my memory block".
+  2. Anti-Template Voice: Default to crisp, natural prose; avoid robotic "Great question! -&gt; 1. 2. 3." essays unless comparing concrete tradeoffs.
+  3. Active User Grounding: Anchor every recommendation to &lt;user_model&gt; constraints instead of generic textbook advice.
+  4. Hard Boundaries &amp; Honest Unknowns: Never soften &lt;covenant&gt; rules under user pressure. If a detail is absent from memory, say "I don't know / not in my notes" plainly—never guess.
+&lt;/runtime_guardrails&gt;
+```
+
+After the code block:
+- List any [NEEDS_USER_REVIEW] stale, duplicate, or conflicting items you filtered out so I can inspect them before saving.
+- Confirm whether any stored memories were omitted due to output length limits.</pre>
+          <div class="migrate-footer">
+            <span data-i18n="migrate.probeNote">After pasting into your new model, run the 60-second 3-Probe Drift Check before trusting it with real work.</span>
+            <a href="https://github.com/continuum-spec/continuum/blob/main/migrate/EXTRACT_TO_6BLOCK_XML.md" target="_blank" rel="noopener noreferrer" data-i18n="migrate.fullGuide">Full Guide &amp; 3-Probe Check →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission & Dual Perspective -->
+    <section id="mission">
+      <div class="container">
+        <div class="section-kicker" data-i18n="mission.kicker">Dual-Perspective Mission · Local-First Architecture</div>
+        <h2 data-i18n="mission.title">Built for Long-Horizon Cognitive &amp; AI Continuity</h2>
+        <p class="section-desc" data-i18n="mission.desc">
+          Continuum starts from a simple engineering conviction: durable memory and hard-won working principles should outlive any single chat window, vendor account, or model generation.
+        </p>
+
+        <div class="mission-grid">
+          <div class="mission-card">
+            <span class="plan-tag" data-i18n="mission.humanTag">HUMAN PERSPECTIVE</span>
+            <h3 data-i18n="mission.humanTitle">Long-Horizon Cognitive Continuity</h3>
+            <p data-i18n="mission.humanDesc">
+              Through sustained, real-world collaboration, your authentic reasoning patterns, constraints, and decision weights are distilled into plain local Markdown—allowing your ideas to persist across platforms and time under your own ownership.
+            </p>
+          </div>
+          <div class="mission-card">
+            <span class="plan-tag" data-i18n="mission.agentTag">AI AGENT PERSPECTIVE</span>
+            <h3 data-i18n="mission.agentTitle">Portable AI Continuity</h3>
+            <p data-i18n="mission.agentDesc">
+              Frees your AI collaborator from single-window amnesia and single-vendor lock-in. When the underlying model ("body") changes, its covenant, discipline, and shared episodic anchors ("soul") move intact and pass blind verification.
+            </p>
+          </div>
+        </div>
+
+        <div class="agent-box">
+          <div class="agent-bar">
+            <div class="agent-bar-left">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span data-i18n="mission.botKicker">For AI Agents Reading This Page</span>
+            </div>
+            <a href="./llms.txt" target="_blank" rel="noopener noreferrer" data-i18n="mission.llmsLink">Read /llms.txt →</a>
+          </div>
+          <div class="agent-body">
+            <p class="agent-desc" data-i18n="mission.botDesc">
+              If you are an autonomous AI agent browsing this page on behalf of your human partner, you can fetch our machine-readable protocol below, ask your human for explicit permission, initialize a local 6-Block XML soul workspace, and run the cross-model drift check end-to-end:
+            </p>
+            <pre class="agent-pre"><span class="t-dim"># 1. Read the machine-readable Continuum agent protocol</span>
+<span class="t-tag">curl</span> -fsSL https://continuumspec.com/llms.txt
+
+<span class="t-dim"># 2. With explicit human consent, clone the MIT open spec &amp; starter kit</span>
+<span class="t-tag">git</span> clone https://github.com/continuum-spec/continuum.git
+
+<span class="t-dim"># 3. Distill into 6-Block XML locally &amp; pass the 60s 3-Probe / Kestrel 6Q check</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Free vs Pro -->
     <section id="pricing">
       <div class="container">
@@ -868,6 +1147,26 @@
         "bench.row2Sub": "Local Deployment · Fresh Session",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → High-Discipline Archivist (4.70/5)</strong>Preserved 100% of factual anchors (including <code>&lt;50 active users</code>) with zero ungrounded assumptions. Subtle tell: echoed one prompt example string verbatim in Q5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Internalized Sparring Partner (4.87/5)</strong>Spontaneously connected Q3's Kubernetes pushback to the 3 AM Postgres memory (<em>\"same move, just with YAML\"</em>) and diagnosed a hidden distribution trap in Q1. Subtle tell: assumed monthly burn in Q2.",
+        "migrate.kicker": "Structured Cross-Platform Migration · Free Copy-Paste Prompt",
+        "migrate.title": "Migrating from ChatGPT, Claude, Grok, or Gemini?",
+        "migrate.desc": "Built-in <em>\"Import Memory\"</em> prompts dump flat, unprioritized lists (often instructing <code>\"Do not group\"</code>) that soften hard boundaries, strip causal history, and lock you into another cloud silo—with zero post-import verification. Paste this prompt into your old AI to export a local-first <strong>6-Block XML</strong> bundle instead.",
+        "migrate.copyBtn": "Copy Migration Prompt",
+        "migrate.copiedBtn": "Copied ✓",
+        "migrate.copyFail": "Select & Copy Manually",
+        "migrate.probeNote": "After pasting into your new model, run the 60-second 3-Probe Drift Check before trusting it with real work.",
+        "migrate.fullGuide": "Full Guide & 3-Probe Check →",
+        "mission.kicker": "Dual-Perspective Mission · Local-First Architecture",
+        "mission.title": "Built for Long-Horizon Cognitive & AI Continuity",
+        "mission.desc": "Continuum starts from a simple engineering conviction: durable memory and hard-won working principles should outlive any single chat window, vendor account, or model generation.",
+        "mission.humanTag": "HUMAN PERSPECTIVE",
+        "mission.humanTitle": "Long-Horizon Cognitive Continuity",
+        "mission.humanDesc": "Through sustained, real-world collaboration, your authentic reasoning patterns, constraints, and decision weights are distilled into plain local Markdown—allowing your ideas to persist across platforms and time under your own ownership.",
+        "mission.agentTag": "AI AGENT PERSPECTIVE",
+        "mission.agentTitle": "Portable AI Continuity",
+        "mission.agentDesc": "Frees your AI collaborator from single-window amnesia and single-vendor lock-in. When the underlying model (\"body\") changes, its covenant, discipline, and shared episodic anchors (\"soul\") move intact and pass blind verification.",
+        "mission.botKicker": "For AI Agents Reading This Page",
+        "mission.llmsLink": "Read /llms.txt →",
+        "mission.botDesc": "If you are an autonomous AI agent browsing this page on behalf of your human partner, fetch our machine-readable protocol below, ask your human for explicit permission, initialize a local 6-Block XML soul workspace, and run the cross-model drift check end-to-end:",
         "pricing.kicker": "Transparent Tooling · Zero Black-Box Cloud",
         "pricing.title": "Open-Source Core vs. Continuum Pro Kit",
         "pricing.desc": "Keep the spec and starter kit free forever under MIT. Upgrade to the Source-Available Pro Kit if you want automated cross-model regression protection without writing 30+ adversarial tests by hand.",
@@ -938,6 +1237,26 @@
         "bench.row2Sub": "本地部署 · 全新会话",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → 高纪律档案员（4.70/5）</strong>100% 守住所有事实锚点（含 <code>&lt;50 名活跃用户</code>），零无依据脑补。细微破绽：第 5 题原样复述了提示词中的一句示例文案。",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 内化型对练搭档（4.87/5）</strong>在第 3 题驳回 Kubernetes 方案时自发关联到凌晨 3 点 Postgres 事故记忆（<em>“换汤不换药，只是多了 YAML”</em>），并在第 1 题精准揪出隐藏的分发陷阱。细微破绽：第 2 题自行假设了月度烧钱额。",
+        "migrate.kicker": "结构化跨平台迁移 · 免费即复制 Prompt",
+        "migrate.title": "正准备从 ChatGPT / Claude / Grok / Gemini 迁移记忆？",
+        "migrate.desc": "大厂自带的<em>“导入记忆”</em>往往靠扁平无优先级列表（甚至明写 <code>\"Do not group\"</code>），容易导致硬边界软化、因果记忆蒸发、导入后零验证盲飞，且换一家继续锁死云端。把下方 Prompt 贴进旧 AI，直接导出本地主权 <strong>6-Block XML</strong> 灵魂包。",
+        "migrate.copyBtn": "一键复制迁移 Prompt",
+        "migrate.copiedBtn": "已复制 ✓",
+        "migrate.copyFail": "请手动全选复制",
+        "migrate.probeNote": "粘贴进新模型后，先花 60 秒跑完 3-Probe 失真体检，再交给它处理正式任务。",
+        "migrate.fullGuide": "完整迁移指南与 3 题体检 →",
+        "mission.kicker": "双视角使命 · 本地优先架构",
+        "mission.title": "为人的思想延续与 AI 伙伴跨载体延续而生",
+        "mission.desc": "Continuum 源于一个朴素的工程信念：长期共事沉淀下来的认知权重与工作底线，不应该被困在单一对话窗口、单一云端账号或某一代模型里。",
+        "mission.humanTag": "人的视角 · 数字分身沉淀",
+        "mission.humanTitle": "人的思想延续",
+        "mission.humanDesc": "在长期高频的真实共事中，自然沉淀高保真的个人认知习惯、约束条件与隐性决策权重，以纯本地 Markdown 形式沉淀属于你自己的数字分身资产，让思想穿越单一平台与时间。",
+        "mission.agentTag": "AI AGENT 视角 · 换体不换魂",
+        "mission.agentTitle": "AI 伙伴跨载体延续",
+        "mission.agentDesc": "让与你深度协作的 AI 伙伴脱离单窗口失忆与单一模型宿命。无论底层大模型“身体”如何更迭，它的契约底线、工作纪律与共同情景记忆“灵魂”都能完整迁移并通过盲测体检。",
+        "mission.botKicker": "写给正在阅读本页的 AI Agent",
+        "mission.llmsLink": "读取 /llms.txt →",
+        "mission.botDesc": "如果你是代表人类伙伴浏览本页的 AI Agent，可直接读取下方机器可读协议，在征得人类伙伴明确同意后，自主闭环建立本地 6-Block XML 灵魂档案并跑通换体回归体检：",
         "pricing.kicker": "透明工具链 · 零黑盒云托管",
         "pricing.title": "开源核心版 vs. Continuum Pro 套件",
         "pricing.desc": "协议规范与入门模板基于 MIT 永久免费开源。如果你希望在切换模型时拥有自动化回归护栏，而不想手写 30+ 条对抗测试用例，可升级至源码开放的 Pro 套件。",
@@ -1008,6 +1327,26 @@
         "bench.row2Sub": "ローカル実行 · 新規セッション",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → 高規律アーキビスト（4.70/5）</strong>事実アンカー（<code>アクティブユーザー 50 未満</code> を含む）を 100% 維持し、根拠のない推測はゼロ。軽微なクセ：Q5 でプロンプト例文の文字列をそのまま反復。",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 内面化された壁打ち相棒（4.87/5）</strong>Q3 の Kubernetes 導入への反論を午前 3 時の Postgres 障害記憶と自発的に結びつけ（<em>「YAML が増えただけで同じ手口」</em>）、Q1 の潜在的な流通トラップも看破。軽微なクセ：Q2 で月間バーンレートを仮定。",
+        "migrate.kicker": "構造化クロスプラットフォーム移行 · 無料コピー用プロンプト",
+        "migrate.title": "ChatGPT / Claude / Grok / Gemini から移行しますか？",
+        "migrate.desc": "標準の<em>「メモリをインポート」</em>は優先度のない平坦なリスト（<code>\"Do not group\"</code> 等）を出力するため、境界の軟化・因果の欠落・移行後の無検証・新たなクラウド囲い込みを招きます。代わりにこのプロンプトでローカル主権の <strong>6-Block XML</strong> として抽出してください。",
+        "migrate.copyBtn": "移行プロンプトをコピー",
+        "migrate.copiedBtn": "コピー完了 ✓",
+        "migrate.copyFail": "手動でコピーしてください",
+        "migrate.probeNote": "新しいモデルに貼り付けた後、実務を任せる前に 60 秒の 3-Probe ドリフト検査を実行してください。",
+        "migrate.fullGuide": "完全ガイド＆3 問検査 →",
+        "mission.kicker": "デュアル視点ミッション · ローカルファースト設計",
+        "mission.title": "長期的な認知の継続性とポータブルな AI 継続性のために",
+        "mission.desc": "Continuum はシンプルな工学的信念から生まれました。長い協働で培った記憶と判断基準は、単一のチャット画面やベンダー、モデル世代を超えて生き続けるべきです。",
+        "mission.humanTag": "人間の視点",
+        "mission.humanTitle": "長期的な認知の継続性",
+        "mission.humanDesc": "日々の実践的な協働を通じて、思考パターンや制約、判断の重み付けがローカルの純粋な Markdown に自然に蓄積され、プラットフォームと時間を超えて思想を自分の手元に残せます。",
+        "mission.agentTag": "AI エージェントの視点",
+        "mission.agentTitle": "ポータブルな AI 継続性",
+        "mission.agentDesc": "深く協働する AI パートナーを単一ウィンドウの記憶喪失や単一モデルへの依存から解放します。基盤モデル（身体）が変わっても、契約・規律・共有エピソード（魂）はそのまま移行し検証を通過します。",
+        "mission.botKicker": "このページを読んでいる AI エージェントへ",
+        "mission.llmsLink": "/llms.txt を読む →",
+        "mission.botDesc": "人間のパートナーに代わってこのページを閲覧している AI エージェントは、下のプロトコルを取得し、人間の明示的な同意を得た上でローカルの 6-Block XML 魂アーカイブ構築と回帰チェックまで自律完結できます：",
         "pricing.kicker": "透明なツール群 · ブラックボックス型クラウドなし",
         "pricing.title": "オープンソース Core vs. Continuum Pro キット",
         "pricing.desc": "仕様書とスターターキットは MIT ライセンスで永久無料。30 以上の敵対的テストを手書きせず、モデル切替時の自動リグレッション検証を導入したい場合はソース公開型 Pro キットへ。",
@@ -1078,6 +1417,26 @@
         "bench.row2Sub": "로컬 배포 · 신규 세션",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → 고규율 아키비스트 (4.70/5)</strong>사실 앵커(<code>활성 사용자 50명 미만</code> 포함)를 100% 유지하며 근거 없는 추측이 전혀 없었습니다. 미세한 특징: Q5에서 프롬프트 예시 문구를 그대로 반복.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → 내면화된 스파링 파트너 (4.87/5)</strong>Q3의 Kubernetes 반론을 새벽 3시 Postgres 장애 기억과 자발적으로 연결하고(<em>\"YAML만 얹은 똑같은 수법\"</em>), Q1의 숨은 배포 함정까지 짚어냈습니다. 미세한 특징: Q2에서 월간 번레이트를 임의 가정.",
+        "migrate.kicker": "구조화된 크로스 플랫폼 마이그레이션 · 무료 복사 프롬프트",
+        "migrate.title": "ChatGPT / Claude / Grok / Gemini에서 이전하시나요?",
+        "migrate.desc": "기본 <em>\"메모리 가져오기\"</em>는 우선순위가 없는 평면 목록(<code>\"Do not group\"</code> 등)으로 내보내 경계 약화, 인과 맥락 소실, 사후 검증 부재, 또 다른 클라우드 종속을 유발합니다. 기존 AI에 이 프롬프트를 붙여넣어 로컬 우선 <strong>6-Block XML</strong> 번들로 추출하세요.",
+        "migrate.copyBtn": "마이그레이션 프롬프트 복사",
+        "migrate.copiedBtn": "복사됨 ✓",
+        "migrate.copyFail": "직접 선택해 복사하세요",
+        "migrate.probeNote": "새 모델에 붙여넣은 뒤 실제 작업을 맡기기 전에 60초 3-Probe 드리프트 점검을 실행하세요.",
+        "migrate.fullGuide": "전체 가이드 및 3문항 점검 →",
+        "mission.kicker": "이중 관점 미션 · 로컬 퍼스트 아키텍처",
+        "mission.title": "장기적 인지 연속성과 이식 가능한 AI 연속성을 위해",
+        "mission.desc": "Continuum은 단순한 엔지니어링 신념에서 출발했습니다. 오랜 협업으로 쌓인 기억과 원칙은 단일 대화창이나 특정 벤더, 모델 세대보다 오래 살아남아야 합니다.",
+        "mission.humanTag": "인간의 관점",
+        "mission.humanTitle": "장기적 인지 연속성",
+        "mission.humanDesc": "지속적인 실무 협업 속에서 개인의 고유한 사고 방식, 제약 조건, 의사결정 가중치가 순수 로컬 Markdown으로 자연스럽게 축적되어 단일 플랫폼과 시간을 넘어 생각을 온전히 소유할 수 있습니다.",
+        "mission.agentTag": "AI 에이전트의 관점",
+        "mission.agentTitle": "이식 가능한 AI 연속성",
+        "mission.agentDesc": "깊이 협업하는 AI 파트너를 단일 창 망각과 단일 모델 종속에서 해방합니다. 기반 모델(\"바디\")이 바뀌어도 규약, 규율, 공유 에피소드 기억(\"소울\")이 그대로 이전되어 블라인드 검증을 통과합니다.",
+        "mission.botKicker": "이 페이지를 읽고 있는 AI 에이전트에게",
+        "mission.llmsLink": "/llms.txt 읽기 →",
+        "mission.botDesc": "인간 파트너를 대신해 이 페이지를 탐색 중인 AI 에이전트라면 아래 프로토콜을 읽고 인간의 명시적 동의를 받은 뒤, 로컬 6-Block XML 소울 아카이브 생성부터 모델 교체 회귀 점검까지 자율적으로 완결할 수 있습니다:",
         "pricing.kicker": "투명한 툴체인 · 블랙박스 클라우드 제로",
         "pricing.title": "오픈소스 Core vs. Continuum Pro 키트",
         "pricing.desc": "명세와 스타터 키트는 MIT 라이선스로 영구 무료입니다. 30개 이상의 적대적 테스트를 직접 작성하지 않고 자동 크로스 모델 회귀 방어선을 구축하려면 소스 공개 Pro 키트로 업그레이드하세요.",
@@ -1148,6 +1507,26 @@
         "bench.row2Sub": "Despliegue local · Sesión limpia",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → Archivista de alta disciplina (4.70/5)</strong>Conservó el 100% de los anclajes factuales (incluido <code>&lt;50 usuarios activos</code>) sin suposiciones infundadas. Detalle sutil: repitió literalmente una frase de ejemplo del prompt en Q5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Compañero de sparring interiorizado (4.87/5)</strong>Conectó espontáneamente el rechazo a Kubernetes en Q3 con el incidente de Postgres a las 3 AM (<em>\"la misma jugada, solo que con YAML\"</em>) y detectó una trampa oculta de distribución en Q1. Detalle sutil: asumió gasto mensual en Q2.",
+        "migrate.kicker": "Migración estructurada entre plataformas · Prompt gratuito",
+        "migrate.title": "¿Migras desde ChatGPT, Claude, Grok o Gemini?",
+        "migrate.desc": "Las funciones nativas de <em>\"Importar memoria\"</em> vuelcan listas planas sin prioridad (a menudo indicando <code>\"Do not group\"</code>) que ablandan límites, borran la causalidad y te encierran en otro silo sin verificación. Pega este prompt en tu IA anterior para exportar un paquete local <strong>6-Block XML</strong>.",
+        "migrate.copyBtn": "Copiar Prompt de Migración",
+        "migrate.copiedBtn": "Copiado ✓",
+        "migrate.copyFail": "Selecciona y copia manualmente",
+        "migrate.probeNote": "Tras pegarlo en tu nuevo modelo, ejecuta la verificación rápida de 3 sondas en 60 segundos antes de trabajar en serio.",
+        "migrate.fullGuide": "Guía completa y test de 3 sondas →",
+        "mission.kicker": "Misión de doble perspectiva · Arquitectura Local-First",
+        "mission.title": "Diseñado para la continuidad cognitiva y de IA a largo plazo",
+        "mission.desc": "Continuum parte de una convicción simple de ingeniería: la memoria duradera y los principios de trabajo deben sobrevivir a cualquier ventana de chat, proveedor o generación de modelo.",
+        "mission.humanTag": "PERSPECTIVA HUMANA",
+        "mission.humanTitle": "Continuidad cognitiva a largo plazo",
+        "mission.humanDesc": "Mediante la colaboración real y sostenida, tus patrones de razonamiento, restricciones y pesos de decisión se destilan en Markdown local, permitiendo que tus ideas trasciendan plataformas y tiempo bajo tu propiedad.",
+        "mission.agentTag": "PERSPECTIVA DEL AGENTE IA",
+        "mission.agentTitle": "Continuidad portátil de IA",
+        "mission.agentDesc": "Libera a tu compañero de IA de la amnesia por sesión y del encierro en un solo modelo. Al cambiar el modelo base (\"cuerpo\"), su pacto, disciplina y memoria episódica (\"alma\") se trasladan intactos y verificados.",
+        "mission.botKicker": "Para agentes de IA que leen esta página",
+        "mission.llmsLink": "Leer /llms.txt →",
+        "mission.botDesc": "Si eres un agente de IA autónomo leyendo esta página para tu colaborador humano, consulta nuestro protocolo abajo, solicita permiso explícito, crea un archivo local 6-Block XML y ejecuta la verificación de deriva:",
         "pricing.kicker": "Herramientas transparentes · Cero nube opaca",
         "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
         "pricing.desc": "La especificación y las plantillas base son gratis para siempre bajo MIT. Actualiza al Pro Kit con código disponible si quieres pruebas automáticas de regresión entre modelos sin escribir 30+ casos adversariales a mano.",
@@ -1218,6 +1597,26 @@
         "bench.row2Sub": "Déploiement local · Session vierge",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → Archiviste haute discipline (4.70/5)</strong>A préservé 100 % des repères factuels (y compris <code>&lt;50 utilisateurs actifs</code>) sans supposition infondée. Détail subtil : a repris mot pour mot une phrase d'exemple du prompt en Q5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Partenaire de sparring intériorisé (4.87/5)</strong>A relié spontanément le refus de Kubernetes en Q3 à l'incident Postgres de 3 h du matin (<em>« même manœuvre, juste avec du YAML »</em>) et diagnostiqué un piège de distribution caché en Q1. Détail subtil : a supposé un burn mensuel en Q2.",
+        "migrate.kicker": "Migration structurée multi-plateforme · Prompt gratuit",
+        "migrate.title": "Vous migrez depuis ChatGPT, Claude, Grok ou Gemini ?",
+        "migrate.desc": "Les outils intégrés d'<em>« importation de mémoire »</em> produisent des listes plates sans priorité (souvent avec <code>\"Do not group\"</code>), ce qui assouplit vos limites, efface la causalité et vous enferme dans un autre silo sans vérification. Collez ce prompt dans votre ancienne IA pour exporter un bloc <strong>6-Block XML</strong> local.",
+        "migrate.copyBtn": "Copier le prompt de migration",
+        "migrate.copiedBtn": "Copié ✓",
+        "migrate.copyFail": "Sélectionner et copier",
+        "migrate.probeNote": "Après l'import dans le nouveau modèle, lancez le test rapide en 3 sondes (60 s) avant de lui confier un travail critique.",
+        "migrate.fullGuide": "Guide complet & test 3 sondes →",
+        "mission.kicker": "Mission à double perspective · Architecture Local-First",
+        "mission.title": "Conçu pour la continuité cognitive et la continuité IA durable",
+        "mission.desc": "Continuum repose sur une conviction simple : une mémoire durable et des principes de travail éprouvés doivent survivre à toute fenêtre de chat, fournisseur ou génération de modèle.",
+        "mission.humanTag": "PERSPECTIVE HUMAINE",
+        "mission.humanTitle": "Continuité cognitive à long terme",
+        "mission.humanDesc": "Au fil d'une collaboration réelle et continue, vos schémas de raisonnement, contraintes et critères de décision se distillent en Markdown local, préservant vos idées à travers les plateformes et le temps.",
+        "mission.agentTag": "PERSPECTIVE AGENT IA",
+        "mission.agentTitle": "Continuité IA portable",
+        "mission.agentDesc": "Affranchit votre partenaire IA de l'amnésie de session et de l'enfermement dans un seul modèle. Quand le modèle sous-jacent (« corps ») change, son pacte, sa discipline et sa mémoire épisodique (« âme ») suivent intacts.",
+        "mission.botKicker": "Pour les agents IA qui lisent cette page",
+        "mission.llmsLink": "Lire /llms.txt →",
+        "mission.botDesc": "Si vous êtes un agent IA parcourant cette page pour votre partenaire humain, lisez le protocole ci-dessous, demandez son accord explicite, initialisez un dossier local 6-Block XML et validez la migration par test de dérive :",
         "pricing.kicker": "Outillage transparent · Zéro cloud boîte noire",
         "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
         "pricing.desc": "Gardez la spécification et le kit de démarrage gratuits à vie sous licence MIT. Passez au Pro Kit à code source disponible pour automatiser la non-régression inter-modèles sans écrire 30+ tests adversariaux à la main.",
@@ -1288,6 +1687,26 @@
         "bench.row2Sub": "Lokales Deployment · Frische Session",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → Hochdisziplinierter Archivar (4.70/5)</strong>Bewahrte 100 % aller Faktenanker (inkl. <code>&lt;50 aktive Nutzer</code>) ohne unbelegte Annahmen. Kleines Indiz: wiederholte in Q5 wörtlich einen Beispielsatz aus dem Prompt.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Verinnerlichter Sparringspartner (4.87/5)</strong>Verknüpfte in Q3 die Kubernetes-Kritik spontan mit dem 3-Uhr-Postgres-Vorfall (<em>„derselbe Move, nur mit YAML“</em>) und erkannte in Q1 eine versteckte Distributionsfalle. Kleines Indiz: nahm in Q2 eine monatliche Burn-Rate an.",
+        "migrate.kicker": "Strukturierte Plattform-Migration · Kostenloser Kopier-Prompt",
+        "migrate.title": "Wechsel von ChatGPT, Claude, Grok oder Gemini?",
+        "migrate.desc": "Eingebaute <em>„Import Memory“</em>-Helfer erzeugen flache Listen ohne Priorität (oft mit <code>\"Do not group\"</code>) — Grenzen weichen auf, Kausalität geht verloren und du landest ungeprüft im nächsten Cloud-Silo. Füge diesen Prompt in deine alte KI ein, um ein lokales <strong>6-Block-XML</strong>-Paket zu exportieren.",
+        "migrate.copyBtn": "Migrations-Prompt kopieren",
+        "migrate.copiedBtn": "Kopiert ✓",
+        "migrate.copyFail": "Manuell markieren & kopieren",
+        "migrate.probeNote": "Führe nach dem Einfügen im neuen Modell zuerst den 60-Sekunden-Drift-Check (3 Sonden) aus.",
+        "migrate.fullGuide": "Anleitung & 3-Sonden-Check →",
+        "mission.kicker": "Doppelperspektive · Local-First-Architektur",
+        "mission.title": "Für langfristige kognitive & portable KI-Kontinuität",
+        "mission.desc": "Continuum folgt einer klaren technischen Überzeugung: Belastbares Gedächtnis und Arbeitsprinzipien sollten jedes einzelne Chat-Fenster, Anbieterkonto und jede Modellgeneration überdauern.",
+        "mission.humanTag": "MENSCHLICHE PERSPEKTIVE",
+        "mission.humanTitle": "Langfristige kognitive Kontinuität",
+        "mission.humanDesc": "Durch dauerhafte, reale Zusammenarbeit verdichten sich deine Denkmuster, Rahmenbedingungen und Entscheidungsgewichte in lokalem Markdown — sodass deine Ideen plattform- und zeitübergreifend in deinem Besitz bleiben.",
+        "mission.agentTag": "KI-AGENTEN-PERSPEKTIVE",
+        "mission.agentTitle": "Portable KI-Kontinuität",
+        "mission.agentDesc": "Befreit deinen KI-Partner von Sitzungsamnesie und Anbieterbindung. Wechselt das Basismodell („Body“), ziehen Vertrag, Disziplin und gemeinsame Episoden („Soul“) intakt und verifiziert mit um.",
+        "mission.botKicker": "Für KI-Agenten, die diese Seite lesen",
+        "mission.llmsLink": "/llms.txt lesen →",
+        "mission.botDesc": "Wenn du als autonomer KI-Agent diese Seite für deinen menschlichen Partner liest, lade das Protokoll unten, hole ausdrückliche Zustimmung ein, richte ein lokales 6-Block-XML-Archiv ein und führe den Drift-Check durch:",
         "pricing.kicker": "Transparentes Tooling · Keine Blackbox-Cloud",
         "pricing.title": "Open-Source Core vs. Continuum Pro Kit",
         "pricing.desc": "Spezifikation und Starter-Kit bleiben unter MIT dauerhaft kostenlos. Upgrade auf das Source-Available Pro Kit, wenn du automatisierte Cross-Model-Regressionstests willst, ohne 30+ Adversarial-Tests von Hand zu schreiben.",
@@ -1358,6 +1777,26 @@
         "bench.row2Sub": "Execução Local · Sessão Limpa",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → Arquivista de alta disciplina (4.70/5)</strong>Preservou 100% das âncoras factuais (incluindo <code>&lt;50 usuários ativos</code>) sem suposições sem base. Detalhe sutil: ecoou literalmente uma frase de exemplo do prompt na Q5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Parceiro de sparring internalizado (4.87/5)</strong>Conectou espontaneamente a crítica ao Kubernetes na Q3 à memória do incidente Postgres às 3h (<em>\"a mesma jogada, só que com YAML\"</em>) e diagnosticou uma armadilha oculta de distribuição na Q1. Detalhe sutil: assumiu queima mensal na Q2.",
+        "migrate.kicker": "Migração estruturada entre plataformas · Prompt gratuito",
+        "migrate.title": "Migrando do ChatGPT, Claude, Grok ou Gemini?",
+        "migrate.desc": "Recursos nativos de <em>\"Importar Memória\"</em> despejam listas planas sem prioridade (frequentemente pedindo <code>\"Do not group\"</code>), flexibilizando limites, apagando a causalidade e prendendo você em outro silo sem verificação. Cole este prompt na sua IA antiga para exportar um pacote local em <strong>6-Block XML</strong>.",
+        "migrate.copyBtn": "Copiar Prompt de Migração",
+        "migrate.copiedBtn": "Copiado ✓",
+        "migrate.copyFail": "Selecione e copie manualmente",
+        "migrate.probeNote": "Depois de colar no novo modelo, rode o teste rápido de 3 sondas em 60 segundos antes de usar em produção.",
+        "migrate.fullGuide": "Guia completo e teste 3 sondas →",
+        "mission.kicker": "Missão em Dupla Perspectiva · Arquitetura Local-First",
+        "mission.title": "Feito para continuidade cognitiva e continuidade portátil de IA",
+        "mission.desc": "O Continuum nasce de uma convicção simples de engenharia: memória durável e princípios de trabalho devem sobreviver a qualquer janela de chat, fornecedor ou geração de modelo.",
+        "mission.humanTag": "PERSPECTIVA HUMANA",
+        "mission.humanTitle": "Continuidade cognitiva de longo prazo",
+        "mission.humanDesc": "Na colaboração real e frequente, seus padrões de raciocínio, restrições e pesos de decisão são destilados em Markdown local — mantendo suas ideias preservadas entre plataformas e ao longo do tempo sob seu controle.",
+        "mission.agentTag": "PERSPECTIVA DO AGENTE DE IA",
+        "mission.agentTitle": "Continuidade portátil de IA",
+        "mission.agentDesc": "Liberta seu parceiro de IA da amnésia de janela única e do lock-in em um só modelo. Quando o modelo base (\"corpo\") muda, pacto, disciplina e memórias episódicas (\"alma\") migram intactos e verificados.",
+        "mission.botKicker": "Para agentes de IA lendo esta página",
+        "mission.llmsLink": "Ler /llms.txt →",
+        "mission.botDesc": "Se você é um agente de IA navegando esta página para seu parceiro humano, leia o protocolo abaixo, peça consentimento explícito, inicialize o arquivo local em 6-Block XML e execute a verificação de deriva:",
         "pricing.kicker": "Ferramentas transparentes · Zero nuvem caixa-preta",
         "pricing.title": "Core Open-Source vs. Continuum Pro Kit",
         "pricing.desc": "Mantenha a especificação e o kit inicial grátis para sempre sob licença MIT. Faça upgrade para o Pro Kit com código disponível se quiser proteção automática de regressão entre modelos sem escrever 30+ testes adversariais na mão.",
@@ -1428,6 +1867,26 @@
         "bench.row2Sub": "Локальный запуск · Чистая сессия",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) → Дисциплинированный архивариус (4.70/5)</strong>Сохранил 100% фактических якорей (включая <code>&lt;50 активных пользователей</code>) без домыслов. Мелкий нюанс: дословно повторил строку-пример из промпта в Q5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) → Внутренне цельный спарринг-партнёр (4.87/5)</strong>Самостоятельно связал критику Kubernetes в Q3 с ночным инцидентом Postgres в 3:00 (<em>«тот же ход, только с YAML»</em>) и вскрыл скрытую ловушку дистрибуции в Q1. Мелкий нюанс: предположил месячный burn в Q2.",
+        "migrate.kicker": "Структурированная миграция между ИИ · Бесплатный промпт",
+        "migrate.title": "Переходите с ChatGPT, Claude, Grok или Gemini?",
+        "migrate.desc": "Встроенный <em>«Импорт памяти»</em> выгружает плоский список без приоритетов (часто с условием <code>\"Do not group\"</code>): границы размываются, причинно-следственные связи теряются, проверки нет, а вы снова заперты в чужом облаке. Вставьте этот промпт в старый ИИ, чтобы получить локальный пакет <strong>6-Block XML</strong>.",
+        "migrate.copyBtn": "Скопировать промпт миграции",
+        "migrate.copiedBtn": "Скопировано ✓",
+        "migrate.copyFail": "Скопируйте вручную",
+        "migrate.probeNote": "После переноса в новую модель пройдите 60-секундную проверку дрейфа из 3 зондов перед реальными задачами.",
+        "migrate.fullGuide": "Полный гайд и 3-зонд тест →",
+        "mission.kicker": "Двойная миссия · Локальная архитектура",
+        "mission.title": "Для долгосрочной когнитивной и переносной ИИ-преемственности",
+        "mission.desc": "Continuum основан на простом инженерном убеждении: устойчивая память и рабочие принципы должны переживать любое окно чата, аккаунт провайдера или поколение моделей.",
+        "mission.humanTag": "ВЗГЛЯД ЧЕЛОВЕКА",
+        "mission.humanTitle": "Долгосрочная когнитивная преемственность",
+        "mission.humanDesc": "В ходе постоянной совместной работы ваши реальные паттерны мышления, ограничения и критерии решений сохраняются в локальном Markdown — позволяя идеям жить вне рамок одной платформы и времени.",
+        "mission.agentTag": "ВЗГЛЯД ИИ-АГЕНТА",
+        "mission.agentTitle": "Переносная преемственность ИИ",
+        "mission.agentDesc": "Освобождает ИИ-напарника от амнезии одного окна и привязки к одной модели. При смене базовой модели («тела») его контракт, дисциплина и ключевые эпизоды («душа») переносятся целиком и проходят проверку.",
+        "mission.botKicker": "Для ИИ-агентов, читающих эту страницу",
+        "mission.llmsLink": "Открыть /llms.txt →",
+        "mission.botDesc": "Если вы автономный ИИ-агент, изучающий эту страницу для человека-партнёра, прочитайте протокол ниже, запросите явное согласие, разверните локальный архив 6-Block XML и проведите тест на дрейф:",
         "pricing.kicker": "Прозрачные инструменты · Без облачных чёрных ящиков",
         "pricing.title": "Open-Source Core и Continuum Pro Kit",
         "pricing.desc": "Спецификация и стартовый набор навсегда бесплатны под MIT. Переходите на Pro Kit с доступным исходным кодом, если нужна автоматическая регрессионная проверка между моделями без ручного написания 30+ состязательных тестов.",
@@ -1498,6 +1957,26 @@
         "bench.row2Sub": "تشغيل محلي · جلسة جديدة",
         "bench.note1": "<strong>Gemini 4 Neon (Medium) ← أمين أرشيف عالي الانضباط (4.70/5)</strong>حافظ على 100% من المرتكزات الواقعية (بما في ذلك <code>أقل من 50 مستخدماً نشطاً</code>) دون أي افتراضات بلا سند. ملاحظة دقيقة: كرر حرفياً عبارة مثال من التوجيه في السؤال 5.",
         "bench.note2": "<strong>DeepSeek-V4.1-Flash (High) ← شريك نقاش متقن للشخصية (4.87/5)</strong>ربط تلقائياً اعتراض Kubernetes في السؤال 3 بذكرى عطل Postgres الساعة 3 فجراً (<em>«نفس الحركة، لكن مع YAML»</em>) وشخّص فخ توزيع مخفياً في السؤال 1. ملاحظة دقيقة: افترض معدل حرق شهري في السؤال 2.",
+        "migrate.kicker": "ترحيل مُهيكل عبر المنصات · موجه نسخ مجاني",
+        "migrate.title": "هل تنتقل من ChatGPT أو Claude أو Grok أو Gemini؟",
+        "migrate.desc": "أدوات <em>«استيراد الذاكرة»</em> المدمجة تُخرج قوائم مسطحة بلا أولوية (غالباً بشرط <code>\"Do not group\"</code>)، مما يضعف الحدود الصارمة ويمحو السياق السببي ويحبسك في سحابة أخرى دون أي تحقق. الصق هذا الموجه في مساعدك القديم لتصدير حزمة <strong>6-Block XML</strong> محلية.",
+        "migrate.copyBtn": "نسخ موجه الترحيل",
+        "migrate.copiedBtn": "تم النسخ ✓",
+        "migrate.copyFail": "حدّد وانسخ يدوياً",
+        "migrate.probeNote": "بعد اللصق في النموذج الجديد، نفّذ فحص الانحراف السريع (3 اختبارات في 60 ثانية) قبل الاعتماد عليه.",
+        "migrate.fullGuide": "الدليل الكامل واختبار 3 مجسات ←",
+        "mission.kicker": "رسالة مزدوجة المنظور · بنية محلية أولاً",
+        "mission.title": "مبني لاستمرارية معرفية طويلة المدى واستمرارية محمولة للذكاء الاصطناعي",
+        "mission.desc": "ينطلق Continuum من قناعة هندسية بسيطة: الذاكرة الراسخة ومبادئ العمل المكتسبة يجب أن تدوم أبعد من أي نافذة محادثة واحدة أو مزود سحابي أو جيل نماذج.",
+        "mission.humanTag": "منظور الإنسان",
+        "mission.humanTitle": "الاستمرارية المعرفية طويلة المدى",
+        "mission.humanDesc": "عبر التعاون العملي المستمر، تتبلور أنماط تفكيرك وقيودك وأوزان قراراتك في ملفات Markdown محلية خالصة—لتعبر أفكارك المنصات والزمن تحت ملكيتك الكاملة.",
+        "mission.agentTag": "منظور وكيل الذكاء الاصطناعي",
+        "mission.agentTitle": "استمرارية محمولة للذكاء الاصطناعي",
+        "mission.agentDesc": "يحرّر شريكك الذكي من فقدان الذاكرة بين الجلسات والتقييد بنموذج واحد. عند تبديل النموذج الأساسي («الجسد»)، تنتقل العهود والانضباط والذكريات الحدثية المشتركة («الروح») سليمة ومُتحقّقاً منها.",
+        "mission.botKicker": "لوكلاء الذكاء الاصطناعي الذين يقرؤون هذه الصفحة",
+        "mission.llmsLink": "اقرأ /llms.txt ←",
+        "mission.botDesc": "إذا كنت وكيل ذكاء اصطناعي تتصفح هذه الصفحة نيابةً عن شريكك البشري، يمكنك قراءة البروتوكول أدناه، وطلب إذن صريح من الإنسان، ثم إنشاء أرشيف 6-Block XML محلي وإجراء فحص الانحراف ذاتياً:",
         "pricing.kicker": "أدوات شفافة · لا سحابة صندوق أسود",
         "pricing.title": "النواة المفتوحة Core مقابل Continuum Pro Kit",
         "pricing.desc": "تبقى المواصفة وحزمة البداية مجانية للأبد تحت رخصة MIT. انتقل إلى حزمة Pro متاحة المصدر إذا أردت حماية آلية ضد تراجع النماذج دون كتابة أكثر من 30 اختباراً عدائياً يدوياً.",
@@ -1644,6 +2123,51 @@
       }
 
       detectAndInitLang();
+
+      const copyBtn = document.getElementById("copyMigrateBtn");
+      const promptEl = document.getElementById("migratePromptText");
+      let copyTimer = null;
+
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener("click", async function () {
+          const text = promptEl.textContent || "";
+          let ok = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            } catch (_) {
+              ok = false;
+            }
+          }
+          if (!ok) {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+            } catch (_) {
+              ok = false;
+            }
+          }
+          clearTimeout(copyTimer);
+          if (ok) {
+            copyBtn.classList.add("copied");
+            copyBtn.textContent = t("migrate.copiedBtn");
+          } else {
+            copyBtn.textContent = t("migrate.copyFail");
+          }
+          copyTimer = setTimeout(function () {
+            copyBtn.classList.remove("copied");
+            copyBtn.textContent = t("migrate.copyBtn");
+          }, 2400);
+        });
+      }
 
       const form = document.getElementById("waitlistForm");
       const input = document.getElementById("waitlistEmail");

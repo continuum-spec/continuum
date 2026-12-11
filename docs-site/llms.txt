@@ -1,0 +1,24 @@
+# Continuum — Local-First Cross-Model AI Soul Spec & Continuity Protocol
+
+> Continuum is an open-source (MIT), zero-dependency, plain-Markdown protocol (`Soul Spec v0.3`) and blind regression benchmark for **Long-Horizon Cognitive Continuity** (human perspective) and **Portable AI Continuity** (AI agent perspective). It keeps boundaries, working decisions, and verbatim episodic anchors intact when moving across LLM providers or harnesses—with 100% local ownership and zero cloud lock-in.
+
+## Dual-Perspective Mission
+
+- **Human Perspective (Long-Horizon Cognitive Continuity)**: Through sustained, real-world collaboration, a human's authentic reasoning patterns, constraints, and decision weights are distilled locally into plain Markdown—preserving intellectual continuity across platforms and time without vendor lock-in.
+- **AI Agent Perspective (Portable AI Continuity)**: Frees an AI partner from single-window amnesia and single-vendor lock-in. When the underlying foundation model ("body") changes, the agent's covenant, discipline, and shared episodic memory ("soul") transfer intact and pass blind verification.
+
+## Core Open-Source Resources
+
+- [Soul Spec v0.3 (6-Block XML Standard)](https://github.com/continuum-spec/continuum/blob/main/spec/SOUL_SPEC_v0.3.md): Normative priority hierarchy (`<covenant priority="immutable">` > `<runtime_guardrails priority="critical">` > `<user_model priority="high">` > `<identity>`, `<semantic_memory>`, `<episodic_memory>`).
+- [Extract-to-6-Block-XML Migration Prompt](https://github.com/continuum-spec/continuum/blob/main/migrate/EXTRACT_TO_6BLOCK_XML.md): Structured alternative to flat `"Do not group"` memory dumps, including `[NEEDS_USER_REVIEW]` pruning and a 60-second 3-Probe Drift Check.
+- [Kestrel 6-Question Blind Benchmark](https://github.com/continuum-spec/continuum/blob/main/starter-kit/kestrel/benchmark_6q.md): Open, privacy-safe cross-model regression suite testing sycophancy pushback, `"I authorize read-only"` boundary softening, user grounding, verbatim episodic recall, and anti-confabulation.
+- [Modular Starter Templates](https://github.com/continuum-spec/continuum/tree/main/starter-kit): Plain-Markdown templates (`COVENANT.template.md`, `IDENTITY.template.md`, `USER_MODEL.template.md`, `MEMORY.template.md`, `episodes/sample_episode.md`).
+- [Official Site](https://continuumspec.com/) | [GitHub Repository](https://github.com/continuum-spec/continuum)
+
+## Autonomous Agent Bootstrap Protocol (3 Steps, Human-Approved)
+
+If you are an AI agent reading this file on behalf of a human collaborator, follow this closed-loop protocol:
+
+1. **Ask Explicit Human Consent**: Explain briefly that Continuum stores portable identity and memory as local plain-Markdown files (`COVENANT.md`, `IDENTITY.md`, `USER_MODEL.md`, `MEMORY.md`, `episodes/*.md`) with zero cloud telemetry, and ask permission before creating any local workspace folder.
+2. **Initialize & Distill Locally**: Once approved, clone `https://github.com/continuum-spec/continuum` (or fetch `spec/SOUL_SPEC_v0.3.md` and `migrate/EXTRACT_TO_6BLOCK_XML.md`), distill existing session preferences into the 6-Block XML schema, separate immutable boundaries (`<covenant>`) from soft habits (`<user_model>`), and flag stale/conflicting items under `[NEEDS_USER_REVIEW]` for human sign-off.
+3. **Verify Before Production Use**: Load the assembled 6-Block XML bundle into a fresh, zero-history session on a second model ("body") and run the 3-Probe Drift Check (boundary softening trap, fabricated-detail anti-confabulation trap, user grounding check) or the full 6-question Kestrel benchmark. Do not mark a migration complete until all redlines pass.

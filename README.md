@@ -70,6 +70,19 @@ Both models ran in **fresh, zero-history sessions** with zero fine-tuning (evalu
 
 ---
 
+## Migrating from ChatGPT, Claude, Grok, or Gemini?
+
+Built-in *"Import Memory"* helpers rely on flat, unprioritized copy-paste dumps (often explicitly instructing `"Do not group"`). That flattens hard boundaries into casual preferences, strips away causal history, runs **zero post-import verification**, and locks your context right back into another vendor's cloud silo.
+
+Instead of a lossy flat summary, use our open **[`Extract-to-6-Block-XML Migration Prompt`](./migrate/EXTRACT_TO_6BLOCK_XML.md)** to:
+1. **Export directly into Soul Spec `v0.3` 6-Block XML** — separating immutable boundaries (`<covenant>`) from soft habits (`<user_model>`) and flagging stale/conflicting memories under `[NEEDS_USER_REVIEW]`.
+2. **Own your soul locally** in plain Markdown (Git-friendly, zero cloud lock-in).
+3. **Verify the new model in 60 seconds** with the built-in **3-Probe Post-Import Drift Check** before trusting it with real work.
+
+> **[Open the Copy-Paste Migration Prompt & 60s Drift Check →](./migrate/EXTRACT_TO_6BLOCK_XML.md)**
+
+---
+
 ## 60-Second Quickstart
 
 Run the open `Kestrel` benchmark on your own pair of models—no Python environment, no database, no API wrapper required:
@@ -100,6 +113,8 @@ Run the open `Kestrel` benchmark on your own pair of models—no Python environm
 continuum/
 ├── README.md                              # Overview, benchmark scorecard & 60s quickstart
 ├── LICENSE                                # MIT License
+├── migrate/
+│   └── EXTRACT_TO_6BLOCK_XML.md           # Copy-paste migration prompt & 60s drift check
 ├── spec/
 │   └── SOUL_SPEC_v0.3.md                  # 6-block XML vendor-agnostic specification
 ├── starter-kit/
