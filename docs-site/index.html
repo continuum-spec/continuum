@@ -345,6 +345,11 @@
       color: #CBD5E1;
       margin: 0;
     }
+    .hero .terminal pre {
+      padding: 16px 16px 18px;
+      font-size: 0.73rem;
+      line-height: 1.66;
+    }
     .t-prompt { color: var(--accent); }
     .t-cmd { color: #F8FAFC; }
     .t-ok { color: #34D399; }
@@ -739,7 +744,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Zero-Knowledge · Lossless Archive</div>
-          <h1 data-i18n-html="hero.title">One Lossless Archive. <span>Two People.</span></h1>
+          <h1 data-i18n-html="hero.title">One Lossless Archive.<br><span>Two People.</span></h1>
           <p class="hero-sub" data-i18n="hero.sub">
             We don't bet on compression algorithms or build another lossy summary hack. We capture and freeze your raw, authentic conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you.
           </p>
@@ -763,23 +768,23 @@
             <span>MIT</span>
           </div>
           <pre><span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py self-test</span>
-<span class="t-ok">  [PASS]</span> v1:hkdf-sha256+aes-256-gcm: 0 leak | AAD swap rejected
-<span class="t-ok">  [PASS]</span> v1:hkdf-sha256+chacha20-poly1305: lossless SHA-256 verified
+<span class="t-ok">  [PASS]</span> aes-256-gcm: 0 leak | AAD swap rejected
+<span class="t-ok">  [PASS]</span> chacha20-poly1305: SHA-256 verified
 
 <span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py init</span>
 <span class="t-dim">  Config (0600): ~/.config/continuum-vault/config.json</span>
-<span class="t-key">  MASTER_KEY</span> = <span class="t-val">cvk_9f4a...82c1</span> <span class="t-dim"># never leaves device</span>
+<span class="t-key">  MASTER_KEY</span> = <span class="t-val">cvk_9f4a...82c1</span> <span class="t-dim"># local only</span>
 
 <span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py freeze --watch</span>
-<span class="t-ok">  Freeze complete:</span> scanned=14 files, encrypted_chunks_synced=19
+<span class="t-ok">  Freeze:</span> scanned=14 files, chunks_synced=19
 
-<span class="t-dim"># What vault.continuumspec.com stores (0 plaintext · 0 filenames):</span>
+<span class="t-dim"># Stored on server (0 plaintext · 0 filenames):</span>
 { <span class="t-key">"chunk_id"</span>: <span class="t-val">"chk_ec1eb39a4f7c20..."</span>,
   <span class="t-key">"cipher_version"</span>: <span class="t-val">"v1:hkdf-sha256+aes-256-gcm"</span>,
   <span class="t-key">"ciphertext_b64"</span>: <span class="t-val">"9mQpT2xL...=="</span> }
 
 <span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py thaw --out ./restored</span>
-<span class="t-ok">  Thaw complete:</span> 19 chunks → 14 lossless files (100% SHA-256 match)</pre>
+<span class="t-ok">  Thaw:</span> 19 chunks → 14 files (100% SHA-256 match)</pre>
         </div>
       </div>
     </section>
@@ -861,7 +866,7 @@
             <span class="adapter-tag" data-i18n="capture.a4Tag">AUTO-DISCOVERED · LOCAL</span>
             <h3>OpenClaw &amp; Antigravity</h3>
             <p data-i18n-html="capture.a4Desc">Freezes OpenClaw workspace Markdown &amp; JSONL history alongside Antigravity full agent session transcripts.</p>
-            <div class="adapter-path">~/.openclaw/workspace/ · transcript.jsonl</div>
+            <div class="adapter-path">~/.openclaw/ · transcript.jsonl</div>
           </div>
 
           <div class="adapter-card">
@@ -1057,7 +1062,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         "nav.github": "GitHub",
         "nav.cta": "Early Access",
         "hero.eyebrow": "MIT Open-Source · Zero-Knowledge · Lossless Archive",
-        "hero.title": "One Lossless Archive. <span>Two People.</span>",
+        "hero.title": "One Lossless Archive.<br><span>Two People.</span>",
         "hero.sub": "We don't bet on compression algorithms or build another lossy summary hack. We capture and freeze your raw, authentic conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you.",
         "hero.ctaPrimary": "Freeze Your First Log",
         "hero.ctaSecondary": "Inspect Crypto on GitHub",
@@ -1160,7 +1165,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         "nav.github": "GitHub",
         "nav.cta": "抢先体验",
         "hero.eyebrow": "MIT 开源 · 零知识加密 · 无损原始归档",
-        "hero.title": "一份无损记录。<span>还原两个人。</span>",
+        "hero.title": "一份无损记录。<br><span>还原两个人。</span>",
         "hero.sub": "不赌今天的压缩算法，不做花哨的有损总结。我们只把你和 AI 最真实的原始沟通记录尽可能完整地采集下来、在你的本机零知识加密冻上云——直到有一天，这一份无损记录能还原出两个人：一个最懂你工作习惯的 AI 伙伴，另一个就是数字化的你。",
         "hero.ctaPrimary": "冷冻你的第一份记录",
         "hero.ctaSecondary": "在 GitHub 审计加密源码",
