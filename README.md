@@ -1,22 +1,21 @@
-# Continuum — Zero-Knowledge Lossless AI Memory Vault & Anti-Drift Spec
+# Continuum — Zero-Knowledge Lossless AI Memory Vault
 
-> **Freeze lossless raw AI transcripts today with open-source client-side 256-bit encryption. Sync across machines now; re-hydrate with stronger future models tomorrow.**
+> **We don't bet on 2026 compression algorithms. Freeze your most authentic conversations with AI — encrypted strictly on your device — until one lossless archive can reconstruct two people: the AI partner who knows every habit of how you work, and a digital version of you.**
 
-Every `.md` summary or `/compact` pass is lossy compression designed around today's model limits. Once raw transcripts are deleted or stranded on a single laptop, that signal is gone forever.
+Every `.md` summary or `/compact` pass is lossy compression built around today's model limits. Once raw transcripts are deleted or stranded on a single laptop, that signal is gone forever.
 
-**Continuum** treats AI memory like **Event Sourcing**:
-1. **Layer 1 — Lossless Cryo Vault (`vault/` + `vault-worker/`, LIVE at `https://vault.continuumspec.com`)**:
-   - Auto-discovers raw lossless session logs from **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/`), **Antigravity**, or any `--path`.
-   - Compresses (`gzip`) and encrypts **100% client-side** (`HKDF-SHA256` per-chunk DEK + `AES-256-GCM` or `ChaCha20-Poly1305` with AAD binding).
-   - **Zero-Knowledge & Metadata-Minimal**: Even harness names, file paths, and timestamps live *inside* the encrypted envelope. `chunk_id` is a keyed `HMAC-SHA256`. Our open-source Cloudflare Worker (`vault-worker/worker.js`) **never sees your master key, plaintext, or filenames**.
-   - Works with our free hosted zero-knowledge endpoint (`https://vault.continuumspec.com`, 25 MB free per vault) **or** offline `--local-out` (BYO S3 / R2 / private Git repo).
-2. **Layer 2 — Ephemeral Projections, Active Sleep & Cross-Model Drift Spec (`spec/`, `runtime/`, `skills/`, `migrate/`)**:
-   - Disposable 6-Block XML memory views (`Soul Spec v0.3`) + runnable `runtime/` scripts (`boot.py`, `sleep.py`, `verify.py`, `audit.py`, `handoff.py`) to stop `/compact` amnesia and `CLAUDE.md` boundary softening **today**.
-   - Verified across **`Gemini 4 Neon (Medium)`** (`6/6`, `4.70/5`) and **`DeepSeek-V4.1-Flash (High)`** (`6/6`, `4.87/5`) on the synthetic 6-question `Kestrel` benchmark (Dec 2026).
+**Continuum** focuses on **one ruthless job**: capture and preserve your raw, lossless conversations across every AI tool you use — 100% open-source, zero-knowledge encrypted:
+1. **Universal Lossless Capture (`vault/continuum_vault.py` v0.2.0)**:
+   - **Auto-discovers local agents**: **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Cursor** (read-only snapshot of `state.vscdb`), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/`), and **Antigravity**.
+   - **Imports Big-Tech export ZIPs (`--import-zip`)**: **ChatGPT**, **Claude**, and **Google Takeout / Gemini** official archives (zip-slip & zip-bomb hardened).
+   - **Zero-Knowledge & Quantum-Resistant**: Compresses (`gzip`) and encrypts **100% client-side** (`HKDF-SHA256` per-chunk DEK + `AES-256-GCM` or `ChaCha20-Poly1305` + AAD binding). Even harness names and file paths live *inside* the encrypted payload; `chunk_id` is keyed `HMAC-SHA256`.
+   - Sync via our free open-source Cloudflare D1 node (`https://vault.continuumspec.com`, 25 MB free per vault) **or** offline `--local-out` (BYO S3 / R2 / private Git repo).
+2. **Optional Disposable Views Today (`spec/`, `runtime/`, `skills/`, `migrate/`)**:
+   - Ephemeral 6-Block XML projections (`Soul Spec v0.3`), runnable `runtime/` scripts (`boot.py`, `sleep.py`, `verify.py`, `audit.py`), and the synthetic `Kestrel` 6Q benchmark verified across **`Gemini 4 Neon (Medium)`** (`6/6`, `4.70/5`) and **`DeepSeek-V4.1-Flash (High)`** (`6/6`, `4.87/5`, Dec 2026).
 
 ---
 
-## 60-Second Quickstart (Cryo Vault CLI)
+## 60-Second Quickstart (Cryo Vault CLI v0.2.0)
 
 Requires Python 3.9+ and PyCA `cryptography` (`pip3 install cryptography`).
 
@@ -24,14 +23,17 @@ Requires Python 3.9+ and PyCA `cryptography` (`pip3 install cryptography`).
 git clone https://github.com/continuum-spec/continuum.git
 cd continuum
 
-# 1. Generate your offline 256-bit Master Recovery Key (cvk_...) & provision an anonymous zero-knowledge vault
-python3 vault/continuum_vault.py init
-# (Optional: use --cipher chacha20, or --local-only for offline BYO storage)
+# 0. Verify zero-knowledge crypto, AAD tamper rejection & zip-slip guards offline in 2 seconds
+python3 vault/continuum_vault.py self-test
 
-# 2. Freeze lossless local AI logs incrementally (auto-discovers Claude Code, Codex, OpenClaw, Antigravity)
+# 1. Generate your offline 256-bit Master Recovery Key (cvk_...) & provision an anonymous vault
+python3 vault/continuum_vault.py init
+
+# 2. Freeze local AI logs (Claude Code, Cursor, Codex, OpenClaw, Antigravity)
 python3 vault/continuum_vault.py freeze --watch
-# Or freeze a specific directory / exported archive:
-python3 vault/continuum_vault.py freeze --path ./my-ai-logs
+
+# Or freeze official ChatGPT / Claude / Gemini export ZIPs:
+python3 vault/continuum_vault.py freeze --import-zip ~/Downloads/chatgpt_export.zip
 
 # 3. Restore byte-for-byte identical transcripts on any second machine
 python3 vault/continuum_vault.py thaw --out ./restored-history

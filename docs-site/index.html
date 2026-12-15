@@ -771,7 +771,7 @@
           <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Zero-Knowledge Cryo Vault · 6-Block XML</div>
           <h1 data-i18n-html="hero.title">Freeze Raw AI Memory. <span>Zero-Knowledge.</span></h1>
           <p class="hero-sub" data-i18n="hero.sub">
-            An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.
+            We don't bet on 2026 compression algorithms. Freeze your raw, encrypted conversations with AI — until one lossless archive can reconstruct two people: the partner who knows how you work, and a digital version of you.
           </p>
           <div class="cta-row">
             <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="hero.ctaPrimary">Run the 60s Benchmark on GitHub</a>
@@ -832,11 +832,16 @@
               <div class="dots"><i></i><i></i><i></i></div>
               <span>continuum_vault.py · MIT</span>
             </div>
-            <pre><span class="t-dim"># 1. Generate offline 256-bit Master Key (never leaves device)</span>
+            <pre><span class="t-dim"># 0. Run 2-second offline cryptographic &amp; zero-knowledge self-test</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">self-test</span>
+
+<span class="t-dim"># 1. Generate offline 256-bit Master Key (never leaves device)</span>
 <span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">init</span>
 
-<span class="t-dim"># 2. Encrypt &amp; sync lossless logs (Claude Code / Codex / OpenClaw)</span>
+<span class="t-dim"># 2. Freeze local agents (Claude Code / Cursor / Codex / OpenClaw / Antigravity)</span>
 <span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">freeze --watch</span>
+<span class="t-dim"># Or import ChatGPT / Claude / Gemini official export .zip:</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">freeze --import-zip export.zip</span>
 
 <span class="t-dim"># 3. Restore byte-for-byte lossless history on any machine</span>
 <span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">thaw --out ./restored</span>
@@ -1184,7 +1189,7 @@ After the code block:
         "vault.ctaHealth": "Live Endpoint Status",
         "hero.eyebrow": "MIT Open-Source · Zero-Knowledge Cryo Vault · 6-Block XML",
         "hero.title": "Freeze Raw AI Memory. <span>Zero-Knowledge.</span>",
-        "hero.sub": "Open-source zero-knowledge encrypted vault for lossless AI transcripts (Claude Code, Codex, OpenClaw, Antigravity) — plus verifiable 6-block XML projections that stop /compact amnesia and cross-model rule drift.",
+        "hero.sub": "We don't bet on 2026 compression algorithms. Freeze your most authentic, lossless conversations with AI (Claude Code, Cursor, Codex, OpenClaw, Antigravity, ChatGPT/Claude/Gemini exports) with open-source client-side encryption — until one archive can reconstruct two people: the partner who knows how you work, and a digital version of you.",
         "hero.ctaPrimary": "Run the 60s Benchmark on GitHub",
         "hero.ctaSecondary": "Early Bird Pro Waitlist ($29)",
         "hero.meta1": "✓ 100% local Markdown files",
@@ -1286,7 +1291,7 @@ After the code block:
         "vault.ctaCli": "查看并运行 Cryo Vault CLI",
         "vault.ctaHealth": "查看在线节点状态",
         "hero.title": "无损冷冻 AI 对话。<span>零知识加密。</span>",
-        "hero.sub": "面向硬核开发者的 6 区块开放 XML 人格规范与跨模型漂移基准测试——绝不允许一次模型切换就抹掉工作区红线、凭空编造记忆，或把你的 AI 搭档变成只会附和的讨好型助手。",
+        "hero.sub": "不赌 2026 年的压缩算法。先把你和 AI 最真实的原始沟通记录尽可能完整地零知识加密冻上云（覆盖 Claude Code / Cursor / Codex / OpenClaw / Antigravity 及 ChatGPT/Claude/Gemini 官方导出包）——直到有一天，这一份无损记录能还原出两个人：一个最懂你工作习惯的 AI 伙伴，另一个就是数字化的你。",
         "hero.ctaPrimary": "前往 GitHub 运行 60 秒基准测试",
         "hero.ctaSecondary": "抢占 $29 早鸟版 Pro 候补",
         "hero.meta1": "✓ 100% 本地纯 Markdown 文件",
