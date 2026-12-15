@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Continuum — Same Soul. Any Model. Local-First.</title>
+  <title>Continuum — Zero-Knowledge Lossless AI Memory Vault &amp; Anti-Drift Spec</title>
   <meta name="description" content="Local-first cross-model AI Soul Spec (v0.3) and blind drift benchmark. Stop persona decay, boundary softening, and confabulation when swapping LLMs." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
   <style>
@@ -739,6 +739,7 @@
         <span>continuum://v0.3</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#vault" data-i18n="nav.vault">Cryo Vault</a>
         <a href="#benchmark" data-i18n="nav.benchmark">Kestrel Diff</a>
         <a href="#pricing" data-i18n="nav.pricing">Free vs Pro</a>
         <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
@@ -767,8 +768,8 @@
     <section class="hero" style="border-top:none;">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open Spec · Zero Dependencies · Plain Markdown</div>
-          <h1 data-i18n-html="hero.title">Same Soul. Any Model. <span>Local-First.</span></h1>
+          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Zero-Knowledge Cryo Vault · 6-Block XML</div>
+          <h1 data-i18n-html="hero.title">Freeze Raw AI Memory. <span>Zero-Knowledge.</span></h1>
           <p class="hero-sub" data-i18n="hero.sub">
             An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.
           </p>
@@ -812,6 +813,54 @@
 <span class="t-tag">&lt;runtime_guardrails</span> <span class="t-attr">priority</span>=<span class="t-val">"critical"</span><span class="t-tag">&gt;</span>
   <span class="t-dim"># Zero meta-leakage · honest unknowns · live voice</span>
 <span class="t-tag">&lt;/runtime_guardrails&gt;</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-Knowledge Cryo Vault (LIVE) -->
+    <section id="vault" style="border-top: 1px solid var(--border); padding: 64px 0;">
+      <div class="container">
+        <div class="eyebrow" data-i18n="vault.eyebrow">LIVE NOW · Open-Source Zero-Knowledge Cryo Vault</div>
+        <h2 style="font-size: clamp(1.6rem, 3vw, 2.25rem); margin-bottom: 12px; letter-spacing: -0.02em;" data-i18n="vault.title">Every summary loses signal. Freeze the lossless raw stream first.</h2>
+        <p style="color: var(--text-muted); max-width: 720px; margin-bottom: 28px;" data-i18n="vault.sub">
+          Distilled Markdown files are disposable views built for today's models. Continuum Cryo Vault encrypts your raw, lossless conversations (Claude Code, Codex, OpenClaw, Antigravity) strictly on your device with quantum-resistant 256-bit AEAD — sync across machines today, and re-hydrate losslessly when stronger future models arrive.
+        </p>
+
+        <div class="hero-grid" style="align-items: stretch;">
+          <div class="terminal" aria-label="Continuum Cryo Vault CLI Quickstart">
+            <div class="terminal-bar">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span>continuum_vault.py · MIT</span>
+            </div>
+            <pre><span class="t-dim"># 1. Generate offline 256-bit Master Key (never leaves device)</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">init</span>
+
+<span class="t-dim"># 2. Encrypt &amp; sync lossless logs (Claude Code / Codex / OpenClaw)</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">freeze --watch</span>
+
+<span class="t-dim"># 3. Restore byte-for-byte lossless history on any machine</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">thaw --out ./restored</span>
+
+<span class="t-dim"># Or offline BYO-storage (zero server required) / instant erase</span>
+<span class="t-tag">python3</span> vault/continuum_vault.py <span class="t-val">nuke --yes</span></pre>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
+              <div style="font-family:var(--mono); font-size:0.78rem; color:var(--accent); margin-bottom:6px;" data-i18n="vault.card1Tag">CRYPTOGRAPHY · AUDITABLE</div>
+              <div style="font-weight:700; margin-bottom:6px;" data-i18n="vault.card1Title">256-bit Quantum-Resistant AEAD</div>
+              <div style="color:var(--text-muted); font-size:0.9rem;" data-i18n="vault.card1Desc">Per-chunk HKDF-SHA256 keys + AES-256-GCM or ChaCha20-Poly1305 with AAD binding. Retains 2^128 effective security under Grover's algorithm.</div>
+            </div>
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
+              <div style="font-family:var(--mono); font-size:0.78rem; color:var(--accent); margin-bottom:6px;" data-i18n="vault.card2Tag">ZERO-KNOWLEDGE · METADATA-MINIMAL</div>
+              <div style="font-weight:700; margin-bottom:6px;" data-i18n="vault.card2Title">Server Sees Opaque Ciphertext Only</div>
+              <div style="color:var(--text-muted); font-size:0.9rem;" data-i18n="vault.card2Desc">Even harness names and file paths are encrypted inside the gzip envelope; chunk IDs are keyed HMACs. Both CLI and Cloudflare Worker are 100% MIT open-source.</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; padding-top:4px;">
+              <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="vault.ctaCli">Inspect &amp; Run Cryo Vault CLI</a>
+              <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="vault.ctaHealth">Live Endpoint Status</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1115,15 +1164,27 @@ After the code block:
     const I18N = {
       en: {
         htmlLang: "en",
-        pageTitle: "Continuum — Same Soul. Any Model. Local-First.",
+        pageTitle: "Continuum — Zero-Knowledge Lossless AI Memory Vault & Anti-Drift Spec",
         metaDesc: "Local-first cross-model AI Soul Spec (v0.3) and blind drift benchmark. Stop persona decay, boundary softening, and confabulation when swapping LLMs.",
         "nav.benchmark": "Kestrel Diff",
         "nav.pricing": "Free vs Pro",
         "nav.github": "GitHub",
         "nav.waitlist": "Join Waitlist",
-        "hero.eyebrow": "MIT Open Spec · Zero Dependencies · Plain Markdown",
-        "hero.title": "Same Soul. Any Model. <span>Local-First.</span>",
-        "hero.sub": "An open 6-block XML persona specification and cross-model drift benchmark for developers who refuse to let model swaps erase boundaries, fabricate memories, or turn their AI partner into a sycophant.",
+                "nav.vault": "Cryo Vault",
+        "vault.eyebrow": "LIVE NOW · Open-Source Zero-Knowledge Cryo Vault",
+        "vault.title": "Every summary loses signal. Freeze the lossless raw stream first.",
+        "vault.sub": "Distilled Markdown files are disposable views built for today's models. Continuum Cryo Vault encrypts your raw, lossless conversations (Claude Code, Codex, OpenClaw, Antigravity) strictly on your device with quantum-resistant 256-bit AEAD — sync across machines today, and re-hydrate losslessly when stronger future models arrive.",
+        "vault.card1Tag": "CRYPTOGRAPHY · AUDITABLE",
+        "vault.card1Title": "256-bit Quantum-Resistant AEAD",
+        "vault.card1Desc": "Per-chunk HKDF-SHA256 keys + AES-256-GCM or ChaCha20-Poly1305 with AAD binding. Retains 2^128 effective security under Grover's algorithm.",
+        "vault.card2Tag": "ZERO-KNOWLEDGE · METADATA-MINIMAL",
+        "vault.card2Title": "Server Sees Opaque Ciphertext Only",
+        "vault.card2Desc": "Even harness names and file paths are encrypted inside the gzip envelope; chunk IDs are keyed HMACs. Both CLI and Cloudflare Worker are 100% MIT open-source.",
+        "vault.ctaCli": "Inspect & Run Cryo Vault CLI",
+        "vault.ctaHealth": "Live Endpoint Status",
+        "hero.eyebrow": "MIT Open-Source · Zero-Knowledge Cryo Vault · 6-Block XML",
+        "hero.title": "Freeze Raw AI Memory. <span>Zero-Knowledge.</span>",
+        "hero.sub": "Open-source zero-knowledge encrypted vault for lossless AI transcripts (Claude Code, Codex, OpenClaw, Antigravity) — plus verifiable 6-block XML projections that stop /compact amnesia and cross-model rule drift.",
         "hero.ctaPrimary": "Run the 60s Benchmark on GitHub",
         "hero.ctaSecondary": "Early Bird Pro Waitlist ($29)",
         "hero.meta1": "✓ 100% local Markdown files",
@@ -1212,7 +1273,19 @@ After the code block:
         "nav.github": "GitHub",
         "nav.waitlist": "加入候补",
         "hero.eyebrow": "MIT 开源规范 · 零外部依赖 · 纯 Markdown",
-        "hero.title": "同一灵魂，任意模型，<span>本地优先。</span>",
+                "nav.vault": "冷冻金库",
+        "vault.eyebrow": "已上线 · 开源零知识无损加密金库",
+        "vault.title": "任何总结都会丢信息。先把 100% 无损原始对话冻起来。",
+        "vault.sub": "今天的 .md 记忆只是基于当前模型能力的临时投影。Continuum Cryo Vault 在你的本机使用抗量子 256 位 AEAD 加密（AES-256-GCM / ChaCha20-Poly1305），全自动同步 Claude Code、Codex、OpenClaw 与 Antigravity 的原始无损对话——今天跨设备秒级恢复，未来模型变强后一键无损重编译。",
+        "vault.card1Tag": "密码学 · 100% 开源可审计",
+        "vault.card1Title": "256 位抗量子对称加密（AEAD）",
+        "vault.card1Desc": "每块独立 HKDF-SHA256 派生密钥 + AAD 防替换防降级；面对量子 Grover 算法仍保持 2^128 有效安全强度。",
+        "vault.card2Tag": "零知识架构 · 零元数据泄漏",
+        "vault.card2Title": "服务端只存密文，永远拿不到私钥",
+        "vault.card2Desc": "连工具名、文件路径与时间戳都在压缩包内加密；chunk ID 为带密钥 HMAC。客户端与 Cloudflare 服务端代码全部 MIT 开源可查。",
+        "vault.ctaCli": "查看并运行 Cryo Vault CLI",
+        "vault.ctaHealth": "查看在线节点状态",
+        "hero.title": "无损冷冻 AI 对话。<span>零知识加密。</span>",
         "hero.sub": "面向硬核开发者的 6 区块开放 XML 人格规范与跨模型漂移基准测试——绝不允许一次模型切换就抹掉工作区红线、凭空编造记忆，或把你的 AI 搭档变成只会附和的讨好型助手。",
         "hero.ctaPrimary": "前往 GitHub 运行 60 秒基准测试",
         "hero.ctaSecondary": "抢占 $29 早鸟版 Pro 候补",
@@ -2048,11 +2121,11 @@ After the code block:
 
       document.querySelectorAll("[data-i18n]").forEach(function (el) {
         const key = el.getAttribute("data-i18n");
-        if (pack[key] !== undefined) el.textContent = pack[key];
+        const val = pack[key] !== undefined ? pack[key] : I18N.en[key]; if (val !== undefined) el.textContent = val;
       });
       document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
         const key = el.getAttribute("data-i18n-html");
-        if (pack[key] !== undefined) el.innerHTML = pack[key];
+        const val = pack[key] !== undefined ? pack[key] : I18N.en[key]; if (val !== undefined) el.innerHTML = val;
       });
       document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
         const key = el.getAttribute("data-i18n-placeholder");
