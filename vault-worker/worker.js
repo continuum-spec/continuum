@@ -94,7 +94,7 @@ export default {
         return json({
           ok: true,
           service: "continuum-cryo-vault",
-          version: "0.1.1",
+          version: "0.1.2",
           zero_knowledge: true,
           cipher_suites: [...ALLOWED_CIPHERS],
           limits: {
@@ -272,21 +272,28 @@ export default {
         }, existing ? 200 : 201);
       }
 
-      // 5. List encrypted chunk metadata (supports incremental ?since=<unix_ts>)
+      // 5. List encrypted chunk metadata (supports incremental ?since=<unix_ts> & ?offset=<n> pagination)
       if (request.method === "GET" && path === "/v1/chunks") {
         const since = parseInt(url.searchParams.get("since") || "0", 10) || 0;
         const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "500", 10) || 500, 1), 1000);
+        const offset = Math.max(parseInt(url.searchParams.get("offset") || "0", 10) || 0, 0);
         const rows = await env.DB.prepare(
           `SELECT chunk_id, cipher_version, sha256_cipher, byte_size, created_at
            FROM chunks WHERE vault_id = ? AND created_at >= ?
-           ORDER BY created_at ASC LIMIT ?`
-        ).bind(vault.vault_id, since, limit).all();
+           ORDER BY created_at ASC, chunk_id ASC LIMIT ? OFFSET ?`
+        ).bind(vault.vault_id, since, limit + 1, offset).all();
+
+        const hasMore = rows.results.length > limit;
+        const items = hasMore ? rows.results.slice(0, limit) : rows.results;
 
         return json({
           ok: true,
           vault_id: vault.vault_id,
-          count: rows.results.length,
-          chunks: rows.results,
+          count: items.length,
+          offset,
+          has_more: hasMore,
+          next_offset: hasMore ? offset + items.length : null,
+          chunks: items,
         });
       }
 

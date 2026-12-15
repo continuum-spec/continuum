@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terms &amp; 14-Day Refund Policy — Continuum</title>
+  <title>Terms of Service — Continuum</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090B0E;
       --card: #121720;
-      --border: #202834;
-      --text: #E6EDF3;
+      --border: #1E2633;
+      --text: #ECEFF4;
       --muted: #94A3B8;
+      --dim: #64748B;
       --accent: #2DD4BF;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --accent-hover: #5EEAD4;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,8 +25,9 @@
       font-family: var(--sans);
       line-height: 1.7;
       padding: 48px 20px 80px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
     .back {
       display: inline-block;
       font-family: var(--mono);
@@ -32,58 +36,91 @@
       text-decoration: none;
       margin-bottom: 24px;
     }
-    h1 { font-size: 2rem; margin-bottom: 8px; }
-    .updated { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 32px; }
+    .back:hover { color: var(--accent-hover); }
+    h1 { font-size: 2rem; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .updated { font-family: var(--mono); font-size: 0.82rem; color: var(--dim); margin-bottom: 32px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 28px;
+      border-radius: 12px;
+      padding: 30px;
       display: grid;
-      gap: 22px;
+      gap: 24px;
     }
-    h2 { font-size: 1.15rem; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
+    h2 { font-size: 1.05rem; color: var(--accent); font-family: var(--mono); margin-bottom: 8px; }
     p, li { color: var(--muted); font-size: 0.95rem; }
-    ul { padding-left: 20px; display: grid; gap: 6px; }
+    ul { padding-left: 20px; display: grid; gap: 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 5px;
+      padding: 0.1em 0.4em;
+      color: #D9F9F4;
+    }
+    footer {
+      max-width: 780px;
+      margin: 36px auto 0;
+      color: var(--dim);
+      font-size: 0.84rem;
+      font-family: var(--mono);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a href="./index.html" class="back">← Back to Continuum</a>
-    <h1>Terms of Service &amp; Refund Policy</h1>
-    <p class="updated">Last Updated: December 2026 · Developer Tooling Terms</p>
+    <h1>Terms of Service</h1>
+    <p class="updated">Last Updated: December 2026 · Continuum Cryo Vault v0.2.0</p>
 
     <div class="card">
       <div>
-        <h2>1. Product Scope</h2>
+        <h2>1. Open-Source Software (MIT License)</h2>
         <p>
-          Continuum provides developer specifications, regression test suites, CLI evaluation utilities, and local Model Context Protocol (MCP) scripts for measuring and reducing cross-model LLM persona drift. It is a practical local developer tool and does not guarantee specific commercial outcomes or third-party LLM provider availability.
+          The Continuum Cryo Vault client CLI (<code>vault/continuum_vault.py</code>) and Cloudflare Workers + D1 sync server (<code>vault-worker/worker.js</code>) are open-source under the <a href="https://github.com/continuum-spec/continuum/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. You may inspect, modify, use offline with <code>--local-out</code>, or self-host the backend on your own infrastructure under the MIT License terms.
         </p>
       </div>
 
       <div>
-        <h2>2. Licensing Boundaries</h2>
-        <ul>
-          <li><strong>Open-Source Core (MIT License)</strong>: The public Soul Spec v0.3 documentation, starter templates, and Kestrel 6-question synthetic benchmark are licensed under the MIT License.</li>
-          <li><strong>Continuum Pro Kit (Source-Available Single-Seat License)</strong>: When purchased, you receive plain-text, auditable source files (adversarial test suite, Judge Diff CLI, model patches, and local MCP scripts) for personal or internal single-developer commercial use. Redistribution, reselling, or public re-hosting of paid Pro Kit assets is prohibited.</li>
+        <h2>2. Free Hosted Zero-Knowledge Beta Node</h2>
+        <p>
+          We operate a free public zero-knowledge sync node at <code>https://vault.continuumspec.com</code> for developer evaluation and lightweight personal archiving under fair-use limits:
+        </p>
+        <ul style="margin-top:10px;">
+          <li>Atomic quota caps of <strong>25 MB</strong> and <strong>2,000 encrypted chunks</strong> per vault (maximum 512 KB compressed ciphertext per chunk).</li>
+          <li>Anti-spam provisioning cap of <strong>5 new vaults per IP per day</strong> and global free-tier capacity limits.</li>
+          <li>The free hosted beta node is provided strictly <strong>"AS IS"</strong> on a best-effort basis without uptime SLAs or guaranteed indefinite retention. Always keep an independent local backup or thaw copy of critical archives.</li>
         </ul>
       </div>
 
       <div>
-        <h2>3. 14-Day No-Questions-Asked Refund Policy</h2>
+        <h2>3. User Key Responsibility (Zero-Knowledge Architecture)</h2>
         <p>
-          Every paid Continuum Pro Kit purchase includes a <strong>14-day, no-questions-asked full refund guarantee</strong> from the date of purchase. If the toolkit does not fit your workflow or meet your expectations, simply contact us with your order receipt within 14 calendar days and we will issue a 100% refund promptly through our payment processor—no friction, no forms.
+          Continuum Cryo Vault is strictly zero-knowledge: your 256-bit Master Recovery Key (<code>cvk_...</code>) is generated locally on your device and never transmitted to our servers. Because we never hold your key, <strong>Continuum cannot recover, reset, or decrypt your vault if you lose your Master Key</strong> (or your <code>api_token</code>). You are solely responsible for backing up your credentials offline.
         </p>
       </div>
 
       <div>
-        <h2>4. Disclaimer &amp; Limitation of Liability</h2>
+        <h2>4. Acceptable Use</h2>
         <p>
-          All open-source and source-available software is provided "AS IS", without warranty of any kind. Users are solely responsible for their own API keys, model provider usage costs, and local data backups.
+          You agree not to use <code>vault.continuumspec.com</code> or <code>api.continuumspec.com</code> for denial-of-service attacks, automated spam provisioning, quota circumvention, or storing/distributing unlawful material. We reserve the right to throttle abusive traffic or terminate abusive anonymous vault IDs to protect service stability for legitimate users.
+        </p>
+      </div>
+
+      <div>
+        <h2>5. Disclaimer &amp; Limitation of Liability</h2>
+        <p>
+          All Continuum software and hosted beta endpoints are provided <strong>"AS IS"</strong>, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by law, Continuum and its contributors shall not be liable for any indirect, incidental, consequential, or data-loss damages, including loss resulting from lost encryption keys, local hardware failure, or third-party cloud outages.
         </p>
       </div>
     </div>
+
+    <footer>
+      Contact &amp; Legal Inquiries: <a href="mailto:hello@continuumspec.com">hello@continuumspec.com</a> · <a href="./privacy.html">Privacy</a> · <a href="https://continuumspec.com">continuumspec.com</a>
+    </footer>
   </div>
-<footer style="max-width:760px;margin:40px auto 60px;padding:0 24px;color:#64748B;font-size:14px;font-family:monospace;">Contact &amp; Support: <a href="mailto:hello@continuumspec.com" style="color:#2DD4BF;">hello@continuumspec.com</a> · <a href="https://continuumspec.com" style="color:#94A3B8;">continuumspec.com</a></footer>
 </body>
 </html>

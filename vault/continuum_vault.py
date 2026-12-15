@@ -39,6 +39,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -450,10 +451,30 @@ def cmd_thaw(args: argparse.Namespace) -> None:
     else:
         endpoint = cfg["endpoint"]
         api_token = cfg["api_token"]
-        listing = http_json(f"{endpoint}/v1/chunks?limit=1000", method="GET", token=api_token)
-        for item in listing.get("chunks", []):
-            rec = http_json(f"{endpoint}/v1/chunks/{item['chunk_id']}", method="GET", token=api_token)
-            records.append(rec)
+        seen_ids = set()
+        offset = 0
+        page_limit = 500
+        while True:
+            listing = http_json(
+                f"{endpoint}/v1/chunks?limit={page_limit}&offset={offset}",
+                method="GET",
+                token=api_token,
+            )
+            batch = listing.get("chunks", [])
+            if not batch:
+                break
+            for item in batch:
+                cid = item["chunk_id"]
+                if cid in seen_ids:
+                    continue
+                seen_ids.add(cid)
+                safe_cid = urllib.parse.quote(cid, safe="")
+                rec = http_json(f"{endpoint}/v1/chunks/{safe_cid}", method="GET", token=api_token)
+                records.append(rec)
+            if not listing.get("has_more"):
+                break
+            next_offset = listing.get("next_offset")
+            offset = next_offset if isinstance(next_offset, int) and next_offset > offset else offset + len(batch)
 
     grouped: Dict[Tuple[str, str], Dict[int, dict]] = {}
     for rec in records:

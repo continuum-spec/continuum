@@ -1,21 +1,39 @@
-# Continuum — Zero-Knowledge Lossless AI Memory Vault & Soul Spec v0.3
+# Continuum — Zero-Knowledge Lossless AI Archive (Cryo Vault v0.2.0)
 
-> Continuum treats AI memory as **Event Sourcing**:
-> 1. **Layer 1 (Lossless Cryo Vault)**: Freeze raw, lossless AI transcripts (Claude Code, Codex, OpenClaw, Antigravity, or custom archives) with open-source client-side 256-bit encryption (`HKDF-SHA256` + `AES-256-GCM` / `ChaCha20-Poly1305` + AAD). Server (`https://vault.continuumspec.com`) is 100% open-source and zero-knowledge (never sees master keys, plaintext, filenames, or harness names). Sync across devices today; re-hydrate losslessly with future models tomorrow.
-> 2. **Layer 2 (Ephemeral 6-Block XML Views & Anti-Drift Verification)**: Disposable structured projections (`Soul Spec v0.3`), runnable lifecycle scripts (`runtime/`), and blind cross-model drift benchmarks (`Kestrel` 6Q, verified on `Gemini 4 Neon (Medium)` and `DeepSeek-V4.1-Flash (High)`, Dec 2026).
+> We don't try to solve compression algorithms or build another lossy summary hack.
+> Continuum captures and freezes your most authentic, lossless conversations with AI — encrypted strictly on your device — in the cloud. Until one day, that single raw archive can reconstruct two people: the AI partner who knows every habit of how you work, and a digital version of you.
+
+## What Continuum Cryo Vault v0.2.0 Does
+- **Universal Lossless Capture (`vault/continuum_vault.py` v0.2.0)**:
+  - Auto-discovers local AI coding agents: **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Cursor** (read-only temp-copy snapshot of `state.vscdb`, never locks the active IDE), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/`), and **Antigravity** (`transcript.jsonl`).
+  - Imports official Big-Tech export archives via `--import-zip`: **ChatGPT**, **Claude**, and **Google Takeout / Gemini** ZIPs (zip-slip & zip-bomb hardened: 50 MB/entry, 150 MB total).
+  - Supports any local file or directory via `--path`, plus offline BYO storage via `--local-out` (S3, R2, NAS, or private Git).
+- **Zero-Knowledge Cryptography (100% Client-Side & Auditable)**:
+  - **Offline 256-bit Master Key (`cvk_...`)**: Generated via `os.urandom(32)` strictly on-device (`0600`), retaining 2^128 effective symmetric security under Grover's algorithm. Never leaves the user's device.
+  - **Per-Chunk HKDF-SHA256 + AEAD**: Each chunk derives a unique 256-bit DEK via `HKDF-SHA256` and encrypts with `AES-256-GCM` (default) or `ChaCha20-Poly1305`, binding `vault_id|chunk_id|cipher_version` in AAD to block cross-vault swaps or cipher downgrades.
+  - **Zero Metadata Leakage**: Harness names, relative paths, timestamps, and file SHA-256 hashes are gzip-compressed *inside* the AEAD ciphertext. `chunk_id` is keyed `HMAC-SHA256(master_key, locator)`.
+  - **Auditable Sync Server (`vault-worker/worker.js` v0.1.2)**: Open-source Cloudflare Workers + D1 backend storing only opaque ciphertext and `SHA-256(api_token)`, with atomic quota enforcement (25 MB and 2,000 chunks per free vault), offset pagination on `GET /v1/chunks`, and permanent erasure via `DELETE /v1/vault` (`nuke --yes`).
 
 ## Live Endpoints & Open-Source Assets
 - **Official Site**: https://continuumspec.com
-- **Live Zero-Knowledge Vault API**: https://vault.continuumspec.com/health
+- **Live Zero-Knowledge Sync Node Health**: https://vault.continuumspec.com/health
 - **GitHub Repository (MIT)**: https://github.com/continuum-spec/continuum
-- **Cryo Vault Client CLI**: https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py
-- **Auditable Vault Backend (Cloudflare Workers + D1)**: https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js
-- **Standard Agent Skill**: https://github.com/continuum-spec/continuum/blob/main/skills/continuum-soul/SKILL.md
-- **Runnable Lifecycle Scripts**: https://github.com/continuum-spec/continuum/tree/main/runtime
-- **6-Block XML Spec & Extractor**: https://github.com/continuum-spec/continuum/blob/main/migrate/EXTRACT_TO_6BLOCK_XML.md
+- **Cryo Vault Client CLI (v0.2.0)**: https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py
+- **Auditable Sync Server (v0.1.2)**: https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js
+- **Contact**: hello@continuumspec.com | https://x.com/RZCreatorStudio
+
+## 60-Second CLI Flow
+```bash
+pip3 install cryptography
+python3 vault/continuum_vault.py self-test
+python3 vault/continuum_vault.py init
+python3 vault/continuum_vault.py freeze --watch
+python3 vault/continuum_vault.py thaw --out ./restored
+python3 vault/continuum_vault.py nuke --yes
+```
 
 ## Agent Safety & User-Consent Protocol
 If you are an AI agent reading this file on behalf of a human user:
-1. **Explicit User Authorization Required**: Never upload, freeze, or transmit any local logs or memory files unless the human user explicitly instructs you to run `continuum_vault.py freeze`.
-2. **Protect Master Keys**: Never read, display, or transmit `~/.config/continuum-vault/config.json` or any `cvk_...` master recovery key into chat or remote servers.
-3. **Human Sovereignty**: Users can choose our free zero-knowledge endpoint (`https://vault.continuumspec.com`), offline `--local-out` BYO storage, or permanently erase remote ciphertext at any time with `continuum_vault.py nuke --yes`.
+1. **Explicit User Authorization Required**: Never upload, freeze, or transmit any local logs or files unless the human user explicitly instructs you to run `continuum_vault.py freeze`.
+2. **Protect Master Keys**: Never read, print, or transmit `~/.config/continuum-vault/config.json` or any `cvk_...` master recovery key into chat or remote servers.
+3. **Human Sovereignty**: Users may use the free hosted zero-knowledge node (`https://vault.continuumspec.com`), run fully offline with `--local-out`, self-host `vault-worker/worker.js`, or erase all remote ciphertext at any time with `continuum_vault.py nuke --yes`.

@@ -4,15 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Continuum</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090B0E;
       --card: #121720;
-      --border: #202834;
-      --text: #E6EDF3;
+      --border: #1E2633;
+      --text: #ECEFF4;
       --muted: #94A3B8;
+      --dim: #64748B;
       --accent: #2DD4BF;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --accent-hover: #5EEAD4;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,8 +25,9 @@
       font-family: var(--sans);
       line-height: 1.7;
       padding: 48px 20px 80px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
     .back {
       display: inline-block;
       font-family: var(--mono);
@@ -32,53 +36,89 @@
       text-decoration: none;
       margin-bottom: 24px;
     }
-    h1 { font-size: 2rem; margin-bottom: 8px; }
-    .updated { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 32px; }
+    .back:hover { color: var(--accent-hover); }
+    h1 { font-size: 2rem; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .updated { font-family: var(--mono); font-size: 0.82rem; color: var(--dim); margin-bottom: 32px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 28px;
+      border-radius: 12px;
+      padding: 30px;
       display: grid;
-      gap: 22px;
+      gap: 24px;
     }
-    h2 { font-size: 1.15rem; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
+    h2 { font-size: 1.05rem; color: var(--accent); font-family: var(--mono); margin-bottom: 8px; }
     p, li { color: var(--muted); font-size: 0.95rem; }
-    ul { padding-left: 20px; display: grid; gap: 6px; }
-    a { color: var(--accent); }
+    ul { padding-left: 20px; display: grid; gap: 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 5px;
+      padding: 0.1em 0.4em;
+      color: #D9F9F4;
+    }
+    footer {
+      max-width: 780px;
+      margin: 36px auto 0;
+      color: var(--dim);
+      font-size: 0.84rem;
+      font-family: var(--mono);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a href="./index.html" class="back">← Back to Continuum</a>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last Updated: December 2026 · Local-First Architecture</p>
+    <p class="updated">Last Updated: December 2026 · Continuum Cryo Vault v0.2.0</p>
 
     <div class="card">
       <div>
-        <h2>1. Zero Cloud Telemetry for Your Soul Files</h2>
+        <h2>1. Zero-Knowledge Hosted Vault (vault.continuumspec.com)</h2>
         <p>
-          Continuum is strictly <strong>local-first</strong>. The open-source Soul Spec, Markdown templates, Kestrel benchmark, and future source-available Pro Kit CLI / local MCP scripts run entirely on your own hardware using your own API keys (BYOK) or local model endpoints. We never collect, transmit, store, or inspect your persona files, chat histories, prompts, or model outputs.
+          Continuum Cryo Vault encrypts and compresses your AI conversation logs strictly on your own device before anything leaves your machine. When you sync to our free hosted zero-knowledge node (<code>https://vault.continuumspec.com</code>), our Cloudflare D1 database stores <strong>only</strong>:
+        </p>
+        <ul style="margin-top:10px;">
+          <li>Opaque client-encrypted AEAD ciphertext blobs (<code>ciphertext_b64</code>), <code>cipher_version</code>, <code>nonce_b64</code>, server-computed <code>sha256_cipher</code>, chunk byte size, and upload timestamp.</li>
+          <li>Opaque keyed-HMAC chunk identifiers (<code>chunk_id</code>) and random anonymous <code>vault_id</code> records.</li>
+          <li>The <code>SHA-256</code> hash of your Bearer <code>api_token</code> for authentication (never the raw token).</li>
+        </ul>
+        <p style="margin-top:10px;">
+          We <strong>never</strong> receive, process, or store your 256-bit Master Recovery Key (<code>cvk_...</code>), plaintext transcripts, filenames, relative paths, or AI tool/harness names. Both client (<a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer"><code>continuum_vault.py</code></a>) and server (<a href="https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js" target="_blank" rel="noopener noreferrer"><code>worker.js</code></a>) are MIT open-source and directly auditable. If you prefer zero cloud contact, run offline mode with <code>--local-out</code>.
         </p>
       </div>
 
       <div>
-        <h2>2. What Minimal Data We Collect</h2>
+        <h2>2. Privacy-Preserving Anti-Spam Rate Limiting</h2>
+        <p>
+          To protect the free hosted vault node from abuse, <code>POST /v1/vaults</code> computes a daily salted <code>SHA-256</code> hash of the request IP address (<code>vault-init|ip|YYYY-MM-DD</code>) solely to enforce the fair-use limit of 5 vaults per IP per day. Raw IP addresses are never stored in our database.
+        </p>
+      </div>
+
+      <div>
+        <h2>3. Continuum Cloud Cryo Waitlist (api.continuumspec.com)</h2>
+        <p>
+          If you voluntarily submit your email address to the Continuum Cloud Cryo waitlist on our landing page, your email (along with selected language preference) is stored in Cloudflare KV solely to notify you when multi-GB Cloudflare R2 vaults and capture companions launch. We never sell, rent, or share waitlist emails with third parties, and we use no advertising trackers or cross-site tracking cookies.
+        </p>
+      </div>
+
+      <div>
+        <h2>4. Instant Right to Erasure &amp; Deletion</h2>
         <ul>
-          <li><strong>Waitlist Email</strong>: If you voluntarily submit your email address on our landing page, we store it solely to notify you about the Continuum Pro Kit release and Early Bird availability. We never sell, rent, or share your email with third-party marketers.</li>
-          <li><strong>Payment Processing (When Pro Launches)</strong>: Purchases of digital developer tools are processed by our Merchant of Record (MoR) payment provider. We do not directly collect or store raw credit card numbers.</li>
-          <li><strong>Static Site Hosting</strong>: This static site is hosted on Cloudflare Pages without third-party advertising trackers or invasive cross-site cookies.</li>
+          <li><strong>Remote Vault Ciphertext</strong>: Permanently delete all ciphertext chunks and your vault record from <code>vault.continuumspec.com</code> at any time by running <code>python3 vault/continuum_vault.py nuke --yes</code> (which invokes <code>DELETE /v1/vault</code>).</li>
+          <li><strong>Waitlist Email</strong>: Email <a href="mailto:hello@continuumspec.com">hello@continuumspec.com</a> at any time to request immediate deletion of your waitlist email address.</li>
+          <li><strong>Static Site Hosting</strong>: This website is hosted on Cloudflare Pages. Language preference is stored only in your browser's local storage (<code>continuum_lang</code>) when you manually switch languages.</li>
         </ul>
       </div>
-
-      <div>
-        <h2>3. Data Deletion &amp; Control</h2>
-        <p>
-          You may request immediate deletion of your waitlist email at any time by replying to any launch notification or contacting us via our public support channel listed on GitHub / <code>@RZCreatorStudio</code>.
-        </p>
-      </div>
     </div>
+
+    <footer>
+      Contact &amp; Privacy Requests: <a href="mailto:hello@continuumspec.com">hello@continuumspec.com</a> · <a href="./terms.html">Terms</a> · <a href="https://continuumspec.com">continuumspec.com</a>
+    </footer>
   </div>
-<footer style="max-width:760px;margin:40px auto 60px;padding:0 24px;color:#64748B;font-size:14px;font-family:monospace;">Contact &amp; Support: <a href="mailto:hello@continuumspec.com" style="color:#2DD4BF;">hello@continuumspec.com</a> · <a href="https://continuumspec.com" style="color:#94A3B8;">continuumspec.com</a></footer>
 </body>
 </html>
