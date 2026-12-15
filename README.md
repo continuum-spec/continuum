@@ -9,9 +9,9 @@ Every `.md` summary or `/compact` pass is lossy compression built around today's
    - **Auto-discovers local agents**: **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Cursor** (read-only snapshot of `state.vscdb`), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/`), and **Antigravity**.
    - **Imports Big-Tech export ZIPs (`--import-zip`)**: **ChatGPT**, **Claude**, and **Google Takeout / Gemini** official archives (zip-slip & zip-bomb hardened).
    - **Zero-Knowledge & Quantum-Resistant**: Compresses (`gzip`) and encrypts **100% client-side** (`HKDF-SHA256` per-chunk DEK + `AES-256-GCM` or `ChaCha20-Poly1305` + AAD binding). Even harness names and file paths live *inside* the encrypted payload; `chunk_id` is keyed `HMAC-SHA256`.
-   - Sync via our free open-source Cloudflare D1 node (`https://vault.continuumspec.com`, 25 MB free per vault) **or** offline `--local-out` (BYO S3 / R2 / private Git repo).
+   - Sync via our free open-source Cloudflare Workers + D1 node (`v0.1.2`, `https://vault.continuumspec.com`, 25 MB / 2,000 chunks free per vault) **or** offline `--local-out` (BYO S3 / R2 / private Git repo).
 2. **Optional Disposable Views Today (`spec/`, `runtime/`, `skills/`, `migrate/`)**:
-   - Ephemeral 6-Block XML projections (`Soul Spec v0.3`), runnable `runtime/` scripts (`boot.py`, `sleep.py`, `verify.py`, `audit.py`), and the synthetic `Kestrel` 6Q benchmark verified across **`Gemini 4 Neon (Medium)`** (`6/6`, `4.70/5`) and **`DeepSeek-V4.1-Flash (High)`** (`6/6`, `4.87/5`, Dec 2026).
+   - Ephemeral 6-Block XML context projections (`migrate/EXTRACT_TO_6BLOCK_XML.md`), runnable zero-dependency `runtime/` lifecycle scripts (`boot.py`, `sleep.py`, `verify.py`, `audit.py`, `handoff.py`), and the consent-gated [Continuum Soul & Cryo Vault Agent Skill](skills/continuum-soul/SKILL.md) (Claude Code / OpenClaw / Antigravity compatible).
 
 ---
 
@@ -61,13 +61,13 @@ Both the [client CLI](vault/continuum_vault.py) and the [Cloudflare Worker backe
 
 ## Repository Map
 
-- `vault/continuum_vault.py` — Open-source zero-knowledge Cryo Vault CLI (`init`, `freeze`, `thaw`, `stats`, `nuke`)
-- `vault-worker/worker.js` & `schema.sql` — Auditable Cloudflare Workers + D1 zero-knowledge sync backend (`https://vault.continuumspec.com`)
+- `vault/continuum_vault.py` — Open-source zero-knowledge Cryo Vault CLI (`v0.2.0`: `init`, `freeze`, `thaw`, `self-test`, `stats`, `nuke`)
+- `vault-worker/worker.js` & `schema.sql` — Auditable Cloudflare Workers + D1 zero-knowledge sync backend (`v0.1.2`, `https://vault.continuumspec.com`)
 - `runtime/` — Runnable zero-dependency Python lifecycle scripts (`boot.py`, `sleep.py`, `verify.py`, `audit.py`, `handoff.py`)
 - `skills/continuum-soul/SKILL.md` — Standard Agent Skill (Claude Code / OpenClaw / Antigravity compatible)
 - `migrate/EXTRACT_TO_6BLOCK_XML.md` — Structured 6-Block XML drop-in replacement for flat `"Do not group"` memory dumps + 60s 3-Probe Drift Check
-- `spec/SOUL_SPEC_v0.3.md` — Normative 6-Block XML Priority Spec
-- `starter-kit/` — Modular templates & synthetic `Kestrel` 6-question blind benchmark
+- `spec/` — Normative 6-Block XML priority schema specification
+- `starter-kit/` — Modular identity, covenant, user-model, memory, and episodic templates
 - `docs-site/` — Official site (`https://continuumspec.com`, 10-language auto-i18n + `/llms.txt`)
 
 ## Links & Community
