@@ -578,6 +578,82 @@ class TestStdioMCPServerEndToEnd(unittest.TestCase):
             self.assertEqual(lines[1]["id"], 42)
             self.assertEqual(lines[1]["result"], {})
 
+    def test_mcp_empty_container_without_db_and_glama_packaging(self):
+        # Simulates Glama Firecracker microVM / empty container with read-only HOME & /data and no index.db
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            ro_home = root / "ro_home"
+            ro_data = root / "ro_data"
+            ro_home.mkdir()
+            ro_data.mkdir()
+            os.chmod(ro_home, 0o555)
+            os.chmod(ro_data, 0o555)
+            missing_db = ro_data / "index.db"
+
+            requests = [
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "glama-inspector", "version": "1.0"}},
+                },
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "list_sessions", "arguments": {}}},
+                {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "search_history", "arguments": {"query": "hello"}}},
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "get_session", "arguments": {"session_id": "ses_" + "a" * 24}}},
+            ]
+            stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+            env = {
+                "PATH": os.environ.get("PATH", ""),
+                "PYTHONPATH": str(REPO_ROOT),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONUNBUFFERED": "1",
+                "HOME": str(ro_home),
+                "CONTINUUM_DB": str(missing_db),
+            }
+            try:
+                proc = subprocess.run(
+                    [sys.executable, "-u", "-m", "continuum", "mcp"],
+                    cwd=str(REPO_ROOT),
+                    env=env,
+                    input=stdin_payload,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                )
+            finally:
+                os.chmod(ro_home, 0o755)
+                os.chmod(ro_data, 0o755)
+
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            stdout_lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+            self.assertEqual(len(stdout_lines), 6, msg=proc.stdout)
+            resps = {json.loads(ln)["id"]: json.loads(ln) for ln in stdout_lines}
+            self.assertEqual(resps[1]["result"]["serverInfo"]["name"], "continuum")
+            self.assertEqual(resps[2]["result"], {})
+            self.assertEqual([t["name"] for t in resps[3]["result"]["tools"]], ["search_history", "get_session", "list_sessions"])
+            for rid in (4, 5, 6):
+                self.assertTrue(resps[rid]["result"]["isError"])
+                self.assertIn("Continuum index not found", resps[rid]["result"]["content"][0]["text"])
+            self.assertFalse(missing_db.exists(), "Empty-container MCP must never create index.db")
+
+        # Validate glama.json against official Glama server.json schema fields
+        glama = json.loads((REPO_ROOT / "glama.json").read_text(encoding="utf-8"))
+        self.assertEqual(glama.get("$schema"), "https://glama.ai/mcp/schemas/server.json")
+        self.assertEqual(glama.get("maintainers"), ["continuum-spec"])
+        self.assertEqual(set(glama.keys()), {"$schema", "maintainers"})
+
+        # Validate Dockerfile zero-dependency, non-root, read-only stdio invariants
+        dockerfile = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("FROM python:3.12-slim", dockerfile)
+        self.assertIn("USER continuum", dockerfile)
+        self.assertIn('ENTRYPOINT ["python3", "-u", "-m", "continuum", "mcp"]', dockerfile)
+        self.assertNotIn("pip install", dockerfile.lower())
+        copy_lines = [ln.strip() for ln in dockerfile.splitlines() if ln.strip().upper().startswith("COPY ")]
+        self.assertEqual(copy_lines, ["COPY continuum/ /app/continuum/"])
+
 
 class TestAdversarialSecurity(unittest.TestCase):
     def test_readonly_connection_blocks_all_writes(self):

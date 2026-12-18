@@ -20,11 +20,12 @@ from .security import (
     MAX_FALLBACK_TERMS,
     MAX_SEARCH_QUERY_CHARS,
     contains_cjk,
+    safe_home,
     sanitize_fts_query,
     validate_session_id,
 )
 
-DEFAULT_DB_PATH = Path.home() / ".local" / "share" / "continuum" / "index.db"
+DEFAULT_DB_PATH = safe_home() / ".local" / "share" / "continuum" / "index.db"
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -89,7 +90,7 @@ def resolve_db_path(db_path: Optional[str] = None) -> Path:
     env_path = os.environ.get("CONTINUUM_DB")
     if env_path:
         return Path(env_path).expanduser().resolve()
-    return DEFAULT_DB_PATH.expanduser().resolve()
+    return (safe_home() / ".local" / "share" / "continuum" / "index.db").expanduser().resolve()
 
 
 def make_session_id(source: str, source_locator: str) -> str:
@@ -131,12 +132,22 @@ def open_readonly(db_path: Path) -> sqlite3.Connection:
             f"Continuum index not found at {resolved}. Run 'continuum index' (or 'python3 -m continuum index') first."
         )
     quoted = urllib.parse.quote(str(resolved), safe="/:")
-    uri = f"file:{quoted}?mode=ro"
-    conn = sqlite3.connect(uri, uri=True, timeout=5.0)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA query_only = ON;")
-    conn.execute("PRAGMA busy_timeout = 3000;")
-    return conn
+    last_err: Optional[sqlite3.Error] = None
+    for uri in (f"file:{quoted}?mode=ro", f"file:{quoted}?mode=ro&immutable=1"):
+        conn: Optional[sqlite3.Connection] = None
+        try:
+            conn = sqlite3.connect(uri, uri=True, timeout=5.0)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA query_only = ON;")
+            conn.execute("PRAGMA busy_timeout = 3000;")
+            conn.execute("SELECT 1 FROM sqlite_master LIMIT 1;").fetchall()
+            return conn
+        except sqlite3.OperationalError as exc:
+            last_err = exc
+            if conn is not None:
+                conn.close()
+    assert last_err is not None
+    raise last_err
 
 
 def index_sessions(db_path: Path, sessions: Sequence[ParsedSession]) -> Dict[str, Any]:

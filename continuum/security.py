@@ -122,8 +122,16 @@ def _is_under(path: Path, parent: Path) -> bool:
         return False
 
 
+def safe_home() -> Path:
+    """Return user home directory, falling back to /tmp in minimal containers without HOME or passwd entry."""
+    try:
+        return Path.home()
+    except RuntimeError:
+        return Path("/tmp")
+
+
 def get_sensitive_roots(home: Optional[Path] = None) -> List[Path]:
-    h = (home or Path.home()).expanduser()
+    h = (home or safe_home()).expanduser()
     candidates = [
         h / ".ssh",
         h / ".aws",

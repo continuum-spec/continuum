@@ -39,6 +39,7 @@ from .security import (
     is_path_within_base,
     is_sensitive_path,
     read_zip_member_bounded,
+    safe_home,
     validate_zip_member,
 )
 
@@ -1072,7 +1073,7 @@ def collect_all(
     """Collect lossless conversation sessions offline from requested sources, paths, or export ZIPs."""
     stats = CollectStats()
     collected: List[ParsedSession] = []
-    home_dir = (home or Path.home()).expanduser()
+    home_dir = (home or safe_home()).expanduser()
 
     if import_zips:
         for raw_zp in import_zips:

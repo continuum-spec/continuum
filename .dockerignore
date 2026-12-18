@@ -1,0 +1,13 @@
+.git/
+docs-site/
+migrate/
+runtime/
+skills/
+spec/
+starter-kit/
+tests/
+vault/
+vault-worker/
+__pycache__/
+*.py[cod]
+.DS_Store

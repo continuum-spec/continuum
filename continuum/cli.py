@@ -18,6 +18,7 @@ from typing import List, Optional, Sequence
 from . import __version__
 from .collectors import SUPPORTED_SOURCES, collect_all
 from .mcp_server import ContinuumMCPServer
+from .security import safe_home
 from .store import (
     DEFAULT_DB_PATH,
     get_index_status,
@@ -28,7 +29,7 @@ from .store import (
 )
 
 VAULT_SUBCOMMANDS = ("init", "freeze", "thaw", "nuke", "stats", "self-test")
-DEFAULT_VAULT_CONFIG = Path.home() / ".config" / "continuum-vault" / "config.json"
+DEFAULT_VAULT_CONFIG = safe_home() / ".config" / "continuum-vault" / "config.json"
 
 
 def _fmt_ts(ts: Optional[int]) -> str:
