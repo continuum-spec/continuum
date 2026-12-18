@@ -1,5 +1,7 @@
 # Continuum v0.3 — Local Lossless AI Memory Search & Read-Only MCP
 
+[![continuum-spec/continuum MCP server](https://glama.ai/mcp/servers/continuum-spec/continuum/badges/score.svg)](https://glama.ai/mcp/servers/continuum-spec/continuum)
+
 > **Search every raw AI conversation across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and ChatGPT/Claude/Gemini exports locally in seconds — and let your coding agent read back verbatim past sessions over a strictly read-only Stdio MCP server.**
 
 Pure **Python 3.9+ standard library** (`0` third-party dependencies for search & MCP). **100% offline. No vector database. No lossy LLM summaries or RAG.**
@@ -97,6 +99,10 @@ codex mcp add continuum -- env PYTHONPATH=/absolute/path/to/continuum python3 -m
 ```
 
 *(Pass `--db /custom/path/index.db` or set `CONTINUUM_DB` to point at a custom SQLite index location.)*
+
+### Glama MCP Directory & Online Inspector
+
+Continuum is listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/continuum-spec/continuum), where you can browse the 3 read-only tool schemas, check its quality score, and test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ---
 
