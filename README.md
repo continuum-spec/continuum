@@ -1,5 +1,7 @@
 # Continuum v0.3 — Local Lossless AI Memory Search & Read-Only MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-continuum-spec-continuum-6852436b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-continuum-spec-continuum-6852436b)
+
 [![continuum-spec/continuum MCP server](https://glama.ai/mcp/servers/continuum-spec/continuum/badges/score.svg)](https://glama.ai/mcp/servers/continuum-spec/continuum)
 
 > **Search every raw AI conversation across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and ChatGPT/Claude/Gemini exports locally in seconds — and let your coding agent read back verbatim past sessions over a strictly read-only Stdio MCP server.**
