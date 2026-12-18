@@ -74,20 +74,20 @@
   <div class="wrap">
     <a href="./index.html" class="back">← Back to Continuum</a>
     <h1>Terms of Service</h1>
-    <p class="updated">Last Updated: December 2026 · Continuum Cryo Vault v0.2.0</p>
+    <p class="updated">Last Updated: December 2026 · Continuum v0.3.0</p>
 
     <div class="card">
       <div>
         <h2>1. Open-Source Software (MIT License)</h2>
         <p>
-          The Continuum Cryo Vault client CLI (<code>vault/continuum_vault.py</code>) and Cloudflare Workers + D1 sync server (<code>vault-worker/worker.js</code>) are open-source under the <a href="https://github.com/continuum-spec/continuum/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. You may inspect, modify, use offline with <code>--local-out</code>, or self-host the backend on your own infrastructure under the MIT License terms.
+          The Continuum local search &amp; MCP package (<code>continuum/</code>), optional client-side encrypted backup CLI (<code>vault/continuum_vault.py</code>), and Cloudflare Workers + D1 sync server (<code>vault-worker/worker.js</code>) are open-source under the <a href="https://github.com/continuum-spec/continuum/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. You may inspect, modify, use completely offline, or self-host the optional sync backend on your own infrastructure under the MIT License terms.
         </p>
       </div>
 
       <div>
-        <h2>2. Free Hosted Zero-Knowledge Beta Node</h2>
+        <h2>2. Free Hosted Client-Side Encrypted Beta Node</h2>
         <p>
-          We operate a free public zero-knowledge sync node at <code>https://vault.continuumspec.com</code> for developer evaluation and lightweight personal archiving under fair-use limits:
+          We operate a free public client-side encrypted sync node at <code>https://vault.continuumspec.com</code> for developer evaluation and lightweight personal archiving under fair-use limits:
         </p>
         <ul style="margin-top:10px;">
           <li>Atomic quota caps of <strong>25 MB</strong> and <strong>2,000 encrypted chunks</strong> per vault (maximum 512 KB compressed ciphertext per chunk).</li>
@@ -97,9 +97,9 @@
       </div>
 
       <div>
-        <h2>3. User Key Responsibility (Zero-Knowledge Architecture)</h2>
+        <h2>3. User Key Responsibility (Client-Side Encryption)</h2>
         <p>
-          Continuum Cryo Vault is strictly zero-knowledge: your 256-bit Master Recovery Key (<code>cvk_...</code>) is generated locally on your device and never transmitted to our servers. Because we never hold your key, <strong>Continuum cannot recover, reset, or decrypt your vault if you lose your Master Key</strong> (or your <code>api_token</code>). You are solely responsible for backing up your credentials offline.
+          Continuum's optional encrypted backup is strictly client-side encrypted: your 256-bit Master Recovery Key (<code>cvk_...</code>) is generated locally on your device and never transmitted to our servers. Because we never hold your key, <strong>Continuum cannot recover, reset, or decrypt your vault if you lose your Master Key</strong> (or your <code>api_token</code>). You are solely responsible for backing up your credentials offline.
         </p>
       </div>
 

@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+"""
+OPTIONAL EXPERIMENTAL PROJECTION SCRIPT — STRICTLY ISOLATED FROM CORE CONTINUUM.
+
+Trust & Network Boundary Notice:
+- Core Continuum (`continuum index`, `search`, `show`, `mcp`, `status`, and `vault/continuum_vault.py`)
+  runs 100% offline with ZERO LLM calls and NEVER imports or invokes this script.
+- `runtime/sleep.py` is a completely standalone, opt-in experimental projection helper.
+- It ONLY transmits the explicitly passed `--log` file to Google's Gemini API
+  (`generativelanguage.googleapis.com`) when you manually supply `GOOGLE_AI_STUDIO_KEY` (or `--key-file`)
+  and explicitly run this script. Always pass sanitized or synthetic logs only.
+"""
 import argparse, json, os, sys, urllib.request
 from pathlib import Path
 

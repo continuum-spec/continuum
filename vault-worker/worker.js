@@ -1,8 +1,8 @@
 /**
- * Continuum Cryo Vault — Open-Source Zero-Knowledge Sync Worker (Cloudflare Workers + D1)
+ * Continuum Cryo Vault — Open-Source Client-Side Encrypted Sync Worker (Cloudflare Workers + D1)
  *
  * Security & Privacy Design (Hardened per AUDIT_CRYO_VAULT_001):
- * - Zero-Knowledge: Server NEVER receives user encryption keys, plaintext transcripts,
+ * - Client-Side Encrypted: Server NEVER receives user encryption keys, plaintext transcripts,
  *   filenames, or session names. Only opaque AEAD ciphertext blobs and opaque chunk IDs.
  * - Auth: Bearer API token is hashed with SHA-256 before storage/lookup.
  * - Atomic Quota Enforcement: Conditional SQL UPDATE enforces 25 MB & 2000-chunk caps atomically.
@@ -95,7 +95,7 @@ export default {
           ok: true,
           service: "continuum-cryo-vault",
           version: "0.1.2",
-          zero_knowledge: true,
+          client_side_encrypted: true,
           cipher_suites: [...ALLOWED_CIPHERS],
           limits: {
             max_chunk_bytes: MAX_CHUNK_BYTES,
@@ -107,7 +107,7 @@ export default {
         });
       }
 
-      // 2. Provision a new anonymous zero-knowledge vault (with privacy-preserving daily IP rate limit)
+      // 2. Provision a new anonymous client-side encrypted vault (with privacy-preserving daily IP rate limit)
       if (request.method === "POST" && path === "/v1/vaults") {
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
         const dayKey = new Date().toISOString().slice(0, 10);

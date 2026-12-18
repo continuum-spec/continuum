@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Continuum Cryo Vault v0.2.0 — Open-Source Zero-Knowledge Lossless AI Chat Vault CLI
+Continuum Cryo Vault v0.3.0 — Optional Client-Side Encrypted Lossless Backup CLI
 
-One lossless encrypted archive of your real conversations with AI — until one day,
-it can reconstruct two people: the AI partner who knows how you work, and a digital you.
+Optional cold-backup companion to Continuum's 100% offline local SQLite FTS5 index & read-only MCP server.
+Runs with ZERO LLM calls. Encrypts raw conversation transcripts strictly on your device before optional sync
+to self-hosted storage (--local-out) or the open-source Cloudflare Workers + D1 node.
 
 Supported Lossless Capture Sources:
 - Auto-discovered local agents:
@@ -11,12 +12,12 @@ Supported Lossless Capture Sources:
     * Codex CLI    (~/.codex/sessions/**/*.jsonl)
     * OpenClaw     (~/.openclaw/workspace/**/*.{jsonl,md})
     * Antigravity  (~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl)
-    * Cursor       (read-only snapshot of Cursor workspace/global state.vscdb AI chat records)
+    * Cursor       (read-only snapshot of Cursor workspace/global state.vscdb opened ?mode=ro + PRAGMA query_only=ON)
 - Exported Big-Tech Archives (--import-zip <export.zip>):
     * ChatGPT, Claude, and Google Takeout / Gemini official export ZIPs (zip-slip & zip-bomb hardened)
-- Any local file or folder (--path <dir_or_file>)
+- Any local file or folder (--path <dir_or_file>, subject to sensitive-path exclusions)
 
-Cryptographic Properties (100% Client-Side, Auditable, Zero-Knowledge):
+Cryptographic Properties (100% Client-Side Encrypted, Auditable):
 - 256-bit random Master Recovery Key (cvk_...), generated strictly on-device (0600).
   Quantum-resistant against Grover's algorithm (2^128 effective symmetric security).
 - Per-chunk unique 256-bit DEK derived via HKDF-SHA256(ikm=master_key, salt=nonce, info=cipher|chunk_id).
@@ -33,8 +34,10 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import shutil
 import sqlite3
+import stat
 import sys
 import tempfile
 import time
@@ -51,25 +54,85 @@ try:
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 except ImportError:
     print(
-        "ERROR: PyCA 'cryptography' library is required.\n"
-        "Install with: pip3 install cryptography",
+        "ERROR: Optional PyCA 'cryptography' library is required for client-side encrypted vault commands.\n"
+        "Install with: pip3 install cryptography\n"
+        "(Note: Core local search & MCP commands via 'python3 -m continuum index/search/show/mcp' require zero external packages.)",
         file=sys.stderr,
     )
     sys.exit(1)
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 DEFAULT_ENDPOINT = "https://vault.continuumspec.com"
 DEFAULT_CONFIG = Path.home() / ".config" / "continuum-vault" / "config.json"
 DEFAULT_STATE = Path.home() / ".config" / "continuum-vault" / "state.json"
-RAW_PART_LIMIT = 900 * 1024           # 900 KB raw per part -> ~120-250 KB gzipped (< 512 KB server cap)
-MAX_ZIP_ENTRY_BYTES = 50 * 1024 * 1024  # 50 MB max single decompressed zip entry (zip-bomb guard)
-MAX_ZIP_TOTAL_BYTES = 150 * 1024 * 1024 # 150 MB max total extracted bytes per zip import
+RAW_PART_LIMIT = 900 * 1024            # 900 KB raw per part -> ~120-250 KB gzipped (< 512 KB server cap)
+MAX_ZIP_ENTRY_BYTES = 50 * 1024 * 1024   # 50 MB max single decompressed zip entry (zip-bomb guard)
+MAX_ZIP_TOTAL_BYTES = 150 * 1024 * 1024  # 150 MB max total extracted bytes per zip import
+MAX_ZIP_ENTRIES = 5000
+ZIP_READ_CHUNK = 64 * 1024
+
+SENSITIVE_DIR_NAMES = {".ssh", ".aws", ".gnupg", ".git", "__pycache__", "node_modules"}
+SENSITIVE_SEGMENT_SEQUENCES = (
+    (".config", "continuum", "secrets"),
+    (".config", "continuum-vault"),
+)
+SENSITIVE_FILE_EXACT = {
+    ".env",
+    "credentials.json",
+    "secrets.json",
+    "secret.json",
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519",
+    "known_hosts",
+    "authorized_keys",
+    ".netrc",
+    "netrc",
+    ".npmrc",
+    ".pypirc",
+}
+SENSITIVE_FILE_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".jks", ".kdbx", ".gpg", ".asc", ".ovpn", ".der", ".crt")
 
 CIPHERS = {
     "aes": ("v1:hkdf-sha256+aes-256-gcm", AESGCM),
     "chacha20": ("v1:hkdf-sha256+chacha20-poly1305", ChaCha20Poly1305),
 }
 CIPHER_BY_VERSION = {v: cls for v, cls in CIPHERS.values()}
+
+
+def _is_sensitive_parts(parts: Tuple[str, ...], filename: str) -> bool:
+    lowered = tuple(p.lower() for p in parts)
+    for part in lowered:
+        if part in SENSITIVE_DIR_NAMES:
+            return True
+    for seq in SENSITIVE_SEGMENT_SEQUENCES:
+        n = len(seq)
+        for i in range(0, len(lowered) - n + 1):
+            if lowered[i : i + n] == seq:
+                return True
+    fn = filename.lower()
+    if fn in SENSITIVE_FILE_EXACT or fn.startswith(".env.") or fn.endswith(SENSITIVE_FILE_SUFFIXES):
+        return True
+    if "credentials" in fn and fn.endswith(".json"):
+        return True
+    return False
+
+
+def is_sensitive_path(path: Path) -> bool:
+    raw_str = str(path)
+    if "\x00" in raw_str:
+        return True
+    expanded = os.path.expanduser(raw_str)
+    lexical = Path(os.path.abspath(expanded))
+    try:
+        canonical = Path(os.path.realpath(expanded))
+    except OSError:
+        return True
+    for cand in (lexical, canonical):
+        if _is_sensitive_parts(cand.parts, cand.name):
+            return True
+    return False
 
 
 def b64e(b: bytes) -> str:
@@ -173,18 +236,39 @@ def load_config(path: Path) -> dict:
 
 
 def extract_cursor_chats_readonly(db_path: Path) -> Optional[bytes]:
-    """Safely copies Cursor state.vscdb to a temp file and extracts AI chat/composer keys read-only."""
-    with tempfile.TemporaryDirectory() as td:
-        tmp_db = Path(td) / "state.vscdb"
+    """Safely copies Cursor state.vscdb (+WAL sidecars if present) to a temp file and extracts AI chat records read-only."""
+    if is_sensitive_path(db_path) or not db_path.is_file():
+        return None
+    with tempfile.TemporaryDirectory(prefix="continuum_vault_cursor_ro_") as td:
+        tmp_dir = Path(td)
+        tmp_db = tmp_dir / db_path.name
         try:
             shutil.copy2(db_path, tmp_db)
-            conn = sqlite3.connect(f"file:{tmp_db}?mode=ro", uri=True)
+            for suf in ("-wal", "-shm"):
+                side = Path(str(db_path) + suf)
+                if side.is_file():
+                    shutil.copy2(side, tmp_dir / side.name)
+            quoted = urllib.parse.quote(str(tmp_db.resolve()), safe="/:")
+            conn = None
+            for uri in (f"file:{quoted}?mode=ro", f"file:{quoted}?mode=ro&immutable=1"):
+                try:
+                    conn = sqlite3.connect(uri, uri=True, timeout=3.0)
+                    conn.execute("PRAGMA query_only = ON;")
+                    conn.execute("SELECT name FROM sqlite_master LIMIT 1;").fetchall()
+                    break
+                except sqlite3.Error:
+                    if conn is not None:
+                        conn.close()
+                        conn = None
+            if conn is None:
+                return None
             cur = conn.cursor()
             rows = []
             for table in ("ItemTable", "cursorDiskKV"):
                 try:
                     cur.execute(
-                        f"SELECT key, value FROM {table} WHERE key LIKE '%aichat%' OR key LIKE '%composer%' OR key LIKE '%chatdata%'"
+                        f"SELECT key, value FROM {table} "
+                        "WHERE key LIKE '%aichat%' OR key LIKE '%composer%' OR key LIKE '%chatdata%' OR key LIKE 'bubbleId:%'"
                     )
                     for k, v in cur.fetchall():
                         val = v.decode("utf-8", errors="replace") if isinstance(v, bytes) else v
@@ -202,17 +286,22 @@ def extract_cursor_chats_readonly(db_path: Path) -> Optional[bytes]:
 def extract_zip_archives(zip_paths: List[str]) -> List[Tuple[str, str, bytes, int]]:
     """
     Safely extracts text/JSON/Markdown chat files from ChatGPT, Claude, or Gemini Takeout ZIP exports.
-    Guards strictly against zip-slip and zip-bomb payloads.
+    Guards strictly against zip-slip, symlinks, sensitive filenames, and zip-bomb payloads.
     Returns list of (harness_name, logical_rel_path, raw_bytes, mtime).
     """
     items: List[Tuple[str, str, bytes, int]] = []
     for raw_zp in zip_paths:
+        if is_sensitive_path(Path(raw_zp)):
+            raise PermissionError(f"Refusing to read sensitive path: {raw_zp}")
         zp = Path(raw_zp).expanduser().resolve()
         if not zp.is_file():
             raise FileNotFoundError(f"ZIP archive not found: {zp}")
         total_read = 0
         with zipfile.ZipFile(zp, "r") as zf:
-            names_lower = [n.lower() for n in zf.namelist()]
+            infolist = zf.infolist()
+            if len(infolist) > MAX_ZIP_ENTRIES:
+                raise RuntimeError(f"ZIP archive {zp.name} exceeds {MAX_ZIP_ENTRIES} entry safety cap.")
+            names_lower = [i.filename.lower() for i in infolist if not i.is_dir()]
             if any("takeout" in n or "gemini" in n for n in names_lower):
                 harness = "gemini-export"
             elif any("projects.json" in n or "users.json" in n for n in names_lower) and any("conversations.json" in n for n in names_lower):
@@ -222,29 +311,49 @@ def extract_zip_archives(zip_paths: List[str]) -> List[Tuple[str, str, bytes, in
             else:
                 harness = "zip-export"
 
-            for info in zf.infolist():
+            for info in infolist:
                 if info.is_dir():
                     continue
-                # Zip-slip guard
-                parts = Path(info.filename).parts
-                if info.filename.startswith("/") or ".." in parts:
+                mode = (info.external_attr >> 16) & 0o170000
+                if mode == stat.S_IFLNK:
                     continue
-                suffix = Path(info.filename).suffix.lower()
+                fn = info.filename
+                if not fn or "\x00" in fn or fn.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", fn):
+                    continue
+                parts = tuple(p for p in re.split(r"[/\\]+", fn) if p)
+                if not parts or any(p in (".", "..") for p in parts):
+                    continue
+                if _is_sensitive_parts(parts, parts[-1]):
+                    continue
+                norm_name = "/".join(parts)
+                suffix = Path(norm_name).suffix.lower()
                 if suffix not in (".json", ".jsonl", ".md", ".txt", ".html"):
                     continue
                 if info.file_size > MAX_ZIP_ENTRY_BYTES:
-                    print(f"[SKIP] Entry exceeds 50MB guard: {info.filename}", file=sys.stderr)
+                    print(f"[SKIP] Entry exceeds 50MB guard: {norm_name}", file=sys.stderr)
                     continue
+                chunks: List[bytes] = []
+                entry_len = 0
+                exceeded = False
                 with zf.open(info, "r") as member:
-                    raw = member.read(MAX_ZIP_ENTRY_BYTES + 1)
-                    if len(raw) > MAX_ZIP_ENTRY_BYTES:
-                        print(f"[SKIP] Decompressed entry exceeds 50MB guard: {info.filename}", file=sys.stderr)
-                        continue
+                    while True:
+                        buf = member.read(ZIP_READ_CHUNK)
+                        if not buf:
+                            break
+                        entry_len += len(buf)
+                        if entry_len > MAX_ZIP_ENTRY_BYTES:
+                            print(f"[SKIP] Decompressed entry exceeds 50MB guard: {norm_name}", file=sys.stderr)
+                            exceeded = True
+                            break
+                        if total_read + entry_len > MAX_ZIP_TOTAL_BYTES:
+                            raise RuntimeError(f"ZIP archive {zp.name} exceeds 150MB total decompressed safety cap.")
+                        chunks.append(buf)
+                if exceeded:
+                    continue
+                raw = b"".join(chunks)
                 total_read += len(raw)
-                if total_read > MAX_ZIP_TOTAL_BYTES:
-                    raise RuntimeError(f"ZIP archive {zp.name} exceeds 150MB total decompressed safety cap.")
                 mtime = int(time.mktime(info.date_time + (0, 0, -1))) if info.date_time[0] >= 1980 else int(time.time())
-                rel_logical = f"{zp.stem}/{info.filename}"
+                rel_logical = f"{zp.stem}/{norm_name}"
                 items.append((harness, rel_logical, raw, mtime))
     return items
 
@@ -254,7 +363,7 @@ def discover_sources(
     harnesses: List[str],
     import_zips: List[str],
 ) -> List[Tuple[str, str, bytes, int]]:
-    """Returns list of (harness_name, logical_relative_path, raw_bytes, mtime)."""
+    """Returns list of (harness_name, logical_relative_path, raw_bytes, mtime), excluding sensitive paths."""
     found: List[Tuple[str, str, bytes, int]] = []
     home = Path.home()
 
@@ -263,13 +372,18 @@ def discover_sources(
 
     if custom_paths:
         for raw_p in custom_paths:
-            p = Path(raw_p).expanduser().resolve()
-            if p.is_file():
-                found.append(("custom", p.name, p.read_bytes(), int(p.stat().st_mtime)))
-            elif p.is_dir():
-                for f in sorted(p.rglob("*")):
+            p = Path(raw_p).expanduser()
+            if is_sensitive_path(p):
+                continue
+            p_res = p.resolve()
+            if p_res.is_file():
+                found.append(("custom", p_res.name, p_res.read_bytes(), int(p_res.stat().st_mtime)))
+            elif p_res.is_dir():
+                for f in sorted(p_res.rglob("*")):
+                    if is_sensitive_path(f):
+                        continue
                     if f.is_file() and f.suffix.lower() in (".jsonl", ".json", ".md", ".txt") and not f.name.startswith("."):
-                        found.append(("custom", str(f.relative_to(p)), f.read_bytes(), int(f.stat().st_mtime)))
+                        found.append(("custom", str(f.relative_to(p_res)), f.read_bytes(), int(f.stat().st_mtime)))
 
     if custom_paths or import_zips:
         return found
@@ -280,26 +394,30 @@ def discover_sources(
         base = home / ".claude" / "projects"
         if base.exists():
             for f in sorted(base.rglob("*.jsonl")):
-                found.append(("claude-code", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
+                if not is_sensitive_path(f):
+                    found.append(("claude-code", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
 
     if "codex" in enabled:
         base = home / ".codex" / "sessions"
         if base.exists():
             for f in sorted(base.rglob("*.jsonl")):
-                found.append(("codex", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
+                if not is_sensitive_path(f):
+                    found.append(("codex", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
 
     if "openclaw" in enabled:
         base = home / ".openclaw" / "workspace"
         if base.exists():
             for ext in ("*.jsonl", "*.md"):
                 for f in sorted(base.rglob(ext)):
-                    found.append(("openclaw", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
+                    if not is_sensitive_path(f):
+                        found.append(("openclaw", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
 
     if "antigravity" in enabled:
         base = home / ".gemini" / "antigravity" / "brain"
         if base.exists():
             for f in sorted(base.glob("*/.system_generated/logs/transcript.jsonl")):
-                found.append(("antigravity", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
+                if not is_sensitive_path(f):
+                    found.append(("antigravity", str(f.relative_to(base)), f.read_bytes(), int(f.stat().st_mtime)))
 
     if "cursor" in enabled:
         cursor_roots = [
@@ -349,7 +467,7 @@ def cmd_init(args: argparse.Namespace) -> None:
     }
     save_secure_json(cfg_path, cfg)
 
-    print(f"=== CONTINUUM CRYO VAULT v{VERSION} INITIALIZED ===")
+    print(f"=== CONTINUUM CRYO VAULT v{VERSION} INITIALIZED (CLIENT-SIDE ENCRYPTED) ===")
     print(f"  Config saved (0600): {cfg_path}")
     print(f"  Vault ID:            {vault_id}")
     print(f"  Endpoint:            {endpoint or '(local-only BYO storage)'}")
@@ -509,8 +627,8 @@ def cmd_thaw(args: argparse.Namespace) -> None:
 
 
 def cmd_self_test(_args: argparse.Namespace) -> None:
-    """Offline 2-second cryptographic self-test proving zero-knowledge encryption, AAD tamper rejection, and lossless thaw."""
-    print(f"=== CONTINUUM CRYO VAULT v{VERSION} — OFFLINE ZERO-KNOWLEDGE SELF-TEST ===")
+    """Offline 2-second cryptographic self-test proving client-side encryption, AAD tamper rejection, and lossless thaw."""
+    print(f"=== CONTINUUM CRYO VAULT v{VERSION} — OFFLINE CLIENT-SIDE ENCRYPTION SELF-TEST ===")
     sentinel = "CONTINUUM_SENTINEL_RAW_THOUGHT_2026_MUST_NEVER_LEAK"
     sample = (json.dumps({"role": "user", "text": sentinel}) + "\n").encode("utf-8")
     orig_sha = hashlib.sha256(sample).hexdigest()
@@ -565,15 +683,32 @@ def cmd_self_test(_args: argparse.Namespace) -> None:
         with zipfile.ZipFile(zp, "w") as zf:
             zf.writestr("conversations.json", json.dumps([{"title": "test", "msg": sentinel}]))
             zf.writestr("../../evil.txt", "should_be_ignored")
+            zf.writestr(".ssh/id_rsa", "should_be_ignored")
         extracted = extract_zip_archives([str(zp)])
         assert len(extracted) == 1 and extracted[0][0] == "chatgpt-export"
-        print("  [PASS] ZIP importer: ChatGPT/Claude/Gemini archive detected | zip-slip payload blocked")
+        print("  [PASS] ZIP importer: ChatGPT/Claude/Gemini archive detected | zip-slip & sensitive entries blocked")
 
-    print("ALL ZERO-KNOWLEDGE SELF-TESTS PASSED.")
+    print("ALL CLIENT-SIDE ENCRYPTION SELF-TESTS PASSED.")
 
 
 def cmd_stats(args: argparse.Namespace) -> None:
     cfg = load_config(Path(args.config).expanduser())
+    if not cfg.get("endpoint") or not cfg.get("api_token"):
+        state_path = Path(args.state).expanduser()
+        tracked = len(json.loads(state_path.read_text(encoding="utf-8"))) if state_path.exists() else 0
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "mode": "local-only",
+                    "vault_id": cfg.get("vault_id", ""),
+                    "cipher": cfg.get("cipher", "aes"),
+                    "tracked_files": tracked,
+                },
+                indent=2,
+            )
+        )
+        return
     resp = http_json(f"{cfg['endpoint']}/v1/stats", method="GET", token=cfg["api_token"])
     print(json.dumps(resp, indent=2))
 
@@ -588,12 +723,14 @@ def cmd_nuke(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description=f"Continuum Cryo Vault v{VERSION} — Open-Source Zero-Knowledge Lossless AI Chat Vault")
+    p = argparse.ArgumentParser(
+        description=f"Continuum Cryo Vault v{VERSION} — Optional Client-Side Encrypted Lossless AI Chat Backup"
+    )
     p.add_argument("--config", default=str(DEFAULT_CONFIG), help="Path to local vault config (0600)")
     p.add_argument("--state", default=str(DEFAULT_STATE), help="Path to local incremental sync state")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="Generate offline 256-bit Master Key & provision zero-knowledge vault")
+    p_init = sub.add_parser("init", help="Generate offline 256-bit Master Key & provision client-side encrypted vault")
     p_init.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     p_init.add_argument("--cipher", choices=["aes", "chacha20"], default="aes")
     p_init.add_argument("--master-key", help="Reuse an existing cvk_... master key (e.g. on a second device)")
@@ -603,7 +740,7 @@ def main() -> None:
     p_init.add_argument("--force", action="store_true")
     p_init.set_defaults(func=cmd_init)
 
-    p_freeze = sub.add_parser("freeze", help="Encrypt & incrementally upload lossless AI chat logs")
+    p_freeze = sub.add_parser("freeze", help="Encrypt client-side & incrementally back up lossless AI chat logs")
     p_freeze.add_argument("--path", action="append", help="Explicit file or directory to freeze (repeatable)")
     p_freeze.add_argument("--import-zip", action="append", help="Official ChatGPT / Claude / Gemini Takeout export .zip (repeatable)")
     p_freeze.add_argument("--harness", action="append", choices=["claude-code", "codex", "openclaw", "antigravity", "cursor"])
@@ -618,10 +755,10 @@ def main() -> None:
     p_thaw.add_argument("--master-key", help="Optional override master key")
     p_thaw.set_defaults(func=cmd_thaw)
 
-    p_self = sub.add_parser("self-test", help="Run 2-second offline cryptographic & zip-slip self-test")
+    p_self = sub.add_parser("self-test", help="Run 2-second offline client-side encryption & zip-slip self-test")
     p_self.set_defaults(func=cmd_self_test)
 
-    p_stats = sub.add_parser("stats", help="Show remote vault quota & chunk count")
+    p_stats = sub.add_parser("stats", aliases=["status"], help="Show remote or local-only encrypted vault status")
     p_stats.set_defaults(func=cmd_stats)
 
     p_nuke = sub.add_parser("nuke", help="Permanently delete all ciphertext for this vault from remote server")

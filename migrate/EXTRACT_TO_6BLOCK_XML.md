@@ -110,7 +110,6 @@ Do not assume the migration worked just because the prompt was accepted. Send th
 
 ---
 
-## Want Deeper Verification?
+## Want Full Lossless Recall Alongside Projections?
 
-- **Free 6-Question Blind Benchmark**: Reproduce our cross-model scorecard on any pair of models using [`starter-kit/kestrel/benchmark_6q.md`](../starter-kit/kestrel/benchmark_6q.md).
-- **Continuum Pro Kit (Upcoming)**: 30+ adversarial regression tests, automated Judge Diff CLI, per-model anti-drift patch library, and auditable local MCP mount scripts — [Join the $29 Early Bird Waitlist](https://continuumspec.com/#waitlist).
+All projection files are optional, disposable views on top of your raw transcripts. To search your complete cross-tool conversation history locally via SQLite FTS5 or read back verbatim sessions from any coding agent via read-only Stdio MCP (zero dependencies, MIT open-source), see the main [`README.md`](../README.md).

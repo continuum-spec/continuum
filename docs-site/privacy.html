@@ -74,16 +74,26 @@
   <div class="wrap">
     <a href="./index.html" class="back">← Back to Continuum</a>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last Updated: December 2026 · Continuum Cryo Vault v0.2.0</p>
+    <p class="updated">Last Updated: December 2026 · Continuum v0.3.0</p>
 
     <div class="card">
       <div>
-        <h2>1. Zero-Knowledge Hosted Vault (vault.continuumspec.com)</h2>
+        <h2>1. Local-First Offline Core (index / search / show / mcp)</h2>
         <p>
-          Continuum Cryo Vault encrypts and compresses your AI conversation logs strictly on your own device before anything leaves your machine. When you sync to our free hosted zero-knowledge node (<code>https://vault.continuumspec.com</code>), our Cloudflare D1 database stores <strong>only</strong>:
+          Continuum's core local memory engine (<code>continuum index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) runs <strong>100% offline</strong> on your own device using Python's built-in SQLite FTS5. It makes <strong>zero network requests</strong>, <strong>zero telemetry calls</strong>, and <strong>zero LLM API calls</strong>. Sensitive directories and secret files (such as <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>.env</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>) are excluded by default.
+        </p>
+        <p style="margin-top:10px;">
+          Standalone optional experimental scripts under <code>runtime/</code> (specifically <code>runtime/sleep.py</code> and <code>runtime/verify.py</code>) are completely isolated from the core CLI and MCP server and only contact an external model API if you explicitly provide an API key and run them manually.
+        </p>
+      </div>
+
+      <div>
+        <h2>2. Optional Client-Side Encrypted Sync Node (vault.continuumspec.com)</h2>
+        <p>
+          If you opt in to remote encrypted cold backup via <code>continuum freeze</code> (or <code>vault/continuum_vault.py</code>), Continuum compresses and encrypts your logs strictly on your own device before anything leaves your machine. Our free hosted client-side encrypted node (<code>https://vault.continuumspec.com</code>) stores <strong>only</strong>:
         </p>
         <ul style="margin-top:10px;">
-          <li>Opaque client-encrypted AEAD ciphertext blobs (<code>ciphertext_b64</code>), <code>cipher_version</code>, <code>nonce_b64</code>, server-computed <code>sha256_cipher</code>, chunk byte size, and upload timestamp.</li>
+          <li>Opaque client-side encrypted AEAD ciphertext blobs (<code>ciphertext_b64</code>), <code>cipher_version</code>, <code>nonce_b64</code>, server-computed <code>sha256_cipher</code>, chunk byte size, and upload timestamp.</li>
           <li>Opaque keyed-HMAC chunk identifiers (<code>chunk_id</code>) and random anonymous <code>vault_id</code> records.</li>
           <li>The <code>SHA-256</code> hash of your Bearer <code>api_token</code> for authentication (never the raw token).</li>
         </ul>
@@ -93,23 +103,24 @@
       </div>
 
       <div>
-        <h2>2. Privacy-Preserving Anti-Spam Rate Limiting</h2>
+        <h2>3. Privacy-Preserving Anti-Spam Rate Limiting</h2>
         <p>
           To protect the free hosted vault node from abuse, <code>POST /v1/vaults</code> computes a daily salted <code>SHA-256</code> hash of the request IP address (<code>vault-init|ip|YYYY-MM-DD</code>) solely to enforce the fair-use limit of 5 vaults per IP per day. Raw IP addresses are never stored in our database.
         </p>
       </div>
 
       <div>
-        <h2>3. Continuum Cloud Cryo Waitlist (api.continuumspec.com)</h2>
+        <h2>4. Continuum Cloud Cryo Waitlist (api.continuumspec.com)</h2>
         <p>
-          If you voluntarily submit your email address to the Continuum Cloud Cryo waitlist on our landing page, your email (along with selected language preference) is stored in Cloudflare KV solely to notify you when multi-GB Cloudflare R2 vaults and capture companions launch. We never sell, rent, or share waitlist emails with third parties, and we use no advertising trackers or cross-site tracking cookies.
+          If you voluntarily submit your email address to the Continuum Cloud Cryo waitlist on our landing page, your email (along with selected language preference) is stored in Cloudflare KV solely to notify you when multi-GB Cloudflare R2 client-side encrypted vaults launch. We never sell, rent, or share waitlist emails with third parties, and we use no advertising trackers or cross-site tracking cookies.
         </p>
       </div>
 
       <div>
-        <h2>4. Instant Right to Erasure &amp; Deletion</h2>
+        <h2>5. Instant Right to Erasure &amp; Deletion</h2>
         <ul>
-          <li><strong>Remote Vault Ciphertext</strong>: Permanently delete all ciphertext chunks and your vault record from <code>vault.continuumspec.com</code> at any time by running <code>python3 vault/continuum_vault.py nuke --yes</code> (which invokes <code>DELETE /v1/vault</code>).</li>
+          <li><strong>Local Index</strong>: Delete <code>~/.local/share/continuum/index.db</code> at any time.</li>
+          <li><strong>Remote Vault Ciphertext</strong>: Permanently delete all ciphertext chunks and your vault record from <code>vault.continuumspec.com</code> at any time by running <code>python3 -m continuum nuke --yes</code> (which invokes <code>DELETE /v1/vault</code>).</li>
           <li><strong>Waitlist Email</strong>: Email <a href="mailto:hello@continuumspec.com">hello@continuumspec.com</a> at any time to request immediate deletion of your waitlist email address.</li>
           <li><strong>Static Site Hosting</strong>: This website is hosted on Cloudflare Pages. Language preference is stored only in your browser's local storage (<code>continuum_lang</code>) when you manually switch languages.</li>
         </ul>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Continuum — Zero-Knowledge Lossless AI Archive</title>
-  <meta name="description" content="Capture and freeze your raw, lossless conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you." />
+  <title>Continuum v0.3 — Local Lossless AI Memory Search &amp; Read-Only MCP</title>
+  <meta name="description" content="Search raw AI conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs locally via SQLite FTS5, and let your coding agent read them back over a 3-tool read-only Stdio MCP server. Zero third-party dependencies." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -23,7 +23,7 @@
       --accent-border: rgba(45, 212, 191, 0.32);
       --danger: #F87171;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Microsoft YaHei", sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
       --radius: 12px;
       --radius-sm: 8px;
       --max-w: 1080px;
@@ -47,7 +47,7 @@
 
     code {
       font-family: var(--mono);
-      font-size: 0.86em;
+      font-size: 0.85em;
       background: rgba(148, 163, 184, 0.1);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 5px;
@@ -67,7 +67,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(9, 11, 14, 0.86);
+      background: rgba(9, 11, 14, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -134,7 +134,7 @@
     }
     .lang-globe {
       position: absolute;
-      inset-inline-start: 9px;
+      left: 9px;
       font-size: 0.82rem;
       pointer-events: none;
       opacity: 0.85;
@@ -148,12 +148,11 @@
       border-radius: var(--radius-sm);
       font-family: var(--sans);
       font-size: 0.8rem;
-      padding: 6px 24px 6px 28px;
+      padding: 6px 20px 6px 28px;
       cursor: pointer;
       outline: none;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
-    [dir="rtl"] .lang-select { padding: 6px 28px 6px 24px; }
     .lang-select:hover, .lang-select:focus {
       border-color: var(--accent);
       color: var(--text);
@@ -202,7 +201,7 @@
 
     /* Sections */
     section {
-      padding: 84px 0;
+      padding: 80px 0;
       border-top: 1px solid var(--border);
     }
     .eyebrow, .section-kicker {
@@ -222,22 +221,22 @@
       border: 1px solid var(--accent-border);
     }
     h1 {
-      font-size: clamp(2.15rem, 4.4vw, 3.35rem);
-      line-height: 1.12;
+      font-size: clamp(2.1rem, 4.1vw, 3.15rem);
+      line-height: 1.14;
       letter-spacing: -0.03em;
       font-weight: 750;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     h1 span { color: var(--accent); }
     h2 {
-      font-size: clamp(1.65rem, 3vw, 2.3rem);
-      line-height: 1.2;
+      font-size: clamp(1.6rem, 2.9vw, 2.25rem);
+      line-height: 1.22;
       letter-spacing: -0.025em;
       font-weight: 700;
       margin-bottom: 14px;
     }
     h3 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       line-height: 1.35;
       font-weight: 650;
       margin-bottom: 8px;
@@ -245,41 +244,41 @@
     }
     .section-desc {
       color: var(--text-muted);
-      max-width: 680px;
-      font-size: 1.02rem;
-      margin-bottom: 36px;
+      max-width: 700px;
+      font-size: 1rem;
+      margin-bottom: 34px;
     }
 
     /* Hero */
     .hero {
       border-top: none;
-      padding: 76px 0 88px;
+      padding: 72px 0 84px;
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 40px;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 36px;
       align-items: center;
     }
     .hero-sub {
       color: var(--text-muted);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       line-height: 1.72;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
       max-width: 540px;
     }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
     .trust-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px 18px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-dim);
     }
     .trust-row span {
@@ -314,7 +313,7 @@
       background: #10151E;
       border-bottom: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-dim);
       gap: 10px;
     }
@@ -337,18 +336,18 @@
       display: block;
     }
     .terminal pre {
-      padding: 18px 18px 20px;
+      padding: 16px 18px 18px;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      line-height: 1.68;
+      font-size: 0.76rem;
+      line-height: 1.66;
       overflow-x: auto;
       color: #CBD5E1;
       margin: 0;
     }
     .hero .terminal pre {
       padding: 16px 16px 18px;
-      font-size: 0.73rem;
-      line-height: 1.66;
+      font-size: 0.725rem;
+      line-height: 1.64;
     }
     .t-prompt { color: var(--accent); }
     .t-cmd { color: #F8FAFC; }
@@ -357,7 +356,7 @@
     .t-key { color: #7DD3FC; }
     .t-val { color: #FDE68A; }
 
-    /* Section 1: Contrast */
+    /* Contrast Grid */
     .contrast-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,7 +369,7 @@
       padding: 28px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
     .contrast-card.featured {
       border-color: var(--accent-border);
@@ -380,7 +379,7 @@
       display: inline-block;
       align-self: flex-start;
       font-family: var(--mono);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       letter-spacing: 0.05em;
       padding: 4px 9px;
       border-radius: 6px;
@@ -395,7 +394,7 @@
     }
     .contrast-card p {
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
     .outcome-list {
       display: flex;
@@ -408,7 +407,7 @@
       border-radius: var(--radius-sm);
       background: rgba(9, 11, 14, 0.55);
       border: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       color: var(--text-muted);
     }
     .outcome-item strong {
@@ -417,12 +416,12 @@
       margin-bottom: 3px;
     }
 
-    /* Section 2: Capture Grid + Quickstart */
+    /* Capture Grid + Quickstart + MCP */
     .adapter-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
-      margin-bottom: 42px;
+      margin-bottom: 40px;
     }
     .adapter-card {
       background: var(--bg-card);
@@ -437,28 +436,28 @@
     .adapter-card:hover { border-color: var(--border-strong); }
     .adapter-tag {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--accent);
       letter-spacing: 0.04em;
     }
     .adapter-card p {
       color: var(--text-muted);
-      font-size: 0.89rem;
-      line-height: 1.55;
+      font-size: 0.88rem;
+      line-height: 1.56;
     }
     .adapter-path {
       margin-top: auto;
       padding-top: 6px;
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-dim);
       word-break: break-all;
-      direction: ltr;
-      text-align: left;
     }
 
     .quickstart-wrap {
       scroll-margin-top: 84px;
+      display: grid;
+      gap: 20px;
     }
     .quickstart-head {
       display: flex;
@@ -466,11 +465,15 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
     }
     .quickstart-head p {
       color: var(--text-muted);
       font-size: 0.92rem;
+    }
+    .mcp-config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
     }
     .btn-copy {
       background: rgba(45, 212, 191, 0.1);
@@ -491,7 +494,7 @@
       border-color: var(--accent);
     }
 
-    /* Section 3: Security 4-Pillar */
+    /* Security 4-Pillar */
     .security-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -514,7 +517,7 @@
     }
     .pillar-card p {
       color: var(--text-muted);
-      font-size: 0.93rem;
+      font-size: 0.92rem;
     }
     .audit-links {
       display: flex;
@@ -523,7 +526,7 @@
       margin-top: 26px;
     }
 
-    /* Section 4: Access & Waitlist */
+    /* Access & Waitlist */
     .access-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -546,18 +549,20 @@
     }
     .tier-price {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px 12px;
       margin: 12px 0 18px;
     }
     .tier-price-main {
       font-family: var(--mono);
-      font-size: 1.9rem;
+      font-size: 1.75rem;
       font-weight: 750;
       color: var(--text);
+      white-space: nowrap;
     }
     .tier-price-sub {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--text-dim);
     }
     .tier-list {
@@ -566,16 +571,16 @@
       flex-direction: column;
       gap: 10px;
       color: var(--text-muted);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
     }
     .tier-list li {
       position: relative;
-      padding-inline-start: 18px;
+      padding-left: 18px;
     }
     .tier-list li::before {
       content: "→";
       position: absolute;
-      inset-inline-start: 0;
+      left: 0;
       color: var(--accent);
       font-family: var(--mono);
     }
@@ -592,7 +597,7 @@
     }
     .waitlist-box p {
       color: var(--text-muted);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
     }
     .waitlist-form {
       display: flex;
@@ -666,6 +671,7 @@
     @media (max-width: 920px) {
       .hero-grid,
       .contrast-grid,
+      .mcp-config-grid,
       .security-grid,
       .access-grid,
       .waitlist-box {
@@ -679,14 +685,12 @@
     }
     @media (max-width: 580px) {
       .container { padding: 0 18px; }
-      section { padding: 64px 0; }
-      .hero { padding: 52px 0 64px; }
+      section { padding: 60px 0; }
+      .hero { padding: 48px 0 60px; }
       .adapter-grid { grid-template-columns: 1fr; }
       .input-row { flex-direction: column; }
       .nav-cta { font-size: 0.78rem; padding: 6px 10px; }
-      .lang-select { font-size: 0.74rem; padding: 6px 20px 6px 24px; max-width: 112px; }
-      [dir="rtl"] .lang-select { padding: 6px 24px 6px 20px; }
-      .lang-globe { inset-inline-start: 7px; font-size: 0.75rem; }
+      .lang-select { font-size: 0.74rem; padding: 6px 16px 6px 24px; }
     }
   </style>
 </head>
@@ -714,24 +718,16 @@
         <span>continuum</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#why" data-i18n="nav.why">Why Cryo</a>
-        <a href="#capture" data-i18n="nav.capture">Capture</a>
+        <a href="#why" data-i18n="nav.why">Why Lossless</a>
+        <a href="#capture" data-i18n="nav.capture">Search &amp; MCP</a>
         <a href="#security" data-i18n="nav.security">Security</a>
         <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
-        <a href="#waitlist" class="nav-cta" data-i18n="nav.cta">Early Access</a>
+        <a href="#quickstart" class="nav-cta" data-i18n="nav.cta">30s Quickstart</a>
         <div class="lang-wrap">
           <span class="lang-globe" aria-hidden="true">🌐</span>
           <select id="langSwitcher" class="lang-select" aria-label="Select language">
             <option value="en">English</option>
             <option value="zh">简体中文</option>
-            <option value="ja">日本語</option>
-            <option value="ko">한국어</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="pt">Português</option>
-            <option value="ru">Русский</option>
-            <option value="ar">العربية</option>
           </select>
         </div>
       </nav>
@@ -743,87 +739,84 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Zero-Knowledge · Lossless Archive</div>
-          <h1 data-i18n-html="hero.title">One Lossless Archive.<br><span>Two People.</span></h1>
+          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Python Stdlib Only · 100% Offline</div>
+          <h1 data-i18n-html="hero.title">Search Every AI Chat.<br><span>Lossless. Local. MCP.</span></h1>
           <p class="hero-sub" data-i18n="hero.sub">
-            We don't bet on compression algorithms or build another lossy summary hack. We capture and freeze your raw, authentic conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you.
+            Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and official export ZIPs into local SQLite FTS5 in 30 seconds — and let your coding agent read back verbatim past sessions over a 3-tool read-only Stdio MCP server. Zero vector DBs. Zero lossy LLM summaries.
           </p>
           <div class="cta-row">
-            <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaPrimary">Freeze Your First Log</a>
-            <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="hero.ctaSecondary">Inspect Crypto on GitHub</a>
+            <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaPrimary">Run 30-Second Demo</a>
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="hero.ctaSecondary">Inspect Source on GitHub</a>
           </div>
           <div class="trust-row">
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge1">Client-side 256-bit AEAD</em></span>
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge2">Server sees ciphertext only</em></span>
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge3">Free hosted node or BYO storage</em></span>
+            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge1">0 third-party deps (Python 3.9+)</em></span>
+            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge2">Read-only MCP (?mode=ro)</em></span>
+            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge3">Optional client-side encrypted backup</em></span>
           </div>
         </div>
 
-        <div class="terminal" aria-label="Continuum Cryo Vault v0.2.0 Terminal Flow">
+        <div class="terminal" aria-label="Continuum v0.3 Local Search and Read-Only MCP Demo">
           <div class="terminal-bar">
             <div class="terminal-bar-left">
               <div class="dots"><i></i><i></i><i></i></div>
-              <span>continuum_vault.py · v0.2.0</span>
+              <span>continuum · v0.3.0 · FTS5 + MCP</span>
             </div>
-            <span>MIT</span>
+            <span>0 deps · MIT</span>
           </div>
-          <pre><span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py self-test</span>
-<span class="t-ok">  [PASS]</span> aes-256-gcm: 0 leak | AAD swap rejected
-<span class="t-ok">  [PASS]</span> chacha20-poly1305: SHA-256 verified
+          <pre><span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum index</span>
+<span class="t-ok">  Indexed 42 sessions</span> <span class="t-dim">(updated=42, msgs=1840, 0 network)</span>
+<span class="t-dim">  SQLite FTS5: ~/.local/share/continuum/index.db</span>
 
-<span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py init</span>
-<span class="t-dim">  Config (0600): ~/.config/continuum-vault/config.json</span>
-<span class="t-key">  MASTER_KEY</span> = <span class="t-val">cvk_9f4a...82c1</span> <span class="t-dim"># local only</span>
+<span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum search "rollback migration"</span>
+<span class="t-ok">  1.</span> <span class="t-key">[claude-code/billing]</span> <span class="t-val">ses_9f4a82c10e7b31a4...</span>
+<span class="t-dim">     ...rejected Plan A because [rollback migration] locks...</span>
 
-<span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py freeze --watch</span>
-<span class="t-ok">  Freeze:</span> scanned=14 files, chunks_synced=19
+<span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum show ses_9f4a82c10e7b31a4...</span>
+<span class="t-key">  [14] USER:</span> Keep raw logs; rollback migration must stay atomic.
 
-<span class="t-dim"># Stored on server (0 plaintext · 0 filenames):</span>
-{ <span class="t-key">"chunk_id"</span>: <span class="t-val">"chk_ec1eb39a4f7c20..."</span>,
-  <span class="t-key">"cipher_version"</span>: <span class="t-val">"v1:hkdf-sha256+aes-256-gcm"</span>,
-  <span class="t-key">"ciphertext_b64"</span>: <span class="t-val">"9mQpT2xL...=="</span> }
-
-<span class="t-prompt">$</span> <span class="t-cmd">python3 vault/continuum_vault.py thaw --out ./restored</span>
-<span class="t-ok">  Thaw:</span> 19 chunks → 14 files (100% SHA-256 match)</pre>
+<span class="t-dim"># Install 0-dep CLI &amp; connect Coding Agent (read-only MCP):</span>
+<span class="t-prompt">$</span> <span class="t-cmd">pip install -e .</span>
+<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- continuum mcp</span>
+<span class="t-ok">  tools:</span> <span class="t-val">search_history</span> · <span class="t-val">get_session</span> · <span class="t-val">list_sessions</span></pre>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Why Lossless Cryo -->
+    <!-- Section 1: Why Lossless Local Memory -->
     <section id="why">
       <div class="container">
-        <div class="section-kicker" data-i18n="why.kicker">01 · WHY LOSSLESS CRYO</div>
-        <h2 data-i18n="why.title">Don't throw away the raw negative for a low-res thumbnail.</h2>
+        <div class="section-kicker" data-i18n="why.kicker">01 · WHY LOSSLESS LOCAL MEMORY</div>
+        <h2 data-i18n="why.title">Keep the raw negative searchable today — and intact forever.</h2>
         <p class="section-desc" data-i18n="why.desc">
-          Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, and built.
+          Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, debugged, and built.
         </p>
 
         <div class="contrast-grid">
           <div class="contrast-card">
-            <span class="card-badge" data-i18n="why.leftTag">LOSSY SUMMARIES TODAY</span>
+            <span class="card-badge" data-i18n="why.leftTag">LOSSY SUMMARIES &amp; VECTOR RAG</span>
             <h3 data-i18n="why.leftTitle">Compaction erases the signal that matters most</h3>
             <p data-i18n-html="why.leftP1">
-              Auto-summaries, <code>/compact</code> passes, and vector RAG chunks are temporary workarounds for 2026 context windows. Every pass flattens exact phrasing, edge-case pushback, and why you rejected Plan A.
+              Auto-summaries, <code>/compact</code> passes, and vector RAG chunks flatten exact phrasing, edge-case pushback, and why you rejected Plan A—while adding embedding dependencies and cloud drift.
             </p>
             <p data-i18n="why.leftP2">
-              When a laptop dies, a local DB resets, or a vendor closes an account, those raw transcripts are gone for good—and no future model can ever recover what was discarded.
+              Meanwhile, write-only backup zips sit cold on disk where neither you nor your coding agent can search or recall them during real work.
             </p>
           </div>
 
           <div class="contrast-card featured">
-            <span class="card-badge" data-i18n="why.rightTag">LOSSLESS CRYO ARCHIVE · CONTINUUM</span>
-            <h3 data-i18n="why.rightTitle">Freeze the complete stream once. Unlock it as models leap.</h3>
+            <span class="card-badge" data-i18n="why.rightTag">LOSSLESS SUBSTRATE · CONTINUUM v0.3</span>
+            <h3 data-i18n="why.rightTitle">Instant cross-tool search today. Two people tomorrow.</h3>
             <p data-i18n="why.rightP1">
-              Continuum captures your raw, unedited conversation stream across every tool and encrypts it byte-for-byte on your device. As models get 10× stronger, that same archive reconstructs two people:
+              Continuum indexes your raw, unedited sessions locally in SQLite FTS5 so you and your coding agent can read them back verbatim in milliseconds—while preserving the exact lossless stream for future models to reconstruct:
             </p>
             <div class="outcome-list">
               <div class="outcome-item" data-i18n-html="why.outcome1">
                 <strong>1. Your AI Partner</strong>
-                A collaborator that knows every habit of how you debug, write, review tradeoffs, and draw hard lines—without re-explaining yourself every month.
+                An agent that recalls how you actually debug, weigh tradeoffs, and draw hard boundaries—grounded in verbatim past sessions, not lossy guesses.
               </div>
               <div class="outcome-item" data-i18n-html="why.outcome2">
                 <strong>2. A Digital Version of You</strong>
-                Grounded in thousands of real decisions, dead ends, and instincts—not a polished bio written after the fact.
+                Built from thousands of real decisions, dead ends, and instincts preserved byte-for-byte—never flattened by 2026 compression hacks.
               </div>
             </div>
           </div>
@@ -831,64 +824,64 @@
       </div>
     </section>
 
-    <!-- Section 2: Capture Everything You Use + Quickstart -->
+    <!-- Section 2: Universal Capture, Local FTS5 Search & 3-Tool MCP -->
     <section id="capture">
       <div class="container">
-        <div class="section-kicker" data-i18n="capture.kicker">02 · UNIVERSAL LOSSLESS CAPTURE</div>
-        <h2 data-i18n="capture.title">Capture every AI workspace you already live in.</h2>
+        <div class="section-kicker" data-i18n="capture.kicker">02 · CROSS-TOOL INDEX &amp; 3-TOOL READ-ONLY MCP</div>
+        <h2 data-i18n="capture.title">One local index across every AI workspace you use.</h2>
         <p class="section-desc" data-i18n-html="capture.desc">
-          <code>continuum_vault.py</code> (v0.2.0) auto-discovers local coding agents, safely snapshots SQLite chat state without locking editors, and ingests official Big-Tech export ZIPs.
+          <code>continuum</code> v0.3 runs purely on Python's standard library (<code>sqlite3</code> FTS5): auto-discovers local coding agents, safely snapshots Cursor SQLite read-only, imports official ZIP exports, and serves coding agents over Stdio MCP.
         </p>
 
         <div class="adapter-grid">
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a1Tag">AUTO-DISCOVERED · LOCAL</span>
+            <span class="adapter-tag" data-i18n="capture.a1Tag">AUTO-DISCOVERED · OFFLINE</span>
             <h3>Claude Code</h3>
-            <p data-i18n="capture.a1Desc">Incrementally hashes and freezes raw session JSONL logs across all local projects with zero edits to Claude Code.</p>
+            <p data-i18n="capture.a1Desc">Incrementally hashes and indexes raw project JSONL transcripts locally with zero edits to Claude Code.</p>
             <div class="adapter-path">~/.claude/projects/**/*.jsonl</div>
           </div>
 
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a2Tag">READ-ONLY SNAPSHOT</span>
+            <span class="adapter-tag" data-i18n="capture.a2Tag">READ-ONLY SNAPSHOT (?mode=ro)</span>
             <h3>Cursor</h3>
-            <p data-i18n-html="capture.a2Desc">Copies workspace <code>state.vscdb</code> to a temp directory and reads AI chat &amp; composer tables read-only—never locks your running IDE.</p>
+            <p data-i18n-html="capture.a2Desc">Copies <code>state.vscdb</code> (+WAL sidecars) to a temp dir and reads strictly with <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.</p>
             <div class="adapter-path">workspaceStorage/*/state.vscdb</div>
           </div>
 
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a3Tag">AUTO-DISCOVERED · LOCAL</span>
+            <span class="adapter-tag" data-i18n="capture.a3Tag">AUTO-DISCOVERED · OFFLINE</span>
             <h3>Codex CLI</h3>
-            <p data-i18n="capture.a3Desc">Tracks every local Codex session transcript incrementally so only changed files are re-encrypted and uploaded.</p>
+            <p data-i18n="capture.a3Desc">Indexes local Codex session transcripts incrementally so only changed sessions are re-parsed into SQLite FTS5.</p>
             <div class="adapter-path">~/.codex/sessions/**/*.jsonl</div>
           </div>
 
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a4Tag">AUTO-DISCOVERED · LOCAL</span>
+            <span class="adapter-tag" data-i18n="capture.a4Tag">AUTO-DISCOVERED · OFFLINE</span>
             <h3>OpenClaw &amp; Antigravity</h3>
-            <p data-i18n-html="capture.a4Desc">Freezes OpenClaw workspace Markdown &amp; JSONL history alongside Antigravity full agent session transcripts.</p>
+            <p data-i18n-html="capture.a4Desc">Indexes OpenClaw workspace Markdown &amp; JSONL logs alongside Antigravity agent session transcripts.</p>
             <div class="adapter-path">~/.openclaw/ · transcript.jsonl</div>
           </div>
 
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a5Tag">EXPORT IMPORTER</span>
+            <span class="adapter-tag" data-i18n="capture.a5Tag">HARDENED ZIP IMPORTER</span>
             <h3 data-i18n="capture.a5Title">ChatGPT / Claude / Gemini ZIPs</h3>
-            <p data-i18n-html="capture.a5Desc">Auto-detects official export archives via <code>--import-zip</code>, hardened against zip-slip paths and zip-bomb caps (50 MB/entry, 150 MB total).</p>
+            <p data-i18n-html="capture.a5Desc">Imports official archives via <code>--import-zip</code>, blocking Zip-Slip traversal, symlinks, secret files, and Zip-Bombs (50 MB/entry, 150 MB total).</p>
             <div class="adapter-path">--import-zip ~/Downloads/export.zip</div>
           </div>
 
           <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a6Tag">CUSTOM &amp; OFFLINE BYO</span>
-            <h3 data-i18n="capture.a6Title">Any Folder / BYO Storage</h3>
-            <p data-i18n-html="capture.a6Desc">Freeze any file or directory with <code>--path</code>, or write opaque chunks to disk via <code>--local-out</code> for your own S3, R2, or private Git repo.</p>
-            <div class="adapter-path">--path ./notes --local-out ./encrypted</div>
+            <span class="adapter-tag" data-i18n="capture.a6Tag">STDIO JSON-RPC 2.0 · READ-ONLY</span>
+            <h3 data-i18n="capture.a6Title">3-Tool Coding Agent MCP</h3>
+            <p data-i18n-html="capture.a6Desc">Exposes strictly <code>search_history</code>, <code>get_session</code> (opaque <code>session_id</code> only), and <code>list_sessions</code> over Stdio with zero disk writes or network calls.</p>
+            <div class="adapter-path">python3 -m continuum mcp</div>
           </div>
         </div>
 
         <div id="quickstart" class="quickstart-wrap">
           <div class="quickstart-head">
             <div>
-              <h3 data-i18n="qs.title">60-Second Quickstart</h3>
-              <p data-i18n="qs.sub">Python 3.9+ and PyCA cryptography. Verify zero-knowledge locally before sending a single byte.</p>
+              <h3 data-i18n="qs.title">30-Second Quickstart (Zero Dependencies)</h3>
+              <p data-i18n="qs.sub">Python 3.9+ standard library only. No pip install required to index, search, or run the read-only MCP server.</p>
             </div>
           </div>
 
@@ -896,113 +889,154 @@
             <div class="terminal-bar">
               <div class="terminal-bar-left">
                 <div class="dots"><i></i><i></i><i></i></div>
-                <span>quickstart.sh · continuum_vault.py v0.2.0</span>
+                <span>quickstart.sh · continuum v0.3.0</span>
               </div>
               <button type="button" class="btn-copy" id="copyQuickstartBtn" data-i18n="qs.copyBtn">Copy</button>
             </div>
             <pre id="quickstartCode">git clone https://github.com/continuum-spec/continuum.git &amp;&amp; cd continuum
-pip3 install cryptography
 
-# 0. Verify zero-knowledge crypto, AAD rejection &amp; zip-slip guard offline (2s)
-python3 vault/continuum_vault.py self-test
+# 1. Index raw local conversations offline (Claude Code, Cursor, Codex, OpenClaw, Antigravity)
+python3 -m continuum index
 
-# 1. Generate offline 256-bit Master Key (cvk_...) &amp; provision vault
-python3 vault/continuum_vault.py init
+# Optional: also import official ChatGPT / Claude / Gemini export ZIPs
+python3 -m continuum index --import-zip ~/Downloads/chatgpt_export.zip
 
-# 2. Continuously freeze local AI agent logs (or add --import-zip export.zip)
-python3 vault/continuum_vault.py freeze --watch
+# 2. Search across every tool instantly via SQLite FTS5
+python3 -m continuum search "rollback migration"
 
-# 3. Restore byte-for-byte verified transcripts on any machine
-python3 vault/continuum_vault.py thaw --out ./restored</pre>
+# 3. Read back verbatim lossless messages by opaque session_id
+python3 -m continuum show ses_&lt;session_id&gt;
+
+# 4. Run the strictly read-only 3-tool Stdio MCP server (or optional: pip install -e .)
+python3 -m continuum mcp</pre>
+          </div>
+
+          <div class="mcp-config-grid">
+            <div class="terminal">
+              <div class="terminal-bar">
+                <div class="terminal-bar-left">
+                  <div class="dots"><i></i><i></i><i></i></div>
+                  <span>Claude Code &amp; Codex CLI · 1-Line MCP</span>
+                </div>
+                <span>Stdio</span>
+              </div>
+              <pre><span class="t-dim"># After `pip install -e .` (zero external deps):</span>
+<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- continuum mcp</span>
+<span class="t-prompt">$</span> <span class="t-cmd">codex mcp add continuum -- continuum mcp</span>
+
+<span class="t-dim"># Or directly from cloned repo without pip:</span>
+<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- \</span>
+  <span class="t-cmd">env PYTHONPATH=/path/to/continuum python3 -m continuum mcp</span></pre>
+            </div>
+
+            <div class="terminal">
+              <div class="terminal-bar">
+                <div class="terminal-bar-left">
+                  <div class="dots"><i></i><i></i><i></i></div>
+                  <span>Cursor &amp; Antigravity · mcp_config.json</span>
+                </div>
+                <span>Read-Only</span>
+              </div>
+              <pre>{
+  <span class="t-key">"mcpServers"</span>: {
+    <span class="t-key">"continuum"</span>: {
+      <span class="t-key">"command"</span>: <span class="t-val">"python3"</span>,
+      <span class="t-key">"args"</span>: [<span class="t-val">"-m"</span>, <span class="t-val">"continuum"</span>, <span class="t-val">"mcp"</span>],
+      <span class="t-key">"env"</span>: { <span class="t-key">"PYTHONPATH"</span>: <span class="t-val">"/path/to/continuum"</span> }
+    }
+  }
+}</pre>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Zero-Knowledge By Design -->
+    <!-- Section 3: Security & Trust Boundaries -->
     <section id="security">
       <div class="container">
-        <div class="section-kicker" data-i18n="sec.kicker">03 · ZERO-KNOWLEDGE BY DESIGN</div>
-        <h2 data-i18n="sec.title">Trust math you can read in 10 minutes, not a privacy policy.</h2>
+        <div class="section-kicker" data-i18n="sec.kicker">03 · SECURITY &amp; TRUST BOUNDARIES</div>
+        <h2 data-i18n="sec.title">Small enough to audit line by line before trusting a single byte.</h2>
         <p class="section-desc" data-i18n="sec.desc">
-          Both the Python client and the Cloudflare Workers + D1 sync server are MIT open-source and deliberately small enough for one engineer to audit line by line.
+          Core Continuum is pure Python stdlib with hard read-only boundaries, default secret exclusions, and optional client-side encrypted cold backup. No hidden telemetry, no surprise model calls.
         </p>
 
         <div class="security-grid">
           <div class="pillar-card">
-            <span class="pillar-num">01 / MASTER KEY</span>
-            <h3 data-i18n-html="sec.p1Title">Offline 256-bit Master Key (<code>cvk_...</code>)</h3>
-            <p data-i18n-html="sec.p1Desc">Generated via <code>os.urandom(32)</code> strictly on your device and saved with <code>0600</code> permissions. Retains 2<sup>128</sup> effective symmetric security under Grover's algorithm—and never touches the network.</p>
+            <span class="pillar-num">01 / READ-ONLY MCP</span>
+            <h3 data-i18n="sec.p1Title">Strictly Read-Only SQLite &amp; Opaque IDs</h3>
+            <p data-i18n-html="sec.p1Desc"><code>continuum mcp</code> opens SQLite exclusively with <code>?mode=ro</code> and <code>PRAGMA query_only = ON</code>. <code>get_session</code> accepts only validated opaque IDs (<code>ses_&lt;hex&gt;</code>) and never reads arbitrary filesystem paths. Logs go strictly to <code>stderr</code>; 0 network calls, 0 file writes.</p>
           </div>
 
           <div class="pillar-card">
-            <span class="pillar-num">02 / AEAD + HKDF</span>
-            <h3 data-i18n="sec.p2Title">Per-Chunk HKDF-SHA256 + AEAD Binding</h3>
-            <p data-i18n-html="sec.p2Desc">Every chunk derives a unique 256-bit key via <code>HKDF-SHA256</code> and encrypts with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code>. AAD binds <code>vault_id|chunk_id|cipher_version</code> to block cross-vault swaps or cipher downgrades.</p>
+            <span class="pillar-num">02 / SECRET EXCLUSIONS</span>
+            <h3 data-i18n="sec.p2Title">Canonical Path &amp; Secret-File Guards</h3>
+            <p data-i18n-html="sec.p2Desc">Every lexical and symlink-resolved path is checked before reading. Defaults exclude <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on disk and inside ZIP imports.</p>
           </div>
 
           <div class="pillar-card">
-            <span class="pillar-num">03 / METADATA PRIVACY</span>
-            <h3 data-i18n="sec.p3Title">Zero Metadata Leakage</h3>
-            <p data-i18n-html="sec.p3Desc">Harness names, relative paths, timestamps, and file SHA-256 hashes are gzipped <em>inside</em> the ciphertext envelope. Even <code>chunk_id</code> is a keyed <code>HMAC-SHA256</code>, and Bearer API tokens are stored server-side only as <code>SHA-256</code> hashes.</p>
+            <span class="pillar-num">03 / ZERO CORE LLM CALLS</span>
+            <h3 data-i18n="sec.p3Title">100% Offline Core · Isolated Optional Scripts</h3>
+            <p data-i18n-html="sec.p3Desc">Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted <code>freeze/thaw</code> make <strong>zero LLM calls</strong>. Standalone experimental scripts in <code>runtime/</code> (such as <code>runtime/sleep.py</code>) are completely isolated and only call an external model API if you explicitly provide an API key and invoke them manually.</p>
           </div>
 
           <div class="pillar-card">
-            <span class="pillar-num">04 / AUDIT &amp; ERASURE</span>
-            <h3 data-i18n="sec.p4Title">100% Auditable Client + Server + Instant Nuke</h3>
-            <p data-i18n-html="sec.p4Desc">Inspect <code>vault/continuum_vault.py</code> and <code>vault-worker/worker.js</code> directly, run <code>self-test</code> offline in 2 seconds, or permanently delete all remote ciphertext anytime with <code>nuke --yes</code>.</p>
+            <span class="pillar-num">04 / OPTIONAL CLIENT-SIDE ENCRYPTED BACKUP</span>
+            <h3 data-i18n="sec.p4Title">Client-Side 256-Bit AEAD Cold Backup</h3>
+            <p data-i18n-html="sec.p4Desc">Need encrypted off-device sync? Optional <code>continuum freeze / thaw</code> derives per-chunk keys via <code>HKDF-SHA256</code> and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding—works offline with <code>--local-out</code> or our auditable Cloudflare Worker, with instant <code>nuke --yes</code>.</p>
           </div>
         </div>
 
         <div class="audit-links">
-          <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkCli">Audit Client (continuum_vault.py)</a>
-          <a href="https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkWorker">Audit Server (worker.js)</a>
-          <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkHealth">Check Live Vault Health</a>
+          <a href="https://github.com/continuum-spec/continuum/tree/main/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkCore">Audit Core (continuum/)</a>
+          <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkCli">Audit Encrypted Backup CLI</a>
+          <a href="https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkWorker">Audit Sync Worker (worker.js)</a>
+          <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkHealth">Check Live Node Health</a>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Honest Access & Cloud Sync Waitlist -->
+    <!-- Section 4: Access & Optional Cloud Cryo Waitlist -->
     <section id="waitlist">
       <div class="container">
-        <div class="section-kicker" data-i18n="access.kicker">04 · ACCESS &amp; CLOUD CRYO</div>
-        <h2 data-i18n="access.title">Start freezing for free today. Scale to multi-GB cloud cryo next.</h2>
+        <div class="section-kicker" data-i18n="access.kicker">04 · OPEN-SOURCE CORE &amp; OPTIONAL CLOUD BACKUP</div>
+        <h2 data-i18n="access.title">100% free locally today. Optional multi-GB encrypted cloud next.</h2>
         <p class="section-desc" data-i18n="access.desc">
-          The core encryption engine and self-hostable sync protocol stay MIT open-source forever. Paid cloud storage is strictly optional for multi-gigabyte archives and zero-touch multi-device capture.
+          Local lossless indexing, SQLite FTS5 search, the read-only MCP server, and client-side encrypted backup stay MIT open-source forever. Managed cloud storage is strictly optional.
         </p>
 
         <div class="access-grid">
           <div class="tier-card">
             <div>
               <span class="card-badge" data-i18n="access.freeTag">OPEN-SOURCE · AVAILABLE NOW</span>
-              <h3 style="margin-top:14px;" data-i18n="access.freeTitle">Open-Source CLI + Free Sync Node</h3>
+              <h3 style="margin-top:14px;" data-i18n="access.freeTitle">Continuum v0.3 CLI &amp; MCP + Free Sync Node</h3>
               <div class="tier-price">
                 <span class="tier-price-main">$0</span>
                 <span class="tier-price-sub" data-i18n="access.freePriceSub">MIT License · Forever</span>
               </div>
               <ul class="tier-list">
-                <li data-i18n-html="access.freeLi1">Full <code>continuum_vault.py</code> v0.2.0 CLI with all local agent &amp; ZIP adapters</li>
-                <li data-i18n-html="access.freeLi2">Offline <code>--local-out</code> mode for your own S3, R2, NAS, or private Git repo</li>
-                <li data-i18n-html="access.freeLi3">Free hosted <code>vault.continuumspec.com</code> node (25 MB &amp; 2,000 chunks/vault, atomic quota)</li>
-                <li data-i18n-html="access.freeLi4">Self-hostable Cloudflare Workers + D1 backend &amp; instant <code>nuke --yes</code> erasure</li>
+                <li data-i18n-html="access.freeLi1">Zero-dependency local SQLite FTS5 <code>index / search / show</code> across 5 local AI tools + ZIPs</li>
+                <li data-i18n-html="access.freeLi2">3-tool strictly read-only Stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>)</li>
+                <li data-i18n-html="access.freeLi3">Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage</li>
+                <li data-i18n-html="access.freeLi4">Free hosted <code>vault.continuumspec.com</code> sync node (25 MB &amp; 2,000 chunks/vault) + <code>nuke --yes</code></li>
               </ul>
             </div>
-            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="access.freeCta">Get CLI on GitHub</a>
+            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="access.freeCta">Get Continuum v0.3 on GitHub</a>
           </div>
 
           <div class="tier-card tier-cloud">
             <div>
-              <span class="card-badge" data-i18n="access.cloudTag">MANAGED STORAGE · COMING SOON</span>
+              <span class="card-badge" data-i18n="access.cloudTag">OPTIONAL MANAGED SYNC · COMING SOON</span>
               <h3 style="margin-top:14px;" data-i18n="access.cloudTitle">Continuum Cloud Cryo</h3>
               <div class="tier-price">
                 <span class="tier-price-main" data-i18n="access.cloudPriceMain">Early Access</span>
-                <span class="tier-price-sub" data-i18n="access.cloudPriceSub">Same zero-knowledge client crypto</span>
+                <span class="tier-price-sub" data-i18n="access.cloudPriceSub">Same client-side 256-bit AEAD crypto</span>
               </div>
               <ul class="tier-list">
-                <li data-i18n="access.cloudLi1">Multi-GB encrypted cloud archive backed by Cloudflare R2 object storage</li>
-                <li data-i18n="access.cloudLi2">Automatic background sync across Mac, Linux, and Windows workstations</li>
-                <li data-i18n-html="access.cloudLi3">Browser &amp; mobile capture companions for ChatGPT, Claude, and Gemini web sessions</li>
-                <li data-i18n="access.cloudLi4">Zero lock-in: export or thaw your entire encrypted archive to disk anytime</li>
+                <li data-i18n="access.cloudLi1">Multi-GB client-side encrypted cloud backup on Cloudflare R2 object storage</li>
+                <li data-i18n="access.cloudLi2">Automatic encrypted archive sync across Mac, Linux, and Windows machines</li>
+                <li data-i18n="access.cloudLi3">Browser &amp; mobile capture companions for ChatGPT, Claude, and Gemini web sessions</li>
+                <li data-i18n="access.cloudLi4">Zero lock-in: thaw and re-index your entire archive locally anytime</li>
               </ul>
             </div>
             <a href="#waitlistEmail" class="btn btn-primary" data-i18n="access.cloudCta">Join Cloud Cryo Waitlist</a>
@@ -1012,9 +1046,9 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         <div class="waitlist-box">
           <div>
             <div class="section-kicker" data-i18n="wl.kicker">CLOUD CRYO WAITLIST</div>
-            <h3 style="font-size:1.3rem;margin-bottom:8px;" data-i18n="wl.title">Reserve early access to Continuum Cloud Cryo</h3>
+            <h3 style="font-size:1.28rem;margin-bottom:8px;" data-i18n="wl.title">Reserve early access to Continuum Cloud Cryo</h3>
             <p data-i18n="wl.desc">
-              One launch email when multi-GB R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.
+              One launch email when multi-GB client-side encrypted R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.
             </p>
           </div>
           <form class="waitlist-form" id="waitlistForm" novalidate>
@@ -1034,11 +1068,11 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
   <footer>
     <div class="container footer-inner">
       <div data-i18n-html="footer.copy">
-        <strong style="color:var(--text);font-family:var(--mono);">Continuum</strong> © 2026 · MIT Open-Source Zero-Knowledge Cryo Vault
+        <strong style="color:var(--text);font-family:var(--mono);">Continuum</strong> © 2026 · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup
       </div>
       <div class="footer-links">
         <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" data-i18n="footer.health">Live Vault Health</a>
+        <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" data-i18n="footer.health">Live Node Health</a>
         <a href="./llms.txt">llms.txt</a>
         <a href="./privacy.html" data-i18n="footer.privacy">Privacy</a>
         <a href="./terms.html" data-i18n="footer.terms">Terms</a>
@@ -1050,102 +1084,106 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
 
   <script>
     const WAITLIST_ENDPOINT = "https://api.continuumspec.com";
+    const STORAGE_KEY = "continuum_lang";
+    const SUPPORTED_LANGS = ["en", "zh"];
+    const ZH_COUNTRIES = new Set(["CN", "HK", "TW", "MO", "SG"]);
 
     const I18N = {
       en: {
         htmlLang: "en",
-        pageTitle: "Continuum — Zero-Knowledge Lossless AI Archive",
-        metaDesc: "Capture and freeze your raw, lossless conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you.",
-        "nav.why": "Why Cryo",
-        "nav.capture": "Capture",
+        pageTitle: "Continuum v0.3 — Local Lossless AI Memory Search & Read-Only MCP",
+        metaDesc: "Search raw AI conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs locally via SQLite FTS5, and let your coding agent read them back over a 3-tool read-only Stdio MCP server. Zero third-party dependencies.",
+        "nav.why": "Why Lossless",
+        "nav.capture": "Search & MCP",
         "nav.security": "Security",
         "nav.github": "GitHub",
-        "nav.cta": "Early Access",
-        "hero.eyebrow": "MIT Open-Source · Zero-Knowledge · Lossless Archive",
-        "hero.title": "One Lossless Archive.<br><span>Two People.</span>",
-        "hero.sub": "We don't bet on compression algorithms or build another lossy summary hack. We capture and freeze your raw, authentic conversations with AI — encrypted strictly on your device — until one archive can reconstruct your AI partner and a digital version of you.",
-        "hero.ctaPrimary": "Freeze Your First Log",
-        "hero.ctaSecondary": "Inspect Crypto on GitHub",
-        "hero.badge1": "Client-side 256-bit AEAD",
-        "hero.badge2": "Server sees ciphertext only",
-        "hero.badge3": "Free hosted node or BYO storage",
-        "why.kicker": "01 · WHY LOSSLESS CRYO",
-        "why.title": "Don't throw away the raw negative for a low-res thumbnail.",
-        "why.desc": "Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, and built.",
-        "why.leftTag": "LOSSY SUMMARIES TODAY",
+        "nav.cta": "30s Quickstart",
+        "hero.eyebrow": "MIT Open-Source · Python Stdlib Only · 100% Offline",
+        "hero.title": "Search Every AI Chat.<br><span>Lossless. Local. MCP.</span>",
+        "hero.sub": "Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and official export ZIPs into local SQLite FTS5 in 30 seconds — and let your coding agent read back verbatim past sessions over a 3-tool read-only Stdio MCP server. Zero vector DBs. Zero lossy LLM summaries.",
+        "hero.ctaPrimary": "Run 30-Second Demo",
+        "hero.ctaSecondary": "Inspect Source on GitHub",
+        "hero.badge1": "0 third-party deps (Python 3.9+)",
+        "hero.badge2": "Read-only MCP (?mode=ro)",
+        "hero.badge3": "Optional client-side encrypted backup",
+        "why.kicker": "01 · WHY LOSSLESS LOCAL MEMORY",
+        "why.title": "Keep the raw negative searchable today — and intact forever.",
+        "why.desc": "Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, debugged, and built.",
+        "why.leftTag": "LOSSY SUMMARIES & VECTOR RAG",
         "why.leftTitle": "Compaction erases the signal that matters most",
-        "why.leftP1": "Auto-summaries, <code>/compact</code> passes, and vector RAG chunks are temporary workarounds for 2026 context windows. Every pass flattens exact phrasing, edge-case pushback, and why you rejected Plan A.",
-        "why.leftP2": "When a laptop dies, a local DB resets, or a vendor closes an account, those raw transcripts are gone for good—and no future model can ever recover what was discarded.",
-        "why.rightTag": "LOSSLESS CRYO ARCHIVE · CONTINUUM",
-        "why.rightTitle": "Freeze the complete stream once. Unlock it as models leap.",
-        "why.rightP1": "Continuum captures your raw, unedited conversation stream across every tool and encrypts it byte-for-byte on your device. As models get 10× stronger, that same archive reconstructs two people:",
-        "why.outcome1": "<strong>1. Your AI Partner</strong>A collaborator that knows every habit of how you debug, write, review tradeoffs, and draw hard lines—without re-explaining yourself every month.",
-        "why.outcome2": "<strong>2. A Digital Version of You</strong>Grounded in thousands of real decisions, dead ends, and instincts—not a polished bio written after the fact.",
-        "capture.kicker": "02 · UNIVERSAL LOSSLESS CAPTURE",
-        "capture.title": "Capture every AI workspace you already live in.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) auto-discovers local coding agents, safely snapshots SQLite chat state without locking editors, and ingests official Big-Tech export ZIPs.",
-        "capture.a1Tag": "AUTO-DISCOVERED · LOCAL",
-        "capture.a1Desc": "Incrementally hashes and freezes raw session JSONL logs across all local projects with zero edits to Claude Code.",
-        "capture.a2Tag": "READ-ONLY SNAPSHOT",
-        "capture.a2Desc": "Copies workspace <code>state.vscdb</code> to a temp directory and reads AI chat &amp; composer tables read-only—never locks your running IDE.",
-        "capture.a3Tag": "AUTO-DISCOVERED · LOCAL",
-        "capture.a3Desc": "Tracks every local Codex session transcript incrementally so only changed files are re-encrypted and uploaded.",
-        "capture.a4Tag": "AUTO-DISCOVERED · LOCAL",
-        "capture.a4Desc": "Freezes OpenClaw workspace Markdown &amp; JSONL history alongside Antigravity full agent session transcripts.",
-        "capture.a5Tag": "EXPORT IMPORTER",
+        "why.leftP1": "Auto-summaries, <code>/compact</code> passes, and vector RAG chunks flatten exact phrasing, edge-case pushback, and why you rejected Plan A—while adding embedding dependencies and cloud drift.",
+        "why.leftP2": "Meanwhile, write-only backup zips sit cold on disk where neither you nor your coding agent can search or recall them during real work.",
+        "why.rightTag": "LOSSLESS SUBSTRATE · CONTINUUM v0.3",
+        "why.rightTitle": "Instant cross-tool search today. Two people tomorrow.",
+        "why.rightP1": "Continuum indexes your raw, unedited sessions locally in SQLite FTS5 so you and your coding agent can read them back verbatim in milliseconds—while preserving the exact lossless stream for future models to reconstruct:",
+        "why.outcome1": "<strong>1. Your AI Partner</strong>An agent that recalls how you actually debug, weigh tradeoffs, and draw hard boundaries—grounded in verbatim past sessions, not lossy guesses.",
+        "why.outcome2": "<strong>2. A Digital Version of You</strong>Built from thousands of real decisions, dead ends, and instincts preserved byte-for-byte—never flattened by 2026 compression hacks.",
+        "capture.kicker": "02 · CROSS-TOOL INDEX & 3-TOOL READ-ONLY MCP",
+        "capture.title": "One local index across every AI workspace you use.",
+        "capture.desc": "<code>continuum</code> v0.3 runs purely on Python's standard library (<code>sqlite3</code> FTS5): auto-discovers local coding agents, safely snapshots Cursor SQLite read-only, imports official ZIP exports, and serves coding agents over Stdio MCP.",
+        "capture.a1Tag": "AUTO-DISCOVERED · OFFLINE",
+        "capture.a1Desc": "Incrementally hashes and indexes raw project JSONL transcripts locally with zero edits to Claude Code.",
+        "capture.a2Tag": "READ-ONLY SNAPSHOT (?mode=ro)",
+        "capture.a2Desc": "Copies <code>state.vscdb</code> (+WAL sidecars) to a temp dir and reads strictly with <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.",
+        "capture.a3Tag": "AUTO-DISCOVERED · OFFLINE",
+        "capture.a3Desc": "Indexes local Codex session transcripts incrementally so only changed sessions are re-parsed into SQLite FTS5.",
+        "capture.a4Tag": "AUTO-DISCOVERED · OFFLINE",
+        "capture.a4Desc": "Indexes OpenClaw workspace Markdown &amp; JSONL logs alongside Antigravity agent session transcripts.",
+        "capture.a5Tag": "HARDENED ZIP IMPORTER",
         "capture.a5Title": "ChatGPT / Claude / Gemini ZIPs",
-        "capture.a5Desc": "Auto-detects official export archives via <code>--import-zip</code>, hardened against zip-slip paths and zip-bomb caps (50 MB/entry, 150 MB total).",
-        "capture.a6Tag": "CUSTOM & OFFLINE BYO",
-        "capture.a6Title": "Any Folder / BYO Storage",
-        "capture.a6Desc": "Freeze any file or directory with <code>--path</code>, or write opaque chunks to disk via <code>--local-out</code> for your own S3, R2, or private Git repo.",
-        "qs.title": "60-Second Quickstart",
-        "qs.sub": "Python 3.9+ and PyCA cryptography. Verify zero-knowledge locally before sending a single byte.",
+        "capture.a5Desc": "Imports official archives via <code>--import-zip</code>, blocking Zip-Slip traversal, symlinks, secret files, and Zip-Bombs (50 MB/entry, 150 MB total).",
+        "capture.a6Tag": "STDIO JSON-RPC 2.0 · READ-ONLY",
+        "capture.a6Title": "3-Tool Coding Agent MCP",
+        "capture.a6Desc": "Exposes strictly <code>search_history</code>, <code>get_session</code> (opaque <code>session_id</code> only), and <code>list_sessions</code> over Stdio with zero disk writes or network calls.",
+        "qs.title": "30-Second Quickstart (Zero Dependencies)",
+        "qs.sub": "Python 3.9+ standard library only. No pip install required to index, search, or run the read-only MCP server.",
         "qs.copyBtn": "Copy",
         "qs.copiedBtn": "Copied ✓",
         "qs.copyFail": "Select & Copy",
-        "sec.kicker": "03 · ZERO-KNOWLEDGE BY DESIGN",
-        "sec.title": "Trust math you can read in 10 minutes, not a privacy policy.",
-        "sec.desc": "Both the Python client and the Cloudflare Workers + D1 sync server are MIT open-source and deliberately small enough for one engineer to audit line by line.",
-        "sec.p1Title": "Offline 256-bit Master Key (<code>cvk_...</code>)",
-        "sec.p1Desc": "Generated via <code>os.urandom(32)</code> strictly on your device and saved with <code>0600</code> permissions. Retains 2<sup>128</sup> effective symmetric security under Grover's algorithm—and never touches the network.",
-        "sec.p2Title": "Per-Chunk HKDF-SHA256 + AEAD Binding",
-        "sec.p2Desc": "Every chunk derives a unique 256-bit key via <code>HKDF-SHA256</code> and encrypts with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code>. AAD binds <code>vault_id|chunk_id|cipher_version</code> to block cross-vault swaps or cipher downgrades.",
-        "sec.p3Title": "Zero Metadata Leakage",
-        "sec.p3Desc": "Harness names, relative paths, timestamps, and file SHA-256 hashes are gzipped <em>inside</em> the ciphertext envelope. Even <code>chunk_id</code> is a keyed <code>HMAC-SHA256</code>, and Bearer API tokens are stored server-side only as <code>SHA-256</code> hashes.",
-        "sec.p4Title": "100% Auditable Client + Server + Instant Nuke",
-        "sec.p4Desc": "Inspect <code>vault/continuum_vault.py</code> and <code>vault-worker/worker.js</code> directly, run <code>self-test</code> offline in 2 seconds, or permanently delete all remote ciphertext anytime with <code>nuke --yes</code>.",
-        "sec.linkCli": "Audit Client (continuum_vault.py)",
-        "sec.linkWorker": "Audit Server (worker.js)",
-        "sec.linkHealth": "Check Live Vault Health",
-        "access.kicker": "04 · ACCESS & CLOUD CRYO",
-        "access.title": "Start freezing for free today. Scale to multi-GB cloud cryo next.",
-        "access.desc": "The core encryption engine and self-hostable sync protocol stay MIT open-source forever. Paid cloud storage is strictly optional for multi-gigabyte archives and zero-touch multi-device capture.",
+        "sec.kicker": "03 · SECURITY & TRUST BOUNDARIES",
+        "sec.title": "Small enough to audit line by line before trusting a single byte.",
+        "sec.desc": "Core Continuum is pure Python stdlib with hard read-only boundaries, default secret exclusions, and optional client-side encrypted cold backup. No hidden telemetry, no surprise model calls.",
+        "sec.p1Title": "Strictly Read-Only SQLite & Opaque IDs",
+        "sec.p1Desc": "<code>continuum mcp</code> opens SQLite exclusively with <code>?mode=ro</code> and <code>PRAGMA query_only = ON</code>. <code>get_session</code> accepts only validated opaque IDs (<code>ses_&lt;hex&gt;</code>) and never reads arbitrary filesystem paths. Logs go strictly to <code>stderr</code>; 0 network calls, 0 file writes.",
+        "sec.p2Title": "Canonical Path & Secret-File Guards",
+        "sec.p2Desc": "Every lexical and symlink-resolved path is checked before reading. Defaults exclude <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on disk and inside ZIP imports.",
+        "sec.p3Title": "100% Offline Core · Isolated Optional Scripts",
+        "sec.p3Desc": "Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted <code>freeze/thaw</code> make <strong>zero LLM calls</strong>. Standalone experimental scripts in <code>runtime/</code> (such as <code>runtime/sleep.py</code>) are completely isolated and only call an external model API if you explicitly provide an API key and invoke them manually.",
+        "sec.p4Title": "Client-Side 256-Bit AEAD Cold Backup",
+        "sec.p4Desc": "Need encrypted off-device sync? Optional <code>continuum freeze / thaw</code> derives per-chunk keys via <code>HKDF-SHA256</code> and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding—works offline with <code>--local-out</code> or our auditable Cloudflare Worker, with instant <code>nuke --yes</code>.",
+        "sec.linkCore": "Audit Core (continuum/)",
+        "sec.linkCli": "Audit Encrypted Backup CLI",
+        "sec.linkWorker": "Audit Sync Worker (worker.js)",
+        "sec.linkHealth": "Check Live Node Health",
+        "access.kicker": "04 · OPEN-SOURCE CORE & OPTIONAL CLOUD BACKUP",
+        "access.title": "100% free locally today. Optional multi-GB encrypted cloud next.",
+        "access.desc": "Local lossless indexing, SQLite FTS5 search, the read-only MCP server, and client-side encrypted backup stay MIT open-source forever. Managed cloud storage is strictly optional.",
         "access.freeTag": "OPEN-SOURCE · AVAILABLE NOW",
-        "access.freeTitle": "Open-Source CLI + Free Sync Node",
+        "access.freeTitle": "Continuum v0.3 CLI & MCP + Free Sync Node",
         "access.freePriceSub": "MIT License · Forever",
-        "access.freeLi1": "Full <code>continuum_vault.py</code> v0.2.0 CLI with all local agent &amp; ZIP adapters",
-        "access.freeLi2": "Offline <code>--local-out</code> mode for your own S3, R2, NAS, or private Git repo",
-        "access.freeLi3": "Free hosted <code>vault.continuumspec.com</code> node (25 MB &amp; 2,000 chunks/vault, atomic quota)",
-        "access.freeLi4": "Self-hostable Cloudflare Workers + D1 backend &amp; instant <code>nuke --yes</code> erasure",
-        "access.freeCta": "Get CLI on GitHub",
-        "access.cloudTag": "MANAGED STORAGE · COMING SOON",
+        "access.freeLi1": "Zero-dependency local SQLite FTS5 <code>index / search / show</code> across 5 local AI tools + ZIPs",
+        "access.freeLi2": "3-tool strictly read-only Stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>)",
+        "access.freeLi3": "Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage",
+        "access.freeLi4": "Free hosted <code>vault.continuumspec.com</code> sync node (25 MB &amp; 2,000 chunks/vault) + <code>nuke --yes</code>",
+        "access.freeCta": "Get Continuum v0.3 on GitHub",
+        "access.cloudTag": "OPTIONAL MANAGED SYNC · COMING SOON",
         "access.cloudTitle": "Continuum Cloud Cryo",
         "access.cloudPriceMain": "Early Access",
-        "access.cloudPriceSub": "Same zero-knowledge client crypto",
-        "access.cloudLi1": "Multi-GB encrypted cloud archive backed by Cloudflare R2 object storage",
-        "access.cloudLi2": "Automatic background sync across Mac, Linux, and Windows workstations",
-        "access.cloudLi3": "Browser &amp; mobile capture companions for ChatGPT, Claude, and Gemini web sessions",
-        "access.cloudLi4": "Zero lock-in: export or thaw your entire encrypted archive to disk anytime",
+        "access.cloudPriceSub": "Same client-side 256-bit AEAD crypto",
+        "access.cloudLi1": "Multi-GB client-side encrypted cloud backup on Cloudflare R2 object storage",
+        "access.cloudLi2": "Automatic encrypted archive sync across Mac, Linux, and Windows machines",
+        "access.cloudLi3": "Browser & mobile capture companions for ChatGPT, Claude, and Gemini web sessions",
+        "access.cloudLi4": "Zero lock-in: thaw and re-index your entire archive locally anytime",
         "access.cloudCta": "Join Cloud Cryo Waitlist",
         "wl.kicker": "CLOUD CRYO WAITLIST",
         "wl.title": "Reserve early access to Continuum Cloud Cryo",
-        "wl.desc": "One launch email when multi-GB R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.",
+        "wl.desc": "One launch email when multi-GB client-side encrypted R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.",
         "wl.emailLabel": "Email address",
         "wl.placeholder": "you@domain.dev",
         "wl.btn": "Join Waitlist",
         "wl.hint": "We store your email only for Cloud Cryo launch notice. Read our <a href=\"./privacy.html\">Privacy Policy</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT Open-Source Zero-Knowledge Cryo Vault",
-        "footer.health": "Live Vault Health",
+        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup",
+        "footer.health": "Live Node Health",
         "footer.privacy": "Privacy",
         "footer.terms": "Terms",
         "status.invalidEmail": "Please enter a valid email address.",
@@ -1157,98 +1195,99 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
       },
       zh: {
         htmlLang: "zh-CN",
-        pageTitle: "Continuum（恒续）— 一份无损记录，还原两个人",
-        metaDesc: "不赌今天的压缩算法，不做花哨的有损总结。零知识加密采集并冷冻你与 AI 最真实的原始沟通记录，直到未来还原出最懂你的 AI 伙伴与数字化的你。",
-        "nav.why": "为何冷冻",
-        "nav.capture": "全量采集",
-        "nav.security": "零知识安全",
+        pageTitle: "Continuum（恒续）v0.3 — 本地无损 AI 会话秒搜与只读 MCP 记忆层",
+        metaDesc: "Python 标准库零依赖，30 秒把 Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity 与官方导出 ZIP 的原始对话编入本地 SQLite FTS5，跨工具秒搜无损原文，并用 3 工具只读 Stdio MCP 让编程 Agent 直接读回历史会话。",
+        "nav.why": "为何无损",
+        "nav.capture": "秒搜与 MCP",
+        "nav.security": "安全边界",
         "nav.github": "GitHub",
-        "nav.cta": "抢先体验",
-        "hero.eyebrow": "MIT 开源 · 零知识加密 · 无损原始归档",
-        "hero.title": "一份无损记录。<br><span>还原两个人。</span>",
-        "hero.sub": "不赌今天的压缩算法，不做花哨的有损总结。我们只把你和 AI 最真实的原始沟通记录尽可能完整地采集下来、在你的本机零知识加密冻上云——直到有一天，这一份无损记录能还原出两个人：一个最懂你工作习惯的 AI 伙伴，另一个就是数字化的你。",
-        "hero.ctaPrimary": "冷冻你的第一份记录",
-        "hero.ctaSecondary": "在 GitHub 审计加密源码",
-        "hero.badge1": "本机 256 位 AEAD 加密",
-        "hero.badge2": "服务端仅存不透明密文",
-        "hero.badge3": "免费托管节点或自备存储",
-        "why.kicker": "01 · 为什么必须无损冷冻",
-        "why.title": "别为了低清缩略图，把原始底片扔了。",
-        "why.desc": "上下文窗口的限制很快就会成为历史。你唯一永远无法事后补拍的，是当年你和 AI 真实思考、争论与做决策的完整原声记录。",
-        "why.leftTag": "今天的有损总结方案",
-        "why.leftTitle": "每一次压缩，都在抹平最值钱的细节",
-        "why.leftP1": "自动总结、<code>/compact</code> 压栈和向量 RAG 切片，本质上都是 2026 年受限于上下文长度的妥协。每压一次，精准的措辞、边界反驳以及你否决 A 方案的真实原因就会永久丢失。",
-        "why.leftP2": "一旦电脑损坏、本地数据库重置或平台封号，那些原始对话彻底蒸发——未来模型再强，也还原不出被丢弃的信息。",
-        "why.rightTag": "无损冷冻归档 · CONTINUUM",
-        "why.rightTitle": "今天把原液完整冻好，等模型变强十倍后一键解冻。",
-        "why.rightP1": "Continuum 跨工具完整采集你未删减的原始对话，在本机逐字节零知识加密上云。当更强的模型到来时，同一份原始归档将释放出两个人：",
-        "why.outcome1": "<strong>1. 最懂你工作习惯的 AI 伙伴</strong>真正掌握你的排错习惯、写作口味、权衡标准与不可妥协的底线——不再每个月从零教起。",
-        "why.outcome2": "<strong>2. 数字化的你</strong>建立在数千次真实决策、试错与直觉之上，而不是事后修饰出来的人设简介。",
-        "capture.kicker": "02 · 全工具无损采集",
-        "capture.title": "自动覆盖你每天在用的所有 AI 工作台。",
-        "capture.desc": "<code>continuum_vault.py</code>（v0.2.0）自动发现本机编程 Agent 日志、只读快照 IDE 数据库不锁进程，并支持主流大厂官方导出 ZIP 包。",
-        "capture.a1Tag": "自动发现 · 本机",
-        "capture.a1Desc": "增量哈希校验并冷冻所有项目的原始 JSONL 会话日志，对 Claude Code 零侵入。",
-        "capture.a2Tag": "只读临时快照",
-        "capture.a2Desc": "将工作区 <code>state.vscdb</code> 复制到临时目录后只读提取对话与 Composer 记录，绝不锁死正在运行的 IDE。",
-        "capture.a3Tag": "自动发现 · 本机",
-        "capture.a3Desc": "增量追踪本地 Codex 每次会话记录，仅对发生变动的文件重新加密上传。",
-        "capture.a4Tag": "自动发现 · 本机",
-        "capture.a4Desc": "同步冷冻 OpenClaw 工作区的 Markdown 与 JSONL 记录，以及 Antigravity 完整 Agent 会话日志。",
-        "capture.a5Tag": "官方导出包导入",
+        "nav.cta": "30 秒上手",
+        "hero.eyebrow": "MIT 开源 · Python 标准库零依赖 · 100% 离线",
+        "hero.title": "跨工具无损 AI 记忆。<br><span>本机秒搜，MCP 直读。</span>",
+        "hero.sub": "30 秒把 Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity 以及官方导出 ZIP 中的原始对话编入本地 SQLite FTS5，跨工具秒搜无损原文，并通过极简 3 工具只读 Stdio MCP 让编程 Agent 直接读回历史会话。零向量库，零有损 LLM 总结。",
+        "hero.ctaPrimary": "30 秒跑通本地 Demo",
+        "hero.ctaSecondary": "在 GitHub 查阅源码",
+        "hero.badge1": "Python 3.9+ 标准库零依赖",
+        "hero.badge2": "MCP 严格只读 (?mode=ro)",
+        "hero.badge3": "可选客户端加密冷备",
+        "why.kicker": "01 · 为什么必须守住本地无损记录",
+        "why.title": "让原始底片今天就能秒搜直读，并且永远不丢。",
+        "why.desc": "上下文窗口的限制很快就会成为历史。你唯一永远无法事后补拍的，是当年你和 AI 真实思考、争论、排错与做决策的完整原声记录。",
+        "why.leftTag": "今天的有损总结与向量 RAG",
+        "why.leftTitle": "每次压缩都在抹平最值钱的工程细节",
+        "why.leftP1": "自动总结、<code>/compact</code> 压栈和向量 RAG 切片会抹平精准措辞、边界反驳与否决 A 方案的真实原因，还额外拖进向量库与外部模型依赖。",
+        "why.leftP2": "而“只存不读”的冷备份压缩包躺死在磁盘里，写代码时无论人还是 Agent 都检索不到。",
+        "why.rightTag": "无损记录底盘 · CONTINUUM v0.3",
+        "why.rightTitle": "今天跨工具毫秒直读，未来一份档案还原两个人。",
+        "why.rightP1": "Continuum 直接用本机 SQLite FTS5 为未删减原始会话建索引，让你和编程 Agent 今天就能原字读回；同时完整保留无损底盘，静待更强模型还原出两个人：",
+        "why.outcome1": "<strong>1. 最懂你工作习惯的 AI 伙伴</strong>基于真实历史原文而非有损猜测，记住你如何排错、权衡架构与守住工程边界。",
+        "why.outcome2": "<strong>2. 数字化的你</strong>建立在数千次真实决策、试错与直觉之上，逐字节保留，不被 2026 年的压缩妥协削平。",
+        "capture.kicker": "02 · 跨工具离线索引与 3 工具只读 MCP",
+        "capture.title": "一套本地索引，打通你每天在用的所有 AI 工作台。",
+        "capture.desc": "<code>continuum</code> v0.3 仅靠 Python 标准库（<code>sqlite3</code> FTS5）运行：自动发现本机编程 Agent、安全只读快照 Cursor 数据库、导入官方导出 ZIP，并通过 Stdio MCP 供 Agent 直接只读检索。",
+        "capture.a1Tag": "自动发现 · 100% 离线",
+        "capture.a1Desc": "增量哈希校验并本地索引全部项目的原始 JSONL 会话日志，对 Claude Code 零侵入。",
+        "capture.a2Tag": "只读快照 (?mode=ro)",
+        "capture.a2Desc": "将 <code>state.vscdb</code>（含 WAL）复制到临时目录后强制以 <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code> 读取，绝不锁死运行中的 IDE。",
+        "capture.a3Tag": "自动发现 · 100% 离线",
+        "capture.a3Desc": "增量追踪本地 Codex 会话记录，仅对发生变动的会话重新写入 SQLite FTS5 索引。",
+        "capture.a4Tag": "自动发现 · 100% 离线",
+        "capture.a4Desc": "同步索引 OpenClaw 工作区的 Markdown 与 JSONL 历史，以及 Antigravity 完整 Agent 会话日志。",
+        "capture.a5Tag": "加固 ZIP 导入器",
         "capture.a5Title": "ChatGPT / Claude / Gemini 导出 ZIP",
-        "capture.a5Desc": "通过 <code>--import-zip</code> 自动识别官方导出包，内置防路径穿越（zip-slip）与防解压炸弹上限（单文件 50 MB，总计 150 MB）。",
-        "capture.a6Tag": "任意目录 & 离线自存",
-        "capture.a6Title": "任意目录 / 自备存储（BYO）",
-        "capture.a6Desc": "用 <code>--path</code> 冷冻任意本地文件或目录，或用 <code>--local-out</code> 导出密文块到你自己的 S3、R2 或私有 Git 仓库。",
-        "qs.title": "60 秒快速上手",
-        "qs.sub": "仅需 Python 3.9+ 与 PyCA cryptography。上传任何字节之前，先在本机 2 秒跑完零知识自检。",
+        "capture.a5Desc": "通过 <code>--import-zip</code> 解析官方导出包，严格拦截 Zip-Slip 路径穿越、软链接、敏感文件与解压炸弹（单文件 50 MB / 总计 150 MB）。",
+        "capture.a6Tag": "STDIO JSON-RPC 2.0 · 严格只读",
+        "capture.a6Title": "3 工具编程 Agent MCP",
+        "capture.a6Desc": "仅暴露 <code>search_history</code>、<code>get_session</code>（仅认不透明 <code>session_id</code>）与 <code>list_sessions</code> 三个只读工具，零写盘、零外网。",
+        "qs.title": "30 秒快速上手（零第三方依赖）",
+        "qs.sub": "仅需 Python 3.9+ 标准库。无需 pip install 即可建索引、秒搜原文并启动只读 MCP 服务。",
         "qs.copyBtn": "复制命令",
         "qs.copiedBtn": "已复制 ✓",
         "qs.copyFail": "请手动复制",
-        "sec.kicker": "03 · 天生零知识架构",
-        "sec.title": "相信 10 分钟就能读完的数学与代码，而不是一纸隐私承诺。",
-        "sec.desc": "Python 客户端与 Cloudflare Workers + D1 同步服务端全部 MIT 开源，刻意保持极简，一位工程师即可逐行审计。",
-        "sec.p1Title": "本机离线 256 位主密钥（<code>cvk_...</code>）",
-        "sec.p1Desc": "完全在你的设备通过 <code>os.urandom(32)</code> 生成并以 <code>0600</code> 权限保存。在量子 Grover 算法下仍保有 2<sup>128</sup> 有效对称安全强度，永不触网。",
-        "sec.p2Title": "分块 HKDF-SHA256 + AEAD 强绑定",
-        "sec.p2Desc": "每个分块用 <code>HKDF-SHA256</code> 派生独立 256 位密钥，采用 <code>AES-256-GCM</code> 或 <code>ChaCha20-Poly1305</code> 加密，并通过 AAD 绑定 <code>vault_id|chunk_id|cipher_version</code> 防止跨库替换与降级攻击。",
-        "sec.p3Title": "零元数据泄漏",
-        "sec.p3Desc": "工具名、文件路径、时间戳与文件 SHA-256 全部先 gzip 压缩并锁进密文内部；<code>chunk_id</code> 为带密钥 <code>HMAC-SHA256</code>；服务端仅存 API 令牌的 <code>SHA-256</code> 哈希。",
-        "sec.p4Title": "前后端 100% 可审计 + 一键彻底销毁",
-        "sec.p4Desc": "随时查阅 <code>vault/continuum_vault.py</code> 与 <code>vault-worker/worker.js</code>，离线 2 秒运行 <code>self-test</code>，或用 <code>nuke --yes</code> 随时永久抹除云端全部密文。",
-        "sec.linkCli": "审计客户端（continuum_vault.py）",
-        "sec.linkWorker": "审计服务端（worker.js）",
-        "sec.linkHealth": "查看在线节点健康状态",
-        "access.kicker": "04 · 免费使用与云端冷冻",
-        "access.title": "今天即可免费开冻。未来按需平滑升级多 GB 云端冷冻库。",
-        "access.desc": "核心加密引擎与可自托管同步协议永久 MIT 开源。付费云存储仅面向需要多 GB 归档与多端无感采集的用户，绝不绑架数据。",
+        "sec.kicker": "03 · 安全边界与透明信任模型",
+        "sec.title": "短小到可以逐行审计，再决定是否交出任何字节。",
+        "sec.desc": "Continuum 核心坚持纯 Python 标准库、硬只读 MCP 边界、默认敏感目录强排除，以及可选的客户端加密冷备。零隐藏遥测，零暗中调外部模型。",
+        "sec.p1Title": "MCP 强制只读与不透明 ID 隔离",
+        "sec.p1Desc": "<code>continuum mcp</code> 强制以 <code>?mode=ro</code> 与 <code>PRAGMA query_only = ON</code> 打开索引库；<code>get_session</code> 仅接受校验后的不透明 <code>ses_&lt;hex&gt;</code>，绝不接受任意磁盘路径；日志全走 <code>stderr</code>，零外网、零写盘。",
+        "sec.p2Title": "规范路径校验与敏感文件默认强排除",
+        "sec.p2Desc": "读取前同时校验字面路径与软链接解析后的真实路径，默认拒绝 <code>~/.ssh</code>、<code>~/.aws</code>、<code>~/.gnupg</code>、<code>~/.config/continuum/secrets</code>、<code>.env*</code>、<code>*.pem</code>、<code>*.key</code> 与 <code>credentials.json</code>（磁盘与 ZIP 内均生效）。",
+        "sec.p3Title": "核心 100% 离线零 LLM · 实验脚本清晰隔离",
+        "sec.p3Desc": "核心 <code>continuum</code>（<code>index</code> / <code>search</code> / <code>show</code> / <code>mcp</code> / <code>status</code>）与客户端加密 <code>freeze/thaw</code> <strong>零 LLM 调用</strong>。<code>runtime/</code> 下的可选实验脚本（如 <code>runtime/sleep.py</code>）完全独立隔离，仅在你主动配置 API Key 并手动运行时才会访问外部模型接口。",
+        "sec.p4Title": "可选客户端 256 位 AEAD 加密冷备",
+        "sec.p4Desc": "需要跨机加密备份时，可选 <code>continuum freeze / thaw</code> 在本机通过 <code>HKDF-SHA256</code> + <code>AES-256-GCM</code> / <code>ChaCha20-Poly1305</code> + AAD 客户端加密，支持离线 <code>--local-out</code> 自备存储或可审计 Cloudflare Worker，并随时 <code>nuke --yes</code> 彻底清库。",
+        "sec.linkCore": "审计核心源码 (continuum/)",
+        "sec.linkCli": "审计加密冷备 CLI",
+        "sec.linkWorker": "审计同步服务端 (worker.js)",
+        "sec.linkHealth": "查看同步节点状态",
+        "access.kicker": "04 · 永久开源本地核心与可选云端冷备",
+        "access.title": "今天本地 100% 免费秒搜，未来按需扩展多 GB 加密云备。",
+        "access.desc": "本地无损索引、SQLite FTS5 秒搜、只读 MCP 服务与客户端加密冷备永久 MIT 开源。托管云端对象存储纯属按需选配。",
         "access.freeTag": "开源免费 · 立即可用",
-        "access.freeTitle": "开源 CLI + 免费同步节点",
+        "access.freeTitle": "Continuum v0.3 CLI & MCP + 免费同步节点",
         "access.freePriceSub": "MIT 协议 · 永久免费",
-        "access.freeLi1": "完整 <code>continuum_vault.py</code> v0.2.0 命令行工具，含全部本地 Agent 与 ZIP 适配器",
-        "access.freeLi2": "离线 <code>--local-out</code> 模式，自由对接你自己的 S3、R2、NAS 或私有 Git 仓库",
-        "access.freeLi3": "免费托管节点 <code>vault.continuumspec.com</code>（每库 25 MB / 2,000 分块，原子配额控制）",
-        "access.freeLi4": "支持自行部署 Cloudflare Workers + D1 后端，随时 <code>nuke --yes</code> 一键清库",
-        "access.freeCta": "前往 GitHub 获取 CLI",
-        "access.cloudTag": "托管云存 · 即将开放",
+        "access.freeLi1": "零依赖本地 SQLite FTS5 <code>index / search / show</code>，覆盖 5 大本地 AI 工具与官方 ZIP",
+        "access.freeLi2": "极简 3 工具严格只读 Stdio MCP 服务（<code>search_history</code> / <code>get_session</code> / <code>list_sessions</code>）",
+        "access.freeLi3": "可选客户端加密 <code>freeze / thaw</code>，支持离线 <code>--local-out</code> 对接 S3 / R2 / NAS / 私有 Git",
+        "access.freeLi4": "免费托管同步节点 <code>vault.continuumspec.com</code>（每库 25 MB / 2,000 分块）+ 一键 <code>nuke --yes</code>",
+        "access.freeCta": "前往 GitHub 获取 v0.3",
+        "access.cloudTag": "可选托管云备 · 即将开放",
         "access.cloudTitle": "Continuum Cloud Cryo",
         "access.cloudPriceMain": "抢先候补",
-        "access.cloudPriceSub": "同一套本机零知识加密",
-        "access.cloudLi1": "基于 Cloudflare R2 对象存储的多 GB 零知识加密云端归档",
-        "access.cloudLi2": "Mac / Linux / Windows 多设备后台无感自动同步",
+        "access.cloudPriceSub": "同一套本机 256 位 AEAD 客户端加密",
+        "access.cloudLi1": "基于 Cloudflare R2 对象存储的多 GB 客户端加密云端冷备",
+        "access.cloudLi2": "Mac / Linux / Windows 多台开发机后台加密归档同步",
         "access.cloudLi3": "浏览器与移动端采集伴侣，覆盖 ChatGPT、Claude 与 Gemini 网页对话",
-        "access.cloudLi4": "零平台锁定：随时把完整加密归档一键导出或解冻回本地磁盘",
+        "access.cloudLi4": "零平台锁定：随时一键解冻并在本地重建 SQLite FTS5 索引",
         "access.cloudCta": "加入 Cloud Cryo 候补",
         "wl.kicker": "CLOUD CRYO 候补名单",
         "wl.title": "预约 Continuum Cloud Cryo 抢先体验",
-        "wl.desc": "多 GB R2 加密库与浏览器/移动端采集伴侣上线时仅发一封通知邮件。零垃圾邮件，零追踪像素。",
+        "wl.desc": "多 GB 客户端加密 R2 存储库与网页/移动端采集伴侣开放时仅发一封通知邮件。零垃圾邮件，零追踪像素。",
         "wl.emailLabel": "邮箱地址",
         "wl.placeholder": "you@domain.dev",
         "wl.btn": "加入候补",
         "wl.hint": "你的邮箱仅用于 Cloud Cryo 上线通知。查看 <a href=\"./privacy.html\">隐私政策</a>。",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT 开源零知识无损冷冻库",
-        "footer.health": "在线节点状态",
+        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT 开源本地无损 AI 记忆层与客户端加密备份",
+        "footer.health": "同步节点状态",
         "footer.privacy": "隐私政策",
         "footer.terms": "服务条款",
         "status.invalidEmail": "请输入有效的邮箱地址。",
@@ -1257,899 +1296,42 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         "status.joinedBtn": "已加入",
         "status.success": "已加入 Cloud Cryo 候补名单，多 GB 加密库开放时我们会第一时间通知你。",
         "status.error": "暂无法连接候补服务，请稍后重试或直接发信至 hello@continuumspec.com。"
-      },
-      ja: {
-        htmlLang: "ja",
-        pageTitle: "Continuum — ゼロ知識・可逆 AI 会話アーカイブ",
-        metaDesc: "圧縮アルゴリズムに賭けず、損失のある要約もしない。AI との生の対話を端末内で暗号化して凍結し、将来の最強モデルで相棒とデジタルな自分を復元する。",
-        "nav.why": "なぜ凍結か",
-        "nav.capture": "収集対象",
-        "nav.security": "暗号設計",
-        "nav.github": "GitHub",
-        "nav.cta": "先行登録",
-        "hero.eyebrow": "MIT オープンソース · ゼロ知識 · 可逆アーカイブ",
-        "hero.title": "ひとつの可逆記録。<span>ふたりの人物。</span>",
-        "hero.sub": "今日の圧縮アルゴリズムには賭けません。損失の多い要約ツールも作りません。AI との最もリアルな生の対話を端末内でゼロ知識暗号化してクラウドへ凍結し、いつか一つのアーカイブから「あなたの仕事の癖を知り尽くした AI パートナー」と「デジタルなあなた」を復元します。",
-        "hero.ctaPrimary": "最初のログを凍結する",
-        "hero.ctaSecondary": "GitHub で暗号コードを監査",
-        "hero.badge1": "クライアント側 256-bit AEAD",
-        "hero.badge2": "サーバーは暗号文のみ保持",
-        "hero.badge3": "無料ノードまたは自前ストレージ",
-        "why.kicker": "01 · なぜ可逆凍結なのか",
-        "why.title": "低解像度サムネイルのために、生のネガフィルムを捨てない。",
-        "why.desc": "コンテキスト長の制約はいずれ消えます。後から二度と作り直せないのは、あなたが実際に考え、議論し、決断した未編集の記録だけです。",
-        "why.leftTag": "今日の非可逆な要約",
-        "why.leftTitle": "圧縮するたびに最も重要なニュアンスが消える",
-        "why.leftP1": "自動要約、<code>/compact</code>、RAG チャンクは 2026 年のコンテキスト上限に対する一時的な妥協です。要約のたびに正確な言い回しや反論、A 案を却下した理由が失われます。",
-        "why.leftP2": "PC の故障やローカル DB の初期化、アカウント閉鎖で生ログが消えれば、どれほど強い未来モデルでも二度と復元できません。",
-        "why.rightTag": "可逆クライオ・アーカイブ · CONTINUUM",
-        "why.rightTitle": "生ストリームを今そのまま凍結し、将来のモデル進化で解放する。",
-        "why.rightP1": "Continuum はあらゆるツールの生対話をそのまま収集し、端末上でバイト単位に暗号化します。モデルが 10 倍強くなったとき、同じアーカイブが二人を再構築します。",
-        "why.outcome1": "<strong>1. あなたの AI パートナー</strong>デバッグの癖、文章の好み、判断基準、譲れない境界線を熟知した相棒。毎月説明し直す必要はありません。",
-        "why.outcome2": "<strong>2. デジタルなあなた</strong>後から飾ったプロフィールではなく、何千もの実判断と試行錯誤から立ち上がるもう一人の自分。",
-        "capture.kicker": "02 · あらゆる AI ツールから収集",
-        "capture.title": "普段使いの AI ワークスペースを丸ごと記録。",
-        "capture.desc": "<code>continuum_vault.py</code>（v0.2.0）はローカルのエージェントを自動検出し、IDE をロックせず SQLite を安全にスナップショットし、大手公式 ZIP も取り込みます。",
-        "capture.a1Tag": "自動検出 · ローカル",
-        "capture.a1Desc": "Claude Code に手を加えず、全プロジェクトの生 JSONL セッションログを差分ハッシュで凍結。",
-        "capture.a2Tag": "読み取り専用スナップショット",
-        "capture.a2Desc": "<code>state.vscdb</code> を一時領域へコピーして読み取り専用で抽出。稼働中の Cursor をロックしません。",
-        "capture.a3Tag": "自動検出 · ローカル",
-        "capture.a3Desc": "ローカルの Codex セッション履歴を差分追跡し、更新されたファイルだけを再暗号化同期。",
-        "capture.a4Tag": "自動検出 · ローカル",
-        "capture.a4Desc": "OpenClaw ワークスペースの Markdown/JSONL と Antigravity の全セッション記録をまとめて凍結。",
-        "capture.a5Tag": "公式エクスポート取込",
-        "capture.a5Title": "ChatGPT / Claude / Gemini の ZIP",
-        "capture.a5Desc": "<code>--import-zip</code> で自動判別。zip-slip や zip-bomb 上限（単体 50 MB、合計 150 MB）で堅牢化済み。",
-        "capture.a6Tag": "任意フォルダ & オフライン",
-        "capture.a6Title": "任意フォルダ / BYO ストレージ",
-        "capture.a6Desc": "<code>--path</code> で任意のファイル/フォルダを凍結、<code>--local-out</code> で自身の S3・R2・非公開 Git に暗号チャンクを書き出し可能。",
-        "qs.title": "60 秒クイックスタート",
-        "qs.sub": "Python 3.9+ と PyCA cryptography のみ。1 バイトも送る前にオフライン自己テストで検証できます。",
-        "qs.copyBtn": "コピー",
-        "qs.copiedBtn": "コピー完了 ✓",
-        "qs.copyFail": "選択してコピー",
-        "sec.kicker": "03 · 設計レベルでゼロ知識",
-        "sec.title": "プライバシーポリシーではなく、10 分で読める暗号コードを信じる。",
-        "sec.desc": "Python クライアントも Cloudflare Workers + D1 サーバーも MIT オープンソース。1 人のエンジニアが全行監査できる簡潔さを守っています。",
-        "sec.p1Title": "オフライン 256-bit マスター鍵（<code>cvk_...</code>）",
-        "sec.p1Desc": "端末上で <code>os.urandom(32)</code> により生成し <code>0600</code> で保存。Grover のアルゴリズム下でも 2<sup>128</sup> の実効強度を保ち、ネットワークには一切送信しません。",
-        "sec.p2Title": "チャンク単位の HKDF-SHA256 + AEAD",
-        "sec.p2Desc": "各チャンクで <code>HKDF-SHA256</code> により独立鍵を導出し、<code>AES-256-GCM</code> または <code>ChaCha20-Poly1305</code> で暗号化。AAD（<code>vault_id|chunk_id|cipher_version</code>）で差し替えやダウングレードを遮断します。",
-        "sec.p3Title": "メタデータ漏洩ゼロ",
-        "sec.p3Desc": "ツール名・相対パス・時刻・SHA-256 はすべて暗号文の内部に gzip 格納。<code>chunk_id</code> は鍵付き <code>HMAC-SHA256</code>、API トークンはサーバー側で <code>SHA-256</code> ハッシュのみ保存します。",
-        "sec.p4Title": "100% 監査可能 + 即時完全消去",
-        "sec.p4Desc": "<code>vault/continuum_vault.py</code> と <code>vault-worker/worker.js</code> を直接確認し、2 秒で <code>self-test</code> を実行。いつでも <code>nuke --yes</code> でクラウド上の全暗号文を完全削除できます。",
-        "sec.linkCli": "クライアント監査 (continuum_vault.py)",
-        "sec.linkWorker": "サーバー監査 (worker.js)",
-        "sec.linkHealth": "稼働ノードのヘルス確認",
-        "access.kicker": "04 · 無料利用と Cloud Cryo",
-        "access.title": "今日から無料で凍結。次はマルチ GB のクラウドへ。",
-        "access.desc": "暗号エンジンとセルフホスト可能な同期プロトコルは永久に MIT オープンソース。有料クラウドはマルチ GB 保存と自動同期が必要な方だけの選択肢です。",
-        "access.freeTag": "オープンソース · 利用可能",
-        "access.freeTitle": "オープンソース CLI + 無料同期ノード",
-        "access.freePriceSub": "MIT ライセンス · 永久無料",
-        "access.freeLi1": "全ローカルエージェント &amp; ZIP 対応の <code>continuum_vault.py</code> v0.2.0",
-        "access.freeLi2": "自前 S3・R2・NAS・非公開 Git 向けのオフライン <code>--local-out</code> モード",
-        "access.freeLi3": "無料ノード <code>vault.continuumspec.com</code>（25 MB / 2,000 チャンク、原子クォータ管理）",
-        "access.freeLi4": "Cloudflare Workers + D1 のセルフホスト対応 &amp; 即時 <code>nuke --yes</code> 消去",
-        "access.freeCta": "GitHub で CLI を取得",
-        "access.cloudTag": "マネージド保存 · 近日公開",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "先行案内",
-        "access.cloudPriceSub": "同一のゼロ知識クライアント暗号",
-        "access.cloudLi1": "Cloudflare R2 ベースのマルチ GB 暗号化クラウドアーカイブ",
-        "access.cloudLi2": "Mac・Linux・Windows 間のバックグラウンド自動同期",
-        "access.cloudLi3": "ChatGPT / Claude / Gemini Web 向けのブラウザ・モバイル収集コンパニオン",
-        "access.cloudLi4": "ロックインなし：いつでも全アーカイブをローカルへエクスポート・復号可能",
-        "access.cloudCta": "Cloud Cryo 先行登録へ",
-        "wl.kicker": "CLOUD CRYO ウェイトリスト",
-        "wl.title": "Continuum Cloud Cryo の先行アクセスを予約",
-        "wl.desc": "マルチ GB R2 ボールトとブラウザ/モバイル収集ツール公開時に 1 通だけご案内します。スパムや追跡ピクセルは一切ありません。",
-        "wl.emailLabel": "メールアドレス",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "先行登録する",
-        "wl.hint": "メールは Cloud Cryo 公開通知のみに使用します。<a href=\"./privacy.html\">プライバシーポリシー</a>をご覧ください。",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT オープンソース ゼロ知識クライオ保管庫",
-        "footer.health": "ノード稼働状況",
-        "footer.privacy": "プライバシー",
-        "footer.terms": "利用規約",
-        "status.invalidEmail": "有効なメールアドレスを入力してください。",
-        "status.submitting": "送信中...",
-        "status.mailto": "hello@continuumspec.com 宛のメールアプリを開いています。",
-        "status.joinedBtn": "登録完了",
-        "status.success": "Cloud Cryo ウェイトリストに登録しました。公開時にメールでお知らせします。",
-        "status.error": "サーバーに接続できませんでした。再試行するか hello@continuumspec.com までご連絡ください。"
-      },
-      ko: {
-        htmlLang: "ko",
-        pageTitle: "Continuum — 영지식 무손실 AI 대화 아카이브",
-        metaDesc: "압축 알고리즘에 베팅하지 않고 손실 요약도 만들지 않습니다. AI와의 원본 대화를 기기에서 영지식 암호화해 동결하고, 미래의 모델로 AI 파트너와 디지털 나를 복원합니다.",
-        "nav.why": "왜 동결인가",
-        "nav.capture": "수집 범위",
-        "nav.security": "보안 설계",
-        "nav.github": "GitHub",
-        "nav.cta": "얼리 액세스",
-        "hero.eyebrow": "MIT 오픈소스 · 영지식 암호화 · 무손실 아카이브",
-        "hero.title": "하나의 무손실 기록. <span>두 사람.</span>",
-        "hero.sub": "오늘의 압축 알고리즘에 걸지 않고, 또 하나의 손실 요약 도구도 만들지 않습니다. AI와 나눈 가장 진짜 같은 원본 대화를 기기에서 영지식 암호화해 클라우드에 동결합니다. 언젠가 이 하나의 기록이 당신의 일하는 습관을 꿰뚫는 AI 파트너와 디지털 버전의 당신을 함께 복원할 때까지.",
-        "hero.ctaPrimary": "첫 로그 동결하기",
-        "hero.ctaSecondary": "GitHub에서 암호 코드 감사",
-        "hero.badge1": "클라이언트 256-bit AEAD",
-        "hero.badge2": "서버는 암호문만 보관",
-        "hero.badge3": "무료 노드 또는 자체 스토리지",
-        "why.kicker": "01 · 왜 무손실 동결인가",
-        "why.title": "저해상도 썸네일을 얻자고 원본 필름을 버리지 마세요.",
-        "why.desc": "컨텍스트 한계는 생각보다 빠르게 사라집니다. 나중에 절대 다시 만들 수 없는 것은 당신이 실제로 고민하고 논쟁하며 결정을 내린 무편집 기록뿐입니다.",
-        "why.leftTag": "오늘날의 손실 요약 방식",
-        "why.leftTitle": "요약할수록 가장 가치 있는 맥락이 지워집니다",
-        "why.leftP1": "자동 요약, <code>/compact</code>, 벡터 RAG 조각은 2026년 컨텍스트 한계를 버티기 위한 임시방편입니다. 압축할 때마다 정확한 표현, 반박의 결, A안을 버린 이유가 사라집니다.",
-        "why.leftP2": "노트북이 고장 나거나 로컬 DB가 초기화되거나 계정이 닫히면 원본 로그는 영영 사라지며, 아무리 뛰어난 미래 모델도 버려진 신호를 되살릴 수 없습니다.",
-        "why.rightTag": "무손실 크라이오 아카이브 · CONTINUUM",
-        "why.rightTitle": "지금 원본 스트림을 통째로 동결하고, 모델이 도약할 때 해동하세요.",
-        "why.rightP1": "Continuum은 사용하는 모든 도구의 원본 대화를 그대로 수집해 기기에서 바이트 단위로 암호화합니다. 모델이 10배 강해질 때, 같은 아카이브가 두 사람을 복원합니다.",
-        "why.outcome1": "<strong>1. 당신의 AI 파트너</strong>디버깅 습관, 글쓰기 톤, 트레이드오프 기준과 확고한 원칙까지 아는 동료. 매달 처음부터 다시 설명할 필요가 없습니다.",
-        "why.outcome2": "<strong>2. 디지털 버전의 당신</strong>사후에 꾸며낸 소개서가 아니라, 수천 번의 실제 판단과 시행착오, 직관에서 복원되는 나.",
-        "capture.kicker": "02 · 모든 AI 작업공간 무손실 수집",
-        "capture.title": "이미 쓰고 있는 모든 AI 도구를 한 번에 기록합니다.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0)는 로컬 코딩 에이전트를 자동 탐색하고, 편집기를 잠그지 않고 SQLite를 읽기 전용 스냅샷하며, 빅테크 공식 내보내기 ZIP도 가져옵니다.",
-        "capture.a1Tag": "자동 탐색 · 로컬",
-        "capture.a1Desc": "Claude Code를 수정하지 않고 모든 프로젝트의 원본 JSONL 세션 로그를 증분 해시로 동결합니다.",
-        "capture.a2Tag": "읽기 전용 스냅샷",
-        "capture.a2Desc": "<code>state.vscdb</code>를 임시 폴더로 복사해 읽기 전용으로 AI 채팅과 Composer 기록을 추출하므로 실행 중인 IDE를 잠그지 않습니다.",
-        "capture.a3Tag": "자동 탐색 · 로컬",
-        "capture.a3Desc": "로컬 Codex 세션 기록을 증분 추적해 변경된 파일만 다시 암호화해 동기화합니다.",
-        "capture.a4Tag": "자동 탐색 · 로컬",
-        "capture.a4Desc": "OpenClaw 워크스페이스 Markdown/JSONL과 Antigravity 전체 에이전트 세션 트랜스크립트를 함께 동결합니다.",
-        "capture.a5Tag": "공식 내보내기 가져오기",
-        "capture.a5Title": "ChatGPT / Claude / Gemini ZIP",
-        "capture.a5Desc": "<code>--import-zip</code>으로 공식 내보내기 아카이브를 자동 판별하며 zip-slip 및 zip-bomb 한도(항목당 50 MB, 총 150 MB)를 강제합니다.",
-        "capture.a6Tag": "사용자 폴더 & 오프라인 BYO",
-        "capture.a6Title": "임의 폴더 / BYO 스토리지",
-        "capture.a6Desc": "<code>--path</code>로 원하는 파일이나 폴더를 동결하거나, <code>--local-out</code>으로 암호 청크를 디스크에 저장해 자체 S3·R2·비공개 Git에 보관할 수 있습니다.",
-        "qs.title": "60초 빠른 시작",
-        "qs.sub": "Python 3.9+ 및 PyCA cryptography 필요. 단 1바이트도 보내기 전에 오프라인 자가 점검으로 영지식 암호화를 검증하세요.",
-        "qs.copyBtn": "복사",
-        "qs.copiedBtn": "복사됨 ✓",
-        "qs.copyFail": "직접 복사",
-        "sec.kicker": "03 · 설계부터 영지식",
-        "sec.title": "개인정보 처리방침이 아니라, 10분이면 읽히는 암호 코드를 믿으세요.",
-        "sec.desc": "Python 클라이언트와 Cloudflare Workers + D1 동기화 서버 모두 MIT 오픈소스이며, 엔지니어 한 명이 한 줄씩 감사할 수 있을 만큼 간결합니다.",
-        "sec.p1Title": "오프라인 256-bit 마스터 키 (<code>cvk_...</code>)",
-        "sec.p1Desc": "기기 내에서 <code>os.urandom(32)</code>로 생성해 <code>0600</code> 권한으로만 저장합니다. Grover 알고리즘 하에서도 2<sup>128</sup>의 대칭 보안을 유지하며 네트워크로 절대 전송되지 않습니다.",
-        "sec.p2Title": "청크별 HKDF-SHA256 + AEAD 바인딩",
-        "sec.p2Desc": "모든 청크가 <code>HKDF-SHA256</code>으로 고유 256-bit 키를 유도하고 <code>AES-256-GCM</code> 또는 <code>ChaCha20-Poly1305</code>로 암호화합니다. AAD(<code>vault_id|chunk_id|cipher_version</code>)가 교차 볼트 치환과 다운그레이드를 차단합니다.",
-        "sec.p3Title": "메타데이터 유출 제로",
-        "sec.p3Desc": "도구 이름, 상대 경로, 타임스탬프, SHA-256이 모두 암호문 내부에 gzip으로 밀봉됩니다. <code>chunk_id</code>는 키 기반 <code>HMAC-SHA256</code>이며 API 토큰은 서버에 <code>SHA-256</code> 해시만 저장됩니다.",
-        "sec.p4Title": "100% 감사 가능 + 즉시 완전 삭제",
-        "sec.p4Desc": "<code>vault/continuum_vault.py</code>와 <code>vault-worker/worker.js</code>를 직접 확인하고 2초 만에 <code>self-test</code>를 실행하세요. 언제든 <code>nuke --yes</code>로 원격 암호문을 영구 삭제할 수 있습니다.",
-        "sec.linkCli": "클라이언트 감사 (continuum_vault.py)",
-        "sec.linkWorker": "서버 감사 (worker.js)",
-        "sec.linkHealth": "실시간 노드 상태 확인",
-        "access.kicker": "04 · 무료 시작과 Cloud Cryo",
-        "access.title": "오늘 무료로 동결하고, 필요할 때 멀티 GB 클라우드로 확장하세요.",
-        "access.desc": "핵심 암호 엔진과 자체 호스팅 동기화 프로토콜은 영구히 MIT 오픈소스입니다. 유료 클라우드는 대용량 아카이브와 멀티 기기 자동 수집이 필요한 경우에만 선택하세요.",
-        "access.freeTag": "오픈소스 · 지금 사용 가능",
-        "access.freeTitle": "오픈소스 CLI + 무료 동기화 노드",
-        "access.freePriceSub": "MIT 라이선스 · 영구 무료",
-        "access.freeLi1": "모든 로컬 에이전트 &amp; ZIP 어댑터가 포함된 <code>continuum_vault.py</code> v0.2.0",
-        "access.freeLi2": "자체 S3, R2, NAS, 비공개 Git을 위한 오프라인 <code>--local-out</code> 모드",
-        "access.freeLi3": "무료 호스팅 <code>vault.continuumspec.com</code> 노드 (볼트당 25 MB / 2,000 청크, 원자적 쿼터)",
-        "access.freeLi4": "자체 호스팅 Cloudflare Workers + D1 백엔드 및 즉시 <code>nuke --yes</code> 삭제",
-        "access.freeCta": "GitHub에서 CLI 받기",
-        "access.cloudTag": "관리형 스토리지 · 곧 출시",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "얼리 액세스",
-        "access.cloudPriceSub": "동일한 클라이언트 영지식 암호화",
-        "access.cloudLi1": "Cloudflare R2 기반 멀티 GB 암호화 클라우드 아카이브",
-        "access.cloudLi2": "Mac, Linux, Windows 간 자동 백그라운드 동기화",
-        "access.cloudLi3": "ChatGPT, Claude, Gemini 웹 세션을 위한 브라우저 &amp; 모바일 수집 컴패니언",
-        "access.cloudLi4": "락인 없음: 언제든 전체 암호 아카이브를 로컬로 내보내거나 복호화 가능",
-        "access.cloudCta": "Cloud Cryo 대기자 등록",
-        "wl.kicker": "CLOUD CRYO 대기자 명단",
-        "wl.title": "Continuum Cloud Cryo 얼리 액세스 예약",
-        "wl.desc": "멀티 GB R2 볼트와 브라우저/모바일 수집 도구가 열릴 때 출시 메일 딱 한 통만 보내드립니다. 스팸과 추적 픽셀은 없습니다.",
-        "wl.emailLabel": "이메일 주소",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "대기자 등록",
-        "wl.hint": "이메일은 Cloud Cryo 출시 안내에만 사용됩니다. <a href=\"./privacy.html\">개인정보 처리방침</a>을 확인하세요.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT 오픈소스 영지식 무손실 금고",
-        "footer.health": "실시간 노드 상태",
-        "footer.privacy": "개인정보",
-        "footer.terms": "이용약관",
-        "status.invalidEmail": "유효한 이메일 주소를 입력해 주세요.",
-        "status.submitting": "전송 중...",
-        "status.mailto": "hello@continuumspec.com 확인용 메일 앱을 여는 중입니다.",
-        "status.joinedBtn": "등록 완료",
-        "status.success": "Cloud Cryo 대기자 명단에 등록되었습니다. 멀티 GB 볼트가 열리면 알려드리겠습니다.",
-        "status.error": "대기자 서버에 연결하지 못했습니다. 다시 시도하거나 hello@continuumspec.com으로 문의해 주세요."
-      },
-      es: {
-        htmlLang: "es",
-        pageTitle: "Continuum — Archivo de IA sin pérdida y conocimiento cero",
-        metaDesc: "Captura y congela tus conversaciones reales y sin pérdida con la IA — cifradas en tu dispositivo — hasta que un solo archivo reconstruya a tu compañero de IA y una versión digital de ti.",
-        "nav.why": "Por qué Cryo",
-        "nav.capture": "Captura",
-        "nav.security": "Seguridad",
-        "nav.github": "GitHub",
-        "nav.cta": "Acceso anticipado",
-        "hero.eyebrow": "Código abierto MIT · Conocimiento cero · Archivo sin pérdida",
-        "hero.title": "Un archivo sin pérdida. <span>Dos personas.</span>",
-        "hero.sub": "No apostamos por los algoritmos de compresión de hoy ni construimos otro resumen con pérdida. Capturamos y congelamos tus conversaciones reales con la IA — cifradas estrictamente en tu dispositivo — hasta que un solo archivo reconstruya a tu compañero de IA y a una versión digital de ti.",
-        "hero.ctaPrimary": "Congela tu primer registro",
-        "hero.ctaSecondary": "Audita la criptografía en GitHub",
-        "hero.badge1": "AEAD de 256 bits en el cliente",
-        "hero.badge2": "El servidor solo ve texto cifrado",
-        "hero.badge3": "Nodo gratuito o almacenamiento propio",
-        "why.kicker": "01 · POR QUÉ CRYO SIN PÉRDIDA",
-        "why.title": "No tires el negativo original a cambio de una miniatura borrosa.",
-        "why.desc": "Los límites de contexto desaparecerán antes de lo previsto. Lo único que nunca podrás regenerar después es el registro intacto de cómo pensaste, debatiste y construiste.",
-        "why.leftTag": "RESÚMENES CON PÉRDIDA HOY",
-        "why.leftTitle": "Compactar borra la señal más valiosa",
-        "why.leftP1": "Los resúmenes automáticos, <code>/compact</code> y los fragmentos RAG son parches temporales para las ventanas de contexto de 2026. Cada pasada aplasta los matices, tus objeciones y por qué descartaste el Plan A.",
-        "why.leftP2": "Si muere tu portátil, se reinicia una base local o un proveedor cierra tu cuenta, las transcripciones originales se pierden para siempre y ningún modelo futuro podrá recuperarlas.",
-        "why.rightTag": "ARCHIVO CRYO SIN PÉRDIDA · CONTINUUM",
-        "why.rightTitle": "Congela el flujo completo hoy. Desbloquéalo cuando los modelos salten.",
-        "why.rightP1": "Continuum captura tu flujo bruto de conversaciones en todas tus herramientas y lo cifra byte a byte en tu dispositivo. Cuando los modelos sean 10× más capaces, ese mismo archivo reconstruirá dos personas:",
-        "why.outcome1": "<strong>1. Tu compañero de IA</strong>Un colaborador que conoce cada hábito de cómo depuras, escribes, evalúas compromisos y marcas límites, sin repetirte cada mes.",
-        "why.outcome2": "<strong>2. Una versión digital de ti</strong>Basada en miles de decisiones reales, callejones sin salida e instintos, no en una biografía pulida a posteriori.",
-        "capture.kicker": "02 · CAPTURA UNIVERSAL SIN PÉRDIDA",
-        "capture.title": "Captura cada entorno de IA donde ya trabajas.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) detecta agentes locales automáticamente, copia SQLite en solo lectura sin bloquear tu editor e importa archivos ZIP oficiales.",
-        "capture.a1Tag": "AUTODETECCIÓN · LOCAL",
-        "capture.a1Desc": "Calcula hashes incrementales y congela los registros JSONL de sesión en todos tus proyectos sin modificar Claude Code.",
-        "capture.a2Tag": "INSTANTÁNEA DE SOLO LECTURA",
-        "capture.a2Desc": "Copia <code>state.vscdb</code> a un directorio temporal y lee las tablas de chat y Composer en modo solo lectura: nunca bloquea tu IDE.",
-        "capture.a3Tag": "AUTODETECCIÓN · LOCAL",
-        "capture.a3Desc": "Rastrea de forma incremental cada sesión local de Codex para volver a cifrar y subir solo los archivos modificados.",
-        "capture.a4Tag": "AUTODETECCIÓN · LOCAL",
-        "capture.a4Desc": "Congela el historial Markdown y JSONL de OpenClaw junto con las transcripciones completas de agentes de Antigravity.",
-        "capture.a5Tag": "IMPORTADOR DE EXPORTACIONES",
-        "capture.a5Title": "ZIP de ChatGPT / Claude / Gemini",
-        "capture.a5Desc": "Detecta archivos oficiales mediante <code>--import-zip</code>, protegido contra zip-slip y bombas ZIP (50 MB por archivo, 150 MB en total).",
-        "capture.a6Tag": "CARPETA Y ALMACENAMIENTO PROPIO",
-        "capture.a6Title": "Cualquier carpeta / BYO Storage",
-        "capture.a6Desc": "Congela cualquier archivo o carpeta con <code>--path</code>, o escribe bloques cifrados en disco con <code>--local-out</code> para tu propio S3, R2 o Git privado.",
-        "qs.title": "Inicio rápido en 60 segundos",
-        "qs.sub": "Requiere Python 3.9+ y PyCA cryptography. Verifica el cifrado de conocimiento cero offline antes de enviar un solo byte.",
-        "qs.copyBtn": "Copiar",
-        "qs.copiedBtn": "Copiado ✓",
-        "qs.copyFail": "Seleccionar y copiar",
-        "sec.kicker": "03 · CONOCIMIENTO CERO POR DISEÑO",
-        "sec.title": "Confía en matemáticas que puedes leer en 10 minutos, no en promesas.",
-        "sec.desc": "Tanto el cliente en Python como el servidor Cloudflare Workers + D1 son MIT de código abierto y lo bastante breves para auditarlos línea por línea.",
-        "sec.p1Title": "Clave maestra offline de 256 bits (<code>cvk_...</code>)",
-        "sec.p1Desc": "Generada con <code>os.urandom(32)</code> exclusivamente en tu equipo y guardada con permisos <code>0600</code>. Mantiene 2<sup>128</sup> de seguridad simétrica frente al algoritmo de Grover y jamás sale de tu dispositivo.",
-        "sec.p2Title": "HKDF-SHA256 por bloque + AEAD con AAD",
-        "sec.p2Desc": "Cada bloque deriva una clave única de 256 bits vía <code>HKDF-SHA256</code> y se cifra con <code>AES-256-GCM</code> o <code>ChaCha20-Poly1305</code>. El AAD vincula <code>vault_id|chunk_id|cipher_version</code> contra intercambios o degradaciones.",
-        "sec.p3Title": "Cero fuga de metadatos",
-        "sec.p3Desc": "Herramienta, rutas, marcas de tiempo y SHA-256 se comprimen con gzip <em>dentro</em> del texto cifrado. Incluso <code>chunk_id</code> es un <code>HMAC-SHA256</code> con clave, y el servidor solo guarda el hash <code>SHA-256</code> del token.",
-        "sec.p4Title": "100% auditable + borrado inmediato",
-        "sec.p4Desc": "Inspecciona <code>vault/continuum_vault.py</code> y <code>vault-worker/worker.js</code>, ejecuta <code>self-test</code> sin red en 2 segundos o elimina todo tu texto cifrado remoto con <code>nuke --yes</code>.",
-        "sec.linkCli": "Auditar cliente (continuum_vault.py)",
-        "sec.linkWorker": "Auditar servidor (worker.js)",
-        "sec.linkHealth": "Estado del nodo en vivo",
-        "access.kicker": "04 · ACCESO Y CLOUD CRYO",
-        "access.title": "Congela gratis hoy. Escala a la nube multi-GB cuando quieras.",
-        "access.desc": "El motor criptográfico y el protocolo autoalojable serán siempre MIT de código abierto. La nube de pago es opcional para archivos de varios gigabytes y sincronización automática.",
-        "access.freeTag": "CÓDIGO ABIERTO · DISPONIBLE HOY",
-        "access.freeTitle": "CLI Open-Source + Nodo de sincronización gratuito",
-        "access.freePriceSub": "Licencia MIT · Gratis para siempre",
-        "access.freeLi1": "CLI completo <code>continuum_vault.py</code> v0.2.0 con todos los adaptadores locales y ZIP",
-        "access.freeLi2": "Modo offline <code>--local-out</code> para tu propio S3, R2, NAS o repositorio Git privado",
-        "access.freeLi3": "Nodo gratuito <code>vault.continuumspec.com</code> (25 MB y 2.000 bloques por bóveda, cuota atómica)",
-        "access.freeLi4": "Backend autoalojable en Cloudflare Workers + D1 y borrado instantáneo con <code>nuke --yes</code>",
-        "access.freeCta": "Obtener CLI en GitHub",
-        "access.cloudTag": "NUBE GESTIONADA · PRÓXIMAMENTE",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Acceso anticipado",
-        "access.cloudPriceSub": "El mismo cifrado cliente de conocimiento cero",
-        "access.cloudLi1": "Archivo cifrado multi-GB en la nube sobre Cloudflare R2",
-        "access.cloudLi2": "Sincronización automática en segundo plano en Mac, Linux y Windows",
-        "access.cloudLi3": "Extensiones de navegador y móvil para sesiones web de ChatGPT, Claude y Gemini",
-        "access.cloudLi4": "Sin encierro: exporta o descifra todo tu archivo a disco en cualquier momento",
-        "access.cloudCta": "Unirme a la lista Cloud Cryo",
-        "wl.kicker": "LISTA DE ESPERA CLOUD CRYO",
-        "wl.title": "Reserva acceso anticipado a Continuum Cloud Cryo",
-        "wl.desc": "Un solo correo cuando abran las bóvedas multi-GB en R2 y las herramientas de captura web/móvil. Cero spam, cero rastreadores.",
-        "wl.emailLabel": "Correo electrónico",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "Unirme a la lista",
-        "wl.hint": "Solo guardamos tu correo para avisarte del lanzamiento. Consulta la <a href=\"./privacy.html\">Política de privacidad</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · Bóveda Cryo MIT de conocimiento cero",
-        "footer.health": "Estado del nodo",
-        "footer.privacy": "Privacidad",
-        "footer.terms": "Términos",
-        "status.invalidEmail": "Introduce una dirección de correo válida.",
-        "status.submitting": "Enviando...",
-        "status.mailto": "Abriendo tu cliente de correo para confirmar con hello@continuumspec.com.",
-        "status.joinedBtn": "Registrado",
-        "status.success": "Estás en la lista de Cloud Cryo. Te avisaremos al abrir las bóvedas multi-GB.",
-        "status.error": "No pudimos conectar con el servidor. Inténtalo de nuevo o escribe a hello@continuumspec.com."
-      },
-      fr: {
-        htmlLang: "fr",
-        pageTitle: "Continuum — Archive IA sans perte et à connaissance nulle",
-        metaDesc: "Capturez et congelez vos conversations brutes avec l'IA — chiffrées strictement sur votre appareil — jusqu'à ce qu'une seule archive reconstruise votre partenaire IA et un double numérique de vous.",
-        "nav.why": "Pourquoi Cryo",
-        "nav.capture": "Capture",
-        "nav.security": "Sécurité",
-        "nav.github": "GitHub",
-        "nav.cta": "Accès anticipé",
-        "hero.eyebrow": "Open-Source MIT · Connaissance nulle · Archive sans perte",
-        "hero.title": "Une archive sans perte. <span>Deux personnes.</span>",
-        "hero.sub": "Nous ne parions pas sur les algorithmes de compression d'aujourd'hui et ne faisons pas un énième résumé destructif. Nous capturons et congelons vos conversations brutes avec l'IA — chiffrées sur votre appareil — jusqu'à ce qu'une seule archive puisse reconstruire votre partenaire IA et une version numérique de vous.",
-        "hero.ctaPrimary": "Congeler votre premier journal",
-        "hero.ctaSecondary": "Auditer la crypto sur GitHub",
-        "hero.badge1": "AEAD 256 bits côté client",
-        "hero.badge2": "Le serveur ne voit que du chiffré",
-        "hero.badge3": "Nœud gratuit ou stockage BYO",
-        "why.kicker": "01 · POURQUOI LE CRYO SANS PERTE",
-        "why.title": "Ne jetez pas le négatif brut pour une vignette basse résolution.",
-        "why.desc": "Les limites de contexte disparaîtront plus vite qu'on ne l'imagine. La seule chose impossible à régénérer ensuite, c'est la trace brute de votre façon de penser, débattre et décider.",
-        "why.leftTag": "RÉSUMÉS DESTRUCTIFS AUJOURD'HUI",
-        "why.leftTitle": "Chaque compaction efface le signal essentiel",
-        "why.leftP1": "Les résumés automatiques, <code>/compact</code> et le découpage RAG sont des rustines pour les fenêtres de contexte de 2026. Chaque passe lisse vos formulations, vos objections et les raisons du rejet du plan A.",
-        "why.leftP2": "Quand un ordinateur lâche, qu'une base locale se réinitialise ou qu'un compte ferme, les transcriptions brutes disparaissent à jamais—aucun futur modèle ne pourra les recréer.",
-        "why.rightTag": "ARCHIVE CRYO SANS PERTE · CONTINUUM",
-        "why.rightTitle": "Congelez le flux intact aujourd'hui. Libérez-le quand les modèles bondissent.",
-        "why.rightP1": "Continuum capture vos conversations brutes sur tous vos outils et les chiffre octet par octet sur votre machine. À mesure que les modèles deviennent 10× plus forts, la même archive reconstruit deux personnes :",
-        "why.outcome1": "<strong>1. Votre partenaire IA</strong>Un collaborateur qui connaît chaque habitude de votre débogage, écriture, arbitrages et lignes rouges—sans tout réexpliquer chaque mois.",
-        "why.outcome2": "<strong>2. Une version numérique de vous</strong>Ancrée dans des milliers de vraies décisions, d'impasses et d'instincts—pas une biographie polie après coup.",
-        "capture.kicker": "02 · CAPTURE UNIVERSELLE SANS PERTE",
-        "capture.title": "Capturez chaque espace IA où vous travaillez déjà.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) découvre automatiquement vos agents locaux, capture SQLite en lecture seule sans verrouiller l'éditeur et importe les archives ZIP officielles.",
-        "capture.a1Tag": "DÉTECTION AUTO · LOCAL",
-        "capture.a1Desc": "Hache et congèle de manière incrémentale les journaux JSONL de tous vos projets sans toucher à Claude Code.",
-        "capture.a2Tag": "INSTANTANÉ LECTURE SEULE",
-        "capture.a2Desc": "Copie <code>state.vscdb</code> dans un dossier temporaire et lit les tables chat et Composer en lecture seule—ne verrouille jamais votre IDE.",
-        "capture.a3Tag": "DÉTECTION AUTO · LOCAL",
-        "capture.a3Desc": "Suit incrémentalement chaque session Codex locale afin de ne rechiffrer et téléverser que les fichiers modifiés.",
-        "capture.a4Tag": "DÉTECTION AUTO · LOCAL",
-        "capture.a4Desc": "Congèle l'historique Markdown et JSONL d'OpenClaw ainsi que les transcriptions complètes des agents Antigravity.",
-        "capture.a5Tag": "IMPORT D'EXPORTS",
-        "capture.a5Title": "ZIP ChatGPT / Claude / Gemini",
-        "capture.a5Desc": "Détecte les exports officiels via <code>--import-zip</code>, protégé contre le zip-slip et les bombes ZIP (50 Mo/fichier, 150 Mo au total).",
-        "capture.a6Tag": "DOSSIER LIBRE & BYO HORS LIGNE",
-        "capture.a6Title": "Tout dossier / Stockage BYO",
-        "capture.a6Desc": "Congelez n'importe quel fichier ou dossier avec <code>--path</code>, ou écrivez les blocs chiffrés via <code>--local-out</code> vers votre S3, R2 ou dépôt Git privé.",
-        "qs.title": "Démarrage en 60 secondes",
-        "qs.sub": "Python 3.9+ et PyCA cryptography. Vérifiez le zéro-connaissance hors ligne avant d'envoyer le moindre octet.",
-        "qs.copyBtn": "Copier",
-        "qs.copiedBtn": "Copié ✓",
-        "qs.copyFail": "Sélectionner et copier",
-        "sec.kicker": "03 · CONNAISSANCE NULLE PAR CONCEPTION",
-        "sec.title": "Faites confiance à des maths lisibles en 10 minutes, pas à une charte.",
-        "sec.desc": "Le client Python et le serveur Cloudflare Workers + D1 sont open-source MIT et volontairement assez courts pour être audités ligne par ligne.",
-        "sec.p1Title": "Clé maître hors ligne 256 bits (<code>cvk_...</code>)",
-        "sec.p1Desc": "Générée par <code>os.urandom(32)</code> strictement sur votre appareil et enregistrée en mode <code>0600</code>. Maintient 2<sup>128</sup> de sécurité symétrique face à Grover et ne touche jamais le réseau.",
-        "sec.p2Title": "HKDF-SHA256 par bloc + AEAD lié",
-        "sec.p2Desc": "Chaque bloc dérive une clé unique de 256 bits via <code>HKDF-SHA256</code> et chiffre en <code>AES-256-GCM</code> ou <code>ChaCha20-Poly1305</code>. L'AAD lie <code>vault_id|chunk_id|cipher_version</code> contre tout échange ou déclassement.",
-        "sec.p3Title": "Zéro fuite de métadonnées",
-        "sec.p3Desc": "Outil, chemins, horodatages et SHA-256 sont compressés en gzip <em>à l'intérieur</em> du texte chiffré. Même <code>chunk_id</code> est un <code>HMAC-SHA256</code> à clé, et le serveur ne stocke que le hash <code>SHA-256</code> du jeton.",
-        "sec.p4Title": "100 % auditable + effacement instantané",
-        "sec.p4Desc": "Inspectez <code>vault/continuum_vault.py</code> et <code>vault-worker/worker.js</code>, lancez <code>self-test</code> hors ligne en 2 secondes ou supprimez définitivement tout chiffré distant avec <code>nuke --yes</code>.",
-        "sec.linkCli": "Auditer le client (continuum_vault.py)",
-        "sec.linkWorker": "Auditer le serveur (worker.js)",
-        "sec.linkHealth": "État du nœud en direct",
-        "access.kicker": "04 · ACCÈS ET CLOUD CRYO",
-        "access.title": "Congelez gratuitement dès aujourd'hui. Passez au cloud multi-Go ensuite.",
-        "access.desc": "Le moteur de chiffrement et le protocole auto-hébergeable restent MIT open-source pour toujours. Le stockage cloud payant est optionnel pour les archives multi-gigaoctets.",
-        "access.freeTag": "OPEN-SOURCE · DISPONIBLE",
-        "access.freeTitle": "CLI Open-Source + Nœud de synchro gratuit",
-        "access.freePriceSub": "Licence MIT · Gratuit à vie",
-        "access.freeLi1": "CLI complet <code>continuum_vault.py</code> v0.2.0 avec tous les adaptateurs locaux et ZIP",
-        "access.freeLi2": "Mode hors ligne <code>--local-out</code> pour votre S3, R2, NAS ou Git privé",
-        "access.freeLi3": "Nœud hébergé gratuit <code>vault.continuumspec.com</code> (25 Mo et 2 000 blocs/coffre, quota atomique)",
-        "access.freeLi4": "Backend auto-hébergeable Cloudflare Workers + D1 et effacement instantané <code>nuke --yes</code>",
-        "access.freeCta": "Obtenir le CLI sur GitHub",
-        "access.cloudTag": "STOCKAGE GÉRÉ · BIENTÔT",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Accès anticipé",
-        "access.cloudPriceSub": "Même chiffrement client à connaissance nulle",
-        "access.cloudLi1": "Archive cloud chiffrée multi-Go adossée à Cloudflare R2",
-        "access.cloudLi2": "Synchronisation automatique en arrière-plan sur Mac, Linux et Windows",
-        "access.cloudLi3": "Compagnons navigateur et mobile pour ChatGPT, Claude et Gemini Web",
-        "access.cloudLi4": "Zéro verrouillage : exportez ou déchiffrez toute votre archive sur disque à tout moment",
-        "access.cloudCta": "Rejoindre la liste Cloud Cryo",
-        "wl.kicker": "LISTE D'ATTENTE CLOUD CRYO",
-        "wl.title": "Réservez votre accès anticipé à Continuum Cloud Cryo",
-        "wl.desc": "Un seul e-mail à l'ouverture des coffres R2 multi-Go et des compagnons navigateur/mobile. Zéro spam, zéro pixel espion.",
-        "wl.emailLabel": "Adresse e-mail",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "Rejoindre la liste",
-        "wl.hint": "Votre e-mail sert uniquement à l'annonce du lancement. Voir la <a href=\"./privacy.html\">Politique de confidentialité</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · Coffre Cryo MIT à connaissance nulle",
-        "footer.health": "Santé du nœud",
-        "footer.privacy": "Confidentialité",
-        "footer.terms": "Conditions",
-        "status.invalidEmail": "Veuillez saisir une adresse e-mail valide.",
-        "status.submitting": "Envoi...",
-        "status.mailto": "Ouverture de votre messagerie pour confirmer avec hello@continuumspec.com.",
-        "status.joinedBtn": "Inscrit",
-        "status.success": "Vous êtes sur la liste Cloud Cryo. Nous vous préviendrons dès l'ouverture des coffres multi-Go.",
-        "status.error": "Impossible de joindre le serveur. Réessayez ou écrivez à hello@continuumspec.com."
-      },
-      de: {
-        htmlLang: "de",
-        pageTitle: "Continuum — Verlustfreies Zero-Knowledge-KI-Archiv",
-        metaDesc: "Erfasse und friere deine echten, verlustfreien Gespräche mit KI lokal verschlüsselt ein — bis ein einziges Archiv deinen KI-Partner und eine digitale Version von dir rekonstruieren kann.",
-        "nav.why": "Warum Cryo",
-        "nav.capture": "Erfassung",
-        "nav.security": "Sicherheit",
-        "nav.github": "GitHub",
-        "nav.cta": "Frühzugang",
-        "hero.eyebrow": "MIT Open-Source · Zero-Knowledge · Verlustfreies Archiv",
-        "hero.title": "Ein verlustfreies Archiv. <span>Zwei Personen.</span>",
-        "hero.sub": "Wir wetten nicht auf heutige Kompressionsalgorithmen und bauen keinen weiteren verlustbehafteten Zusammenfassungs-Hack. Wir erfassen und frieren deine rohen Gespräche mit KI streng auf deinem Gerät verschlüsselt ein — bis ein Archiv deinen KI-Partner und eine digitale Version von dir rekonstruieren kann.",
-        "hero.ctaPrimary": "Erstes Log einfrieren",
-        "hero.ctaSecondary": "Krypto auf GitHub prüfen",
-        "hero.badge1": "Clientseitiges 256-Bit-AEAD",
-        "hero.badge2": "Server sieht nur Geheimtext",
-        "hero.badge3": "Kostenloser Node oder eigener Speicher",
-        "why.kicker": "01 · WARUM VERLUSTFREIES CRYO",
-        "why.title": "Wirf nicht das Rohnegativ für ein niedrig aufgelöstes Vorschaubild weg.",
-        "why.desc": "Kontextgrenzen verschwinden schneller als erwartet. Das Einzige, was sich später nie wieder erzeugen lässt, ist die unbearbeitete Aufzeichnung deiner echten Gedanken, Debatten und Entscheidungen.",
-        "why.leftTag": "VERLUSTBEHAFTETE ZUSAMMENFASSUNGEN HEUTE",
-        "why.leftTitle": "Jede Verdichtung löscht das wertvollste Signal",
-        "why.leftP1": "Auto-Zusammenfassungen, <code>/compact</code>-Läufe und RAG-Chunks sind Notlösungen für Kontextfenster von 2026. Jeder Durchgang glättet präzise Formulierungen, Widerspruch und warum du Plan A verworfen hast.",
-        "why.leftP2": "Wenn ein Laptop ausfällt, eine lokale DB zurückgesetzt oder ein Konto geschlossen wird, sind Rohprotokolle unwiederbringlich weg — kein zukünftiges Modell kann Verworfenes zurückholen.",
-        "why.rightTag": "VERLUSTFREIES CRYO-ARCHIV · CONTINUUM",
-        "why.rightTitle": "Friere den vollen Strom heute ein. Erschließe ihn mit besseren Modellen.",
-        "why.rightP1": "Continuum sammelt deinen unveränderten Gesprächsstrom über alle Tools hinweg und verschlüsselt ihn Byte für Byte auf deinem Gerät. Werden Modelle 10× stärker, rekonstruiert dasselbe Archiv zwei Personen:",
-        "why.outcome1": "<strong>1. Dein KI-Partner</strong>Ein Mitarbeiter, der jede Gewohnheit beim Debuggen, Schreiben, Abwägen und Ziehen harter Grenzen kennt — ohne monatliches Neuerklären.",
-        "why.outcome2": "<strong>2. Eine digitale Version von dir</strong>Gegründet auf tausenden echten Entscheidungen, Irrwegen und Instinkten — statt einer nachträglich polierten Biografie.",
-        "capture.kicker": "02 · UNIVERSELLE VERLUSTFREIE ERFASSUNG",
-        "capture.title": "Erfasst jeden KI-Arbeitsplatz, den du bereits nutzt.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) findet lokale Coding-Agents automatisch, erstellt schreibgeschützte SQLite-Snapshots ohne Editor-Locks und importiert offizielle Export-ZIPs.",
-        "capture.a1Tag": "AUTO-ERKENNUNG · LOKAL",
-        "capture.a1Desc": "Hasht und friert rohe JSONL-Sitzungslogs über alle lokalen Projekte inkrementell ein — ohne Änderungen an Claude Code.",
-        "capture.a2Tag": "SCHREIBGESCHÜTZTER SNAPSHOT",
-        "capture.a2Desc": "Kopiert <code>state.vscdb</code> temporär und liest Chat- und Composer-Tabellen rein lesend aus — sperrt niemals deine laufende IDE.",
-        "capture.a3Tag": "AUTO-ERKENNUNG · LOKAL",
-        "capture.a3Desc": "Verfolgt jedes lokale Codex-Sitzungsprotokoll inkrementell, sodass nur geänderte Dateien neu verschlüsselt hochgeladen werden.",
-        "capture.a4Tag": "AUTO-ERKENNUNG · LOKAL",
-        "capture.a4Desc": "Friert OpenClaw-Workspace-Markdown &amp; JSONL zusammen mit vollständigen Antigravity-Agent-Transkripten ein.",
-        "capture.a5Tag": "EXPORT-IMPORTER",
-        "capture.a5Title": "ChatGPT / Claude / Gemini ZIPs",
-        "capture.a5Desc": "Erkennt offizielle Exporte via <code>--import-zip</code>, gehärtet gegen Zip-Slip und Zip-Bomben (50 MB/Datei, 150 MB gesamt).",
-        "capture.a6Tag": "BELIEBIGER ORDNER & BYO",
-        "capture.a6Title": "Jeder Ordner / BYO-Speicher",
-        "capture.a6Desc": "Friere beliebige Dateien mit <code>--path</code> ein oder schreibe verschlüsselte Chunks via <code>--local-out</code> in dein eigenes S3, R2 oder privates Git-Repo.",
-        "qs.title": "60-Sekunden-Schnellstart",
-        "qs.sub": "Python 3.9+ und PyCA cryptography. Prüfe Zero-Knowledge offline, bevor ein einziges Byte das Gerät verlässt.",
-        "qs.copyBtn": "Kopieren",
-        "qs.copiedBtn": "Kopiert ✓",
-        "qs.copyFail": "Markieren & Kopieren",
-        "sec.kicker": "03 · ZERO-KNOWLEDGE VON GRUND AUF",
-        "sec.title": "Vertraue Mathematik, die du in 10 Minuten lesen kannst — keiner AGB.",
-        "sec.desc": "Sowohl der Python-Client als auch der Cloudflare-Workers-+D1-Server stehen unter MIT-Lizenz und sind bewusst kompakt genug für ein vollständiges Code-Audit.",
-        "sec.p1Title": "Offline-256-Bit-Masterschlüssel (<code>cvk_...</code>)",
-        "sec.p1Desc": "Erzeugt per <code>os.urandom(32)</code> strikt auf deinem Gerät und mit <code>0600</code>-Rechten gespeichert. Bewahrt 2<sup>128</sup> symmetrische Sicherheit gegen Grover und berührt niemals das Netz.",
-        "sec.p2Title": "HKDF-SHA256 pro Chunk + AEAD-Bindung",
-        "sec.p2Desc": "Jeder Chunk leitet über <code>HKDF-SHA256</code> einen eigenen 256-Bit-Schlüssel ab und verschlüsselt mit <code>AES-256-GCM</code> oder <code>ChaCha20-Poly1305</code>. AAD bindet <code>vault_id|chunk_id|cipher_version</code> gegen Tausch oder Downgrade.",
-        "sec.p3Title": "Kein Metadaten-Leck",
-        "sec.p3Desc": "Tool-Name, Pfade, Zeitstempel und Datei-SHA-256 liegen gzip-komprimiert <em>innerhalb</em> des Geheimtexts. Selbst <code>chunk_id</code> ist ein geschlüsseltes <code>HMAC-SHA256</code>, und API-Tokens werden serverseitig nur als <code>SHA-256</code>-Hash gespeichert.",
-        "sec.p4Title": "100 % auditierbar + sofortiges Nuke",
-        "sec.p4Desc": "Prüfe <code>vault/continuum_vault.py</code> und <code>vault-worker/worker.js</code> direkt, starte <code>self-test</code> in 2 Sekunden offline oder lösche alle Remote-Daten jederzeit per <code>nuke --yes</code>.",
-        "sec.linkCli": "Client prüfen (continuum_vault.py)",
-        "sec.linkWorker": "Server prüfen (worker.js)",
-        "sec.linkHealth": "Live-Node-Status prüfen",
-        "access.kicker": "04 · ZUGANG & CLOUD CRYO",
-        "access.title": "Heute kostenlos einfrieren. Später nahtlos auf Multi-GB-Cloud erweitern.",
-        "access.desc": "Krypto-Engine und selbst hostbares Sync-Protokoll bleiben für immer MIT Open-Source. Bezahlter Cloud-Speicher ist rein optional für Multi-GB-Archive und automatische Synchronisation.",
-        "access.freeTag": "OPEN-SOURCE · SOFORT VERFÜGBAR",
-        "access.freeTitle": "Open-Source CLI + Kostenloser Sync-Node",
-        "access.freePriceSub": "MIT-Lizenz · Dauerhaft kostenlos",
-        "access.freeLi1": "Vollständiges <code>continuum_vault.py</code> v0.2.0 CLI mit allen lokalen Agent- &amp; ZIP-Adaptern",
-        "access.freeLi2": "Offline-Modus <code>--local-out</code> für dein eigenes S3, R2, NAS oder privates Git-Repo",
-        "access.freeLi3": "Kostenloser Node <code>vault.continuumspec.com</code> (25 MB &amp; 2.000 Chunks/Vault, atomares Kontingent)",
-        "access.freeLi4": "Selbst hostbares Cloudflare-Workers-+D1-Backend &amp; sofortiges <code>nuke --yes</code>",
-        "access.freeCta": "CLI auf GitHub holen",
-        "access.cloudTag": "MANAGED STORAGE · BALD VERFÜGBAR",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Frühzugang",
-        "access.cloudPriceSub": "Dieselbe Zero-Knowledge-Client-Krypto",
-        "access.cloudLi1": "Verschlüsseltes Multi-GB-Cloud-Archiv auf Cloudflare R2",
-        "access.cloudLi2": "Automatische Hintergrund-Synchronisation auf Mac, Linux und Windows",
-        "access.cloudLi3": "Browser- &amp; Mobile-Begleiter für ChatGPT-, Claude- und Gemini-Websitzungen",
-        "access.cloudLi4": "Kein Lock-in: Exportiere oder entschlüssele dein gesamtes Archiv jederzeit lokal",
-        "access.cloudCta": "Auf die Cloud-Cryo-Warteliste",
-        "wl.kicker": "CLOUD CRYO WARTELISTE",
-        "wl.title": "Frühzugang zu Continuum Cloud Cryo sichern",
-        "wl.desc": "Eine einzige E-Mail, sobald Multi-GB-R2-Vaults und Browser-/Mobile-Erfassung starten. Kein Spam, keine Tracking-Pixel.",
-        "wl.emailLabel": "E-Mail-Adresse",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "Auf die Warteliste",
-        "wl.hint": "Deine E-Mail dient nur zur Launch-Benachrichtigung. Siehe <a href=\"./privacy.html\">Datenschutz</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT Open-Source Zero-Knowledge Cryo Vault",
-        "footer.health": "Live-Vault-Status",
-        "footer.privacy": "Datenschutz",
-        "footer.terms": "Nutzungsbedingungen",
-        "status.invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
-        "status.submitting": "Wird gesendet...",
-        "status.mailto": "Dein E-Mail-Programm wird zur Bestätigung an hello@continuumspec.com geöffnet.",
-        "status.joinedBtn": "Eingetragen",
-        "status.success": "Du stehst auf der Cloud-Cryo-Warteliste. Wir melden uns, sobald Multi-GB-Vaults öffnen.",
-        "status.error": "Wartelisten-Endpunkt nicht erreichbar. Bitte erneut versuchen oder an hello@continuumspec.com mailen."
-      },
-      pt: {
-        htmlLang: "pt",
-        pageTitle: "Continuum — Arquivo de IA sem perdas e conhecimento zero",
-        metaDesc: "Capture e congele suas conversas reais e sem perdas com a IA — criptografadas no seu dispositivo — até que um único arquivo reconstrua seu parceiro de IA e uma versão digital de você.",
-        "nav.why": "Por que Cryo",
-        "nav.capture": "Captura",
-        "nav.security": "Segurança",
-        "nav.github": "GitHub",
-        "nav.cta": "Acesso antecipado",
-        "hero.eyebrow": "Código aberto MIT · Conhecimento zero · Arquivo sem perdas",
-        "hero.title": "Um arquivo sem perdas. <span>Duas pessoas.</span>",
-        "hero.sub": "Não apostamos nos algoritmos de compressão de hoje nem criamos mais um resumo com perdas. Capturamos e congelamos suas conversas reais com a IA — criptografadas estritamente no seu dispositivo — até que um único arquivo possa reconstruir seu parceiro de IA e uma versão digital de você.",
-        "hero.ctaPrimary": "Congele seu primeiro log",
-        "hero.ctaSecondary": "Audite a cripto no GitHub",
-        "hero.badge1": "AEAD 256-bit no cliente",
-        "hero.badge2": "Servidor só vê texto cifrado",
-        "hero.badge3": "Nó gratuito ou armazenamento próprio",
-        "why.kicker": "01 · POR QUE CRYO SEM PERDAS",
-        "why.title": "Não jogue fora o negativo original por uma miniatura borrada.",
-        "why.desc": "Limites de contexto vão desaparecer mais rápido do que se imagina. A única coisa impossível de recriar depois é o registro bruto de como você pensou, argumentou e decidiu.",
-        "why.leftTag": "RESUMOS COM PERDAS HOJE",
-        "why.leftTitle": "A compactação apaga o sinal que mais importa",
-        "why.leftP1": "Resumos automáticos, <code>/compact</code> e blocos RAG são gambiarras temporárias para as janelas de contexto de 2026. Cada passada apaga nuances, objeções e o motivo pelo qual você descartou o Plano A.",
-        "why.leftP2": "Se um notebook morrer, um banco local resetar ou uma conta for encerrada, as transcrições brutas somem para sempre — e nenhum modelo futuro poderá recuperar o que foi descartado.",
-        "why.rightTag": "ARQUIVO CRYO SEM PERDAS · CONTINUUM",
-        "why.rightTitle": "Congele o fluxo completo hoje. Destrave quando os modelos evoluírem.",
-        "why.rightP1": "O Continuum captura seu fluxo bruto de conversas em todas as ferramentas e o criptografa byte a byte no seu dispositivo. Quando os modelos ficarem 10× mais fortes, o mesmo arquivo reconstruirá duas pessoas:",
-        "why.outcome1": "<strong>1. Seu parceiro de IA</strong>Um colaborador que conhece cada hábito seu ao depurar, escrever, pesar trade-offs e impor limites — sem se explicar todo mês.",
-        "why.outcome2": "<strong>2. Uma versão digital de você</strong>Construída a partir de milhares de decisões reais, becos sem saída e instintos — não de uma biografia polida depois.",
-        "capture.kicker": "02 · CAPTURA UNIVERSAL SEM PERDAS",
-        "capture.title": "Capture todos os ambientes de IA que você já usa.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) descobre agentes locais automaticamente, faz snapshot somente leitura do SQLite sem travar o editor e importa ZIPs oficiais.",
-        "capture.a1Tag": "AUTODESCOBERTA · LOCAL",
-        "capture.a1Desc": "Faz hash incremental e congela logs JSONL brutos de todos os projetos locais sem alterar o Claude Code.",
-        "capture.a2Tag": "SNAPSHOT SOMENTE LEITURA",
-        "capture.a2Desc": "Copia <code>state.vscdb</code> para uma pasta temporária e lê as tabelas de chat e Composer em modo somente leitura — nunca trava sua IDE.",
-        "capture.a3Tag": "AUTODESCOBERTA · LOCAL",
-        "capture.a3Desc": "Acompanha cada sessão local do Codex de forma incremental para recriptografar e enviar apenas arquivos alterados.",
-        "capture.a4Tag": "AUTODESCOBERTA · LOCAL",
-        "capture.a4Desc": "Congela o histórico Markdown e JSONL do OpenClaw junto com as transcrições completas dos agentes Antigravity.",
-        "capture.a5Tag": "IMPORTADOR DE EXPORTS",
-        "capture.a5Title": "ZIPs do ChatGPT / Claude / Gemini",
-        "capture.a5Desc": "Detecta arquivos oficiais com <code>--import-zip</code>, protegido contra zip-slip e zip-bombs (50 MB/item, 150 MB no total).",
-        "capture.a6Tag": "QUALQUER PASTA & BYO OFFLINE",
-        "capture.a6Title": "Qualquer pasta / Armazenamento BYO",
-        "capture.a6Desc": "Congele qualquer arquivo ou pasta com <code>--path</code>, ou grave blocos cifrados em disco com <code>--local-out</code> para seu próprio S3, R2 ou Git privado.",
-        "qs.title": "Início rápido em 60 segundos",
-        "qs.sub": "Python 3.9+ e PyCA cryptography. Verifique o conhecimento zero offline antes de enviar um único byte.",
-        "qs.copyBtn": "Copiar",
-        "qs.copiedBtn": "Copiado ✓",
-        "qs.copyFail": "Selecionar e copiar",
-        "sec.kicker": "03 · CONHECIMENTO ZERO POR PROJETO",
-        "sec.title": "Confie em matemática legível em 10 minutos, não em termos de uso.",
-        "sec.desc": "Tanto o cliente Python quanto o servidor Cloudflare Workers + D1 são MIT open-source e enxutos o bastante para auditoria linha a linha.",
-        "sec.p1Title": "Chave mestra offline de 256 bits (<code>cvk_...</code>)",
-        "sec.p1Desc": "Gerada via <code>os.urandom(32)</code> estritamente no seu dispositivo e salva com permissão <code>0600</code>. Mantém 2<sup>128</sup> de segurança simétrica sob Grover e nunca toca a rede.",
-        "sec.p2Title": "HKDF-SHA256 por bloco + AEAD vinculado",
-        "sec.p2Desc": "Cada bloco deriva uma chave única de 256 bits via <code>HKDF-SHA256</code> e usa <code>AES-256-GCM</code> ou <code>ChaCha20-Poly1305</code>. O AAD vincula <code>vault_id|chunk_id|cipher_version</code> contra troca ou downgrade.",
-        "sec.p3Title": "Zero vazamento de metadados",
-        "sec.p3Desc": "Ferramenta, caminhos, timestamps e SHA-256 são compactados em gzip <em>dentro</em> do texto cifrado. Até <code>chunk_id</code> é um <code>HMAC-SHA256</code> com chave, e tokens API só ficam no servidor como hash <code>SHA-256</code>.",
-        "sec.p4Title": "100% auditável + exclusão imediata",
-        "sec.p4Desc": "Inspecione <code>vault/continuum_vault.py</code> e <code>vault-worker/worker.js</code>, rode <code>self-test</code> offline em 2 segundos ou apague tudo remotamente a qualquer hora com <code>nuke --yes</code>.",
-        "sec.linkCli": "Auditar cliente (continuum_vault.py)",
-        "sec.linkWorker": "Auditar servidor (worker.js)",
-        "sec.linkHealth": "Ver saúde do nó ao vivo",
-        "access.kicker": "04 · ACESSO E CLOUD CRYO",
-        "access.title": "Comece a congelar grátis hoje. Escale para a nuvem multi-GB depois.",
-        "access.desc": "O motor criptográfico e o protocolo auto-hospedável seguem MIT open-source para sempre. O armazenamento em nuvem pago é opcional para arquivos multi-gigabyte.",
-        "access.freeTag": "CÓDIGO ABERTO · DISPONÍVEL AGORA",
-        "access.freeTitle": "CLI Open-Source + Nó de sincronização gratuito",
-        "access.freePriceSub": "Licença MIT · Grátis para sempre",
-        "access.freeLi1": "CLI completo <code>continuum_vault.py</code> v0.2.0 com todos os adaptadores locais e ZIP",
-        "access.freeLi2": "Modo offline <code>--local-out</code> para seu próprio S3, R2, NAS ou Git privado",
-        "access.freeLi3": "Nó gratuito <code>vault.continuumspec.com</code> (25 MB e 2.000 blocos/cofre, cota atômica)",
-        "access.freeLi4": "Backend auto-hospedável Cloudflare Workers + D1 e exclusão instantânea <code>nuke --yes</code>",
-        "access.freeCta": "Baixar CLI no GitHub",
-        "access.cloudTag": "NUVEM GERENCIADA · EM BREVE",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Acesso antecipado",
-        "access.cloudPriceSub": "A mesma criptografia cliente de conhecimento zero",
-        "access.cloudLi1": "Arquivo em nuvem criptografado multi-GB em Cloudflare R2",
-        "access.cloudLi2": "Sincronização automática em segundo plano no Mac, Linux e Windows",
-        "access.cloudLi3": "Extensões de navegador e celular para sessões web do ChatGPT, Claude e Gemini",
-        "access.cloudLi4": "Zero aprisionamento: exporte ou descriptografe todo o seu arquivo para disco quando quiser",
-        "access.cloudCta": "Entrar na lista Cloud Cryo",
-        "wl.kicker": "LISTA DE ESPERA CLOUD CRYO",
-        "wl.title": "Reserve acesso antecipado ao Continuum Cloud Cryo",
-        "wl.desc": "Um único e-mail quando cofres multi-GB em R2 e captura web/mobile forem liberados. Zero spam, zero rastreadores.",
-        "wl.emailLabel": "Endereço de e-mail",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "Entrar na lista",
-        "wl.hint": "Guardamos seu e-mail apenas para avisar sobre o lançamento. Veja nossa <a href=\"./privacy.html\">Política de Privacidade</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · Cofre Cryo MIT de conhecimento zero",
-        "footer.health": "Saúde do nó",
-        "footer.privacy": "Privacidade",
-        "footer.terms": "Termos",
-        "status.invalidEmail": "Digite um endereço de e-mail válido.",
-        "status.submitting": "Enviando...",
-        "status.mailto": "Abrindo seu cliente de e-mail para confirmar com hello@continuumspec.com.",
-        "status.joinedBtn": "Inscrito",
-        "status.success": "Você está na lista do Cloud Cryo. Avisaremos quando os cofres multi-GB abrirem.",
-        "status.error": "Não foi possível contatar o servidor. Tente novamente ou escreva para hello@continuumspec.com."
-      },
-      ru: {
-        htmlLang: "ru",
-        pageTitle: "Continuum — Архив диалогов с ИИ без потерь и с нулевым разглашением",
-        metaDesc: "Собирайте и замораживайте живые необработанные диалоги с ИИ с шифрованием на вашем устройстве — пока один архив не сможет восстановить вашего ИИ-партнёра и цифровую версию вас.",
-        "nav.why": "Зачем Cryo",
-        "nav.capture": "Сбор данных",
-        "nav.security": "Безопасность",
-        "nav.github": "GitHub",
-        "nav.cta": "Ранний доступ",
-        "hero.eyebrow": "MIT Open-Source · Zero-Knowledge · Архив без потерь",
-        "hero.title": "Один архив без потерь. <span>Два человека.</span>",
-        "hero.sub": "Мы не ставим на сегодняшние алгоритмы сжатия и не делаем очередной пересказ с потерями. Мы сохраняем и замораживаем ваши настоящие диалоги с ИИ — зашифрованные строго на вашем устройстве — пока один архив не сможет восстановить ИИ-партнёра, знающего ваши привычки, и цифровую версию вас.",
-        "hero.ctaPrimary": "Заморозить первый лог",
-        "hero.ctaSecondary": "Проверить крипто на GitHub",
-        "hero.badge1": "256-бит AEAD на клиенте",
-        "hero.badge2": "Сервер видит только шифротекст",
-        "hero.badge3": "Бесплатный узел или свой диск",
-        "why.kicker": "01 · ЗАЧЕМ ЗАМОРОЗКА БЕЗ ПОТЕРЬ",
-        "why.title": "Не выбрасывайте исходный негатив ради мутной миниатюры.",
-        "why.desc": "Ограничения контекста исчезнут быстрее, чем кажется. Единственное, что нельзя будет восстановить потом, — это неотредактированная запись того, как вы думали, спорили и принимали решения.",
-        "why.leftTag": "СЖАТИЕ С ПОТЕРЯМИ СЕГОДНЯ",
-        "why.leftTitle": "Каждая выжимка стирает самый ценный сигнал",
-        "why.leftP1": "Автопересказы, <code>/compact</code> и RAG-фрагменты — временные костыли для контекстных окон 2026 года. Каждый проход сглаживает формулировки, возражения и причины отказа от плана А.",
-        "why.leftP2": "Когда ломается ноутбук, сбрасывается локальная база или закрывается аккаунт, исходные диалоги пропадают навсегда — никакая будущая модель не вернёт выброшенное.",
-        "why.rightTag": "АРХИВ БЕЗ ПОТЕРЬ · CONTINUUM",
-        "why.rightTitle": "Заморозьте полный поток сегодня. Раскройте его на моделях будущего.",
-        "why.rightP1": "Continuum собирает сырой поток диалогов из всех инструментов и шифрует его побайтово на вашем устройстве. Когда модели станут в 10 раз сильнее, тот же архив восстановит двоих:",
-        "why.outcome1": "<strong>1. Вашего ИИ-партнёра</strong>Собеседника, который знает ваши привычки отладки, стиль текста, критерии компромиссов и жёсткие границы — без ежемесячных объяснений с нуля.",
-        "why.outcome2": "<strong>2. Цифровую версию вас</strong>Основанную на тысячах реальных решений, тупиков и инстинктов, а не на причёсанной биографии.",
-        "capture.kicker": "02 · УНИВЕРСАЛЬНЫЙ СБОР БЕЗ ПОТЕРЬ",
-        "capture.title": "Собирает историю из всех ИИ-инструментов, в которых вы работаете.",
-        "capture.desc": "<code>continuum_vault.py</code> (v0.2.0) сам находит локальных агентов, снимает read-only снимок SQLite без блокировки редактора и импортирует официальные ZIP-экспорты.",
-        "capture.a1Tag": "АВТОПОИСК · ЛОКАЛЬНО",
-        "capture.a1Desc": "Инкрементально хэширует и замораживает исходные JSONL-логи всех локальных проектов без изменений в Claude Code.",
-        "capture.a2Tag": "READ-ONLY СНИМОК",
-        "capture.a2Desc": "Копирует <code>state.vscdb</code> во временную папку и читает таблицы чатов и Composer только на чтение — никогда не блокирует запущенную IDE.",
-        "capture.a3Tag": "АВТОПОИСК · ЛОКАЛЬНО",
-        "capture.a3Desc": "Инкрементально отслеживает локальные сессии Codex, повторно шифруя и загружая только изменившиеся файлы.",
-        "capture.a4Tag": "АВТОПОИСК · ЛОКАЛЬНО",
-        "capture.a4Desc": "Замораживает Markdown и JSONL рабочего пространства OpenClaw вместе с полными транскриптами агентов Antigravity.",
-        "capture.a5Tag": "ИМПОРТ ЭКСПОРТОВ",
-        "capture.a5Title": "ZIP-архивы ChatGPT / Claude / Gemini",
-        "capture.a5Desc": "Автоопределение официальных экспортов через <code>--import-zip</code> с защитой от zip-slip и zip-бомб (50 МБ на файл, 150 МБ всего).",
-        "capture.a6Tag": "ЛЮБАЯ ПАПКА И СВОЁ ХРАНИЛИЩЕ",
-        "capture.a6Title": "Любая папка / BYO-хранилище",
-        "capture.a6Desc": "Замораживайте любые файлы через <code>--path</code> или сохраняйте шифрованные чанки через <code>--local-out</code> в свой S3, R2 или приватный Git.",
-        "qs.title": "Быстрый старт за 60 секунд",
-        "qs.sub": "Нужны Python 3.9+ и PyCA cryptography. Проверьте криптографию офлайн до отправки первого байта.",
-        "qs.copyBtn": "Копировать",
-        "qs.copiedBtn": "Скопировано ✓",
-        "qs.copyFail": "Выделите и скопируйте",
-        "sec.kicker": "03 · НУЛЕВОЕ РАЗГЛАШЕНИЕ ПО ПРОЕКТУ",
-        "sec.title": "Доверяйте математике, которую можно прочесть за 10 минут, а не обещаниям.",
-        "sec.desc": "И Python-клиент, и сервер на Cloudflare Workers + D1 открыты под лицензией MIT и намеренно компактны для построчного аудита.",
-        "sec.p1Title": "Офлайн 256-бит мастер-ключ (<code>cvk_...</code>)",
-        "sec.p1Desc": "Генерируется через <code>os.urandom(32)</code> строго на вашем устройстве и хранится с правами <code>0600</code>. Сохраняет 2<sup>128</sup> симметричной стойкости против алгоритма Гровера и никогда не выходит в сеть.",
-        "sec.p2Title": "HKDF-SHA256 на каждый чанк + AEAD",
-        "sec.p2Desc": "Для каждого чанка выводится свой 256-бит ключ через <code>HKDF-SHA256</code> и применяется <code>AES-256-GCM</code> или <code>ChaCha20-Poly1305</code>. AAD связывает <code>vault_id|chunk_id|cipher_version</code> от подмены и понижения.",
-        "sec.p3Title": "Ноль утечки метаданных",
-        "sec.p3Desc": "Имя инструмента, пути, метки времени и SHA-256 сжимаются gzip <em>внутри</em> шифротекста. Даже <code>chunk_id</code> — это <code>HMAC-SHA256</code> с ключом, а токен хранится на сервере только как <code>SHA-256</code>.",
-        "sec.p4Title": "100% аудит + мгновенное удаление",
-        "sec.p4Desc": "Проверьте <code>vault/continuum_vault.py</code> и <code>vault-worker/worker.js</code>, запустите <code>self-test</code> офлайн за 2 секунды или навсегда сотрите удалённый шифротекст командой <code>nuke --yes</code>.",
-        "sec.linkCli": "Аудит клиента (continuum_vault.py)",
-        "sec.linkWorker": "Аудит сервера (worker.js)",
-        "sec.linkHealth": "Проверить статус узла",
-        "access.kicker": "04 · ДОСТУП И CLOUD CRYO",
-        "access.title": "Замораживайте бесплатно сегодня. Масштабируйте в облако завтра.",
-        "access.desc": "Ядро шифрования и self-hosted протокол остаются MIT open-source навсегда. Платное облако опционально для многогигабайтных архивов и фоновой синхронизации.",
-        "access.freeTag": "OPEN-SOURCE · ДОСТУПНО СЕЙЧАС",
-        "access.freeTitle": "Open-Source CLI + Бесплатный узел",
-        "access.freePriceSub": "Лицензия MIT · Бесплатно навсегда",
-        "access.freeLi1": "Полный CLI <code>continuum_vault.py</code> v0.2.0 со всеми локальными и ZIP-адаптерами",
-        "access.freeLi2": "Офлайн-режим <code>--local-out</code> для вашего S3, R2, NAS или приватного Git",
-        "access.freeLi3": "Бесплатный узел <code>vault.continuumspec.com</code> (25 МБ и 2 000 чанков на хранилище, атомарные квоты)",
-        "access.freeLi4": "Собственный деплой Cloudflare Workers + D1 и мгновенная очистка <code>nuke --yes</code>",
-        "access.freeCta": "Скачать CLI на GitHub",
-        "access.cloudTag": "ОБЛАЧНОЕ ХРАНИЛИЩЕ · СКОРО",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Ранний доступ",
-        "access.cloudPriceSub": "Та же клиентская zero-knowledge криптография",
-        "access.cloudLi1": "Зашифрованный облачный архив на много ГБ поверх Cloudflare R2",
-        "access.cloudLi2": "Автоматическая фоновая синхронизация на Mac, Linux и Windows",
-        "access.cloudLi3": "Расширения для браузера и мобильных под веб-сессии ChatGPT, Claude и Gemini",
-        "access.cloudLi4": "Без привязки: выгрузите или расшифруйте весь архив на диск в любой момент",
-        "access.cloudCta": "В лист ожидания Cloud Cryo",
-        "wl.kicker": "ЛИСТ ОЖИДАНИЯ CLOUD CRYO",
-        "wl.title": "Забронируйте ранний доступ к Continuum Cloud Cryo",
-        "wl.desc": "Одно письмо при открытии R2-хранилищ на много ГБ и модулей веб/мобильного захвата. Без спама и трекеров.",
-        "wl.emailLabel": "Электронная почта",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "В лист ожидания",
-        "wl.hint": "Email нужен только для уведомления о запуске. См. <a href=\"./privacy.html\">Политику конфиденциальности</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · Zero-Knowledge Cryo Vault под лицензией MIT",
-        "footer.health": "Статус узла",
-        "footer.privacy": "Конфиденциальность",
-        "footer.terms": "Условия",
-        "status.invalidEmail": "Введите корректный адрес электронной почты.",
-        "status.submitting": "Отправка...",
-        "status.mailto": "Открываем почтовый клиент для подтверждения на hello@continuumspec.com.",
-        "status.joinedBtn": "Готово",
-        "status.success": "Вы в листе ожидания Cloud Cryo. Сообщим, когда откроются R2-хранилища.",
-        "status.error": "Не удалось связаться с сервером. Повторите позже или напишите на hello@continuumspec.com."
-      },
-      ar: {
-        htmlLang: "ar",
-        pageTitle: "Continuum — أرشيف محادثات ذكاء اصطناعي بلا فقدان وبمعرفة صفرية",
-        metaDesc: "التقط وجمّد محادثاتك الخام مع الذكاء الاصطناعي مشفّرة بالكامل على جهازك — حتى يعيد أرشيف واحد بناء شريكك الذكي ونسخة رقمية منك.",
-        "nav.why": "لماذا التجميد",
-        "nav.capture": "الالتقاط",
-        "nav.security": "الأمان",
-        "nav.github": "GitHub",
-        "nav.cta": "وصول مبكر",
-        "hero.eyebrow": "مفتوح المصدر MIT · معرفة صفرية · أرشيف بلا فقدان",
-        "hero.title": "أرشيف واحد بلا فقدان. <span>شخصان.</span>",
-        "hero.sub": "لا نراهن على خوارزميات الضغط اليوم ولا نبني أداة تلخيص أخرى تفقد التفاصيل. نلتقط ونجمّد محادثاتك الحقيقية الخام مع الذكاء الاصطناعي — مشفّرة حصرياً على جهازك — حتى يستطيع أرشيف واحد يوماً ما إعادة بناء شريكك الذكي الذي يعرف كل عادات عملك، ونسخة رقمية منك.",
-        "hero.ctaPrimary": "جمّد أول سجل لك",
-        "hero.ctaSecondary": "راجع التشفير على GitHub",
-        "hero.badge1": "تشفير AEAD 256-bit على جهازك",
-        "hero.badge2": "الخادم يرى نصاً مشفراً فقط",
-        "hero.badge3": "عقدة مجانية أو تخزينك الخاص",
-        "why.kicker": "01 · لماذا التجميد بلا فقدان",
-        "why.title": "لا تتخلَّ عن النسخة الأصلية مقابل صورة مصغّرة منخفضة الدقة.",
-        "why.desc": "حدود السياق ستتلاشى أسرع مما يتوقعه الجميع. الشيء الوحيد الذي يستحيل استعادته لاحقاً هو السجل الخام غير المحرّر لكيفية تفكيرك ونقاشك واتخاذك للقرارات.",
-        "why.leftTag": "التلخيص الفاقد للبيانات اليوم",
-        "why.leftTitle": "كل ضغط يمحو الإشارة الأهم",
-        "why.leftP1": "الملخصات التلقائية وأوامر <code>/compact</code> وتقطيع RAG حلول مؤقتة لقيود سياق 2026. كل تمريرة تطمس صياغتك الدقيقة، واعتراضاتك، وسبب رفضك للخطة الأولى.",
-        "why.leftP2": "عندما يتعطل حاسوبك أو تُمسح قاعدة محلية أو يُغلق حساب، تختفي النصوص الخام إلى الأبد — ولن يتمكن أي نموذج مستقبلي من استرداد ما حُذف.",
-        "why.rightTag": "أرشيف التجميد بلا فقدان · CONTINUUM",
-        "why.rightTitle": "جمّد التدفق الكامل اليوم. حرّره عندما تقفز قدرات النماذج.",
-        "why.rightP1": "يلتقط Continuum محادثاتك الخام غير المحررة عبر كل أدواتك ويشفرها بايت ببايت على جهازك. ومع تضاعف قوة النماذج 10 مرات، يعيد الأرشيف نفسه بناء شخصين:",
-        "why.outcome1": "<strong>1. شريكك الذكي</strong>متعاون يعرف كل عاداتك في تصحيح الأخطاء والكتابة والموازنة بين الخيارات وخطوطك الحمراء — دون إعادة شرح نفسك كل شهر.",
-        "why.outcome2": "<strong>2. نسخة رقمية منك</strong>مبنية على آلاف القرارات الحقيقية والتجارب والحدس — لا على سيرة ذاتية منمّقة لاحقاً.",
-        "capture.kicker": "02 · التقاط شامل بلا فقدان",
-        "capture.title": "التقط كل بيئة ذكاء اصطناعي تعمل عليها بالفعل.",
-        "capture.desc": "يكتشف <code>continuum_vault.py</code> (v0.2.0) وكلاء البرمجة المحليين تلقائياً، ويأخذ لقطة للقراءة فقط من SQLite دون قفل المحرر، ويستورد ملفات ZIP الرسمية.",
-        "capture.a1Tag": "اكتشاف تلقائي · محلي",
-        "capture.a1Desc": "يحسب التجزئة تدريجياً ويجمد سجلات JSONL الخام عبر جميع المشاريع دون أي تعديل على Claude Code.",
-        "capture.a2Tag": "لقطة للقراءة فقط",
-        "capture.a2Desc": "ينسخ <code>state.vscdb</code> إلى مجلد مؤقت ويقرأ جداول المحادثات وComposer للقراءة فقط — لا يقفل محرر Cursor أثناء عمله أبداً.",
-        "capture.a3Tag": "اكتشاف تلقائي · محلي",
-        "capture.a3Desc": "يتتبع سجلات جلسات Codex المحلية تدريجياً لإعادة تشفير ورفع الملفات المتغيرة فقط.",
-        "capture.a4Tag": "اكتشاف تلقائي · محلي",
-        "capture.a4Desc": "يجمد سجل Markdown وJSONL في OpenClaw إلى جانب السجلات الكاملة لجلسات وكلاء Antigravity.",
-        "capture.a5Tag": "مستورد ملفات التصدير",
-        "capture.a5Title": "ملفات ZIP من ChatGPT وClaude وGemini",
-        "capture.a5Desc": "يتعرف تلقائياً على الأرشيفات الرسمية عبر <code>--import-zip</code> مع حماية ضد zip-slip وقنابل الضغط (50 ميجابايت/ملف، 150 ميجابايت إجمالاً).",
-        "capture.a6Tag": "أي مجلد وتخزينك الخاص",
-        "capture.a6Title": "أي مجلد / تخزين BYO دون خادم",
-        "capture.a6Desc": "جمّد أي ملف أو مجلد عبر <code>--path</code>، أو اكتب القطع المشفرة على القرص عبر <code>--local-out</code> لرفعها إلى S3 أو R2 أو Git خاص بك.",
-        "qs.title": "البدء السريع خلال 60 ثانية",
-        "qs.sub": "يتطلب Python 3.9+ ومكتبة PyCA cryptography. تحقق من المعرفة الصفرية محلياً قبل إرسال أي بايت.",
-        "qs.copyBtn": "نسخ",
-        "qs.copiedBtn": "تم النسخ ✓",
-        "qs.copyFail": "حدد وانسخ",
-        "sec.kicker": "03 · معرفة صفرية بالتصميم",
-        "sec.title": "ثق برياضيات يمكنك قراءتها في 10 دقائق، لا بوعود سياسة الخصوصية.",
-        "sec.desc": "عميل Python وخادم المزامنة Cloudflare Workers + D1 كلاهما مفتوح المصدر برخصة MIT وصغير بما يكفي لتدقيقه سطراً بسطر.",
-        "sec.p1Title": "مفتاح رئيسي محلي 256-bit (<code>cvk_...</code>)",
-        "sec.p1Desc": "يُولّد عبر <code>os.urandom(32)</code> حصرياً على جهازك ويُحفظ بصلاحية <code>0600</code>. يحافظ على أمان متماثل 2<sup>128</sup> أمام خوارزمية غروفر ولا يلمس الشبكة أبداً.",
-        "sec.p2Title": "اشتقاق HKDF-SHA256 لكل قطعة + AEAD",
-        "sec.p2Desc": "تشتق كل قطعة مفتاحاً مستقلاً 256-bit عبر <code>HKDF-SHA256</code> وتُشفّر بـ <code>AES-256-GCM</code> أو <code>ChaCha20-Poly1305</code> مع ربط AAD ‏(<code>vault_id|chunk_id|cipher_version</code>) لمنع التبديل أو الخفض.",
-        "sec.p3Title": "صفر تسريب للبيانات الوصفية",
-        "sec.p3Desc": "أسماء الأدوات والمسارات والطوابع الزمنية وSHA-256 تُضغط بـ gzip <em>داخل</em> النص المشفر. وحتى <code>chunk_id</code> هو <code>HMAC-SHA256</code> بمفتاح، ولا يحتفظ الخادم إلا بتجزئة <code>SHA-256</code> لرمز الوصول.",
-        "sec.p4Title": "قابل للتدقيق 100% + مسح فوري",
-        "sec.p4Desc": "افحص <code>vault/continuum_vault.py</code> و<code>vault-worker/worker.js</code> مباشرة، وشغّل <code>self-test</code> دون إنترنت خلال ثانيتين، أو احذف كل البيانات المشفرة عن بُعد فوراً عبر <code>nuke --yes</code>.",
-        "sec.linkCli": "تدقيق العميل (continuum_vault.py)",
-        "sec.linkWorker": "تدقيق الخادم (worker.js)",
-        "sec.linkHealth": "فحص صحة العقدة المباشرة",
-        "access.kicker": "04 · الوصول وCloud Cryo",
-        "access.title": "ابدأ التجميد مجاناً اليوم. وتوسع إلى السحابة متعددة الجيجابايت لاحقاً.",
-        "access.desc": "سيبقى محرك التشفير وبروتوكول المزامنة القابل للاستضافة الذاتية مفتوح المصدر تحت MIT للأبد. التخزين السحابي المدفوع اختياري تماماً للأرشيفات الضخمة.",
-        "access.freeTag": "مفتوح المصدر · متاح الآن",
-        "access.freeTitle": "أداة CLI مفتوحة المصدر + عقدة مزامنة مجانية",
-        "access.freePriceSub": "رخصة MIT · مجاني للأبد",
-        "access.freeLi1": "أداة <code>continuum_vault.py</code> v0.2.0 الكاملة مع جميع محولات الوكلاء وZIP",
-        "access.freeLi2": "وضع <code>--local-out</code> دون اتصال لتخزينك الخاص على S3 أو R2 أو NAS أو Git خاص",
-        "access.freeLi3": "عقدة مجانية <code>vault.continuumspec.com</code> (25 ميجابايت و2,000 قطعة لكل خزنة، حصة ذرية)",
-        "access.freeLi4": "خادم Cloudflare Workers + D1 قابل للاستضافة الذاتية ومسح فوري عبر <code>nuke --yes</code>",
-        "access.freeCta": "احصل على CLI من GitHub",
-        "access.cloudTag": "تخزين سحابي مُدار · قريباً",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "وصول مبكر",
-        "access.cloudPriceSub": "نفس التشفير المحلي بالمعرفة الصفرية",
-        "access.cloudLi1": "أرشيف سحابي مشفر متعدد الجيجابايت على Cloudflare R2",
-        "access.cloudLi2": "مزامنة تلقائية في الخلفية عبر Mac وLinux وWindows",
-        "access.cloudLi3": "إضافات متصفح وجوال لالتقاط جلسات ChatGPT وClaude وGemini على الويب",
-        "access.cloudLi4": "بلا قيود: صدّر أو فك تشفير أرشيفك بالكامل إلى قرصك في أي وقت",
-        "access.cloudCta": "انضم لقائمة انتظار Cloud Cryo",
-        "wl.kicker": "قائمة انتظار CLOUD CRYO",
-        "wl.title": "احجز وصولاً مبكراً إلى Continuum Cloud Cryo",
-        "wl.desc": "رسالة إطلاق واحدة فقط عند فتح خزائن R2 متعددة الجيجابايت وإضافات المتصفح والجوال. بلا إزعاج وبلا بكسلات تتبع.",
-        "wl.emailLabel": "البريد الإلكتروني",
-        "wl.placeholder": "you@domain.dev",
-        "wl.btn": "انضم للقائمة",
-        "wl.hint": "نحفظ بريدك لإشعار الإطلاق فقط. راجع <a href=\"./privacy.html\">سياسة الخصوصية</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · خزنة تجميد مفتوحة المصدر MIT بالمعرفة الصفرية",
-        "footer.health": "صحة العقدة المباشرة",
-        "footer.privacy": "الخصوصية",
-        "footer.terms": "الشروط",
-        "status.invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",
-        "status.submitting": "جارٍ الإرسال...",
-        "status.mailto": "جارٍ فتح تطبيق البريد للتأكيد مع hello@continuumspec.com.",
-        "status.joinedBtn": "تم التسجيل",
-        "status.success": "تمت إضافتك لقائمة Cloud Cryo. سنراسلك عند فتح خزائن R2 متعددة الجيجابايت.",
-        "status.error": "تعذّر الوصول لخادم القائمة. حاول مجدداً أو راسل hello@continuumspec.com."
       }
     };
 
-    const SUPPORTED_LANGS = ["en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar"];
-    const STORAGE_KEY = "continuum_lang";
-    const COUNTRY_TO_LANG = {
-      CN: "zh", TW: "zh", HK: "zh", MO: "zh",
-      JP: "ja",
-      KR: "ko",
-      ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", EC: "es", UY: "es", CR: "es", PA: "es", GT: "es", DO: "es", VE: "es", BO: "es", PY: "es",
-      FR: "fr", BE: "fr", LU: "fr", MC: "fr",
-      DE: "de", AT: "de", CH: "de", LI: "de",
-      BR: "pt", PT: "pt",
-      RU: "ru", BY: "ru", KZ: "ru",
-      SA: "ar", AE: "ar", EG: "ar", QA: "ar", KW: "ar", BH: "ar", OM: "ar", JO: "ar", MA: "ar", DZ: "ar", TN: "ar"
-    };
     let currentLang = "en";
     let waitlistSubmitted = false;
 
     function t(key) {
-      const pack = I18N[currentLang] || I18N.en;
-      return pack[key] !== undefined ? pack[key] : (I18N.en[key] || "");
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
     }
 
     function applyLang(lang) {
-      const target = SUPPORTED_LANGS.includes(lang) ? lang : "en";
-      currentLang = target;
-      const pack = I18N[target];
-
-      document.documentElement.lang = pack.htmlLang;
-      document.documentElement.dir = target === "ar" ? "rtl" : "ltr";
-      document.title = pack.pageTitle;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute("content", pack.metaDesc);
+      currentLang = SUPPORTED_LANGS.includes(lang) ? lang : "en";
+      const dict = I18N[currentLang];
+      document.documentElement.lang = dict.htmlLang || "en";
+      document.title = dict.pageTitle;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute("content", dict.metaDesc);
 
       document.querySelectorAll("[data-i18n]").forEach(function (el) {
         const key = el.getAttribute("data-i18n");
-        const val = pack[key] !== undefined ? pack[key] : I18N.en[key];
-        if (val !== undefined) el.textContent = val;
+        if (key && dict[key] !== undefined) el.textContent = dict[key];
       });
       document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
         const key = el.getAttribute("data-i18n-html");
-        const val = pack[key] !== undefined ? pack[key] : I18N.en[key];
-        if (val !== undefined) el.innerHTML = val;
+        if (key && dict[key] !== undefined) el.innerHTML = dict[key];
       });
       document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
         const key = el.getAttribute("data-i18n-placeholder");
-        if (pack[key] !== undefined) el.setAttribute("placeholder", pack[key]);
+        if (key && dict[key] !== undefined) el.setAttribute("placeholder", dict[key]);
       });
 
       const switcher = document.getElementById("langSwitcher");
-      if (switcher && switcher.value !== target) {
-        switcher.value = target;
-      }
+      if (switcher && switcher.value !== currentLang) switcher.value = currentLang;
 
-      if (waitlistSubmitted) {
-        const wlBtn = document.getElementById("waitlistBtn");
-        const wlStatus = document.getElementById("waitlistStatus");
-        if (wlBtn) wlBtn.textContent = t("status.joinedBtn");
-        if (wlStatus) {
-          wlStatus.textContent = t("status.success");
-          wlStatus.className = "form-status";
-        }
-      }
-    }
-
-    function mapCountryToLang(loc) {
-      const code = (loc || "").toUpperCase();
-      return COUNTRY_TO_LANG[code] || "en";
+      const btn = document.getElementById("waitlistBtn");
+      if (btn && waitlistSubmitted) btn.textContent = t("status.joinedBtn");
     }
 
     async function detectAndInitLang() {
@@ -2166,9 +1348,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
           applyLang(saved);
           return;
         }
-      } catch (_) {
-        // Ignore storage access restrictions
-      }
+      } catch (_) {}
 
       try {
         const controller = new AbortController();
@@ -2178,14 +1358,12 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         if (res.ok) {
           const text = await res.text();
           const match = text.match(/^loc=([A-Z]{2})$/m);
-          if (match && match[1]) {
-            applyLang(mapCountryToLang(match[1]));
+          if (match && match[1] && ZH_COUNTRIES.has(match[1].toUpperCase())) {
+            applyLang("zh");
             return;
           }
         }
-      } catch (_) {
-        // Fallback silently to English on local preview or network failure
-      }
+      } catch (_) {}
 
       applyLang("en");
     }
@@ -2196,11 +1374,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
         switcher.addEventListener("change", function () {
           const chosen = switcher.value;
           applyLang(chosen);
-          try {
-            localStorage.setItem(STORAGE_KEY, chosen);
-          } catch (_) {
-            // Ignore storage access restrictions
-          }
+          try { localStorage.setItem(STORAGE_KEY, chosen); } catch (_) {}
         });
       }
 
@@ -2215,12 +1389,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
           const text = codeEl.textContent || "";
           let ok = false;
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            try {
-              await navigator.clipboard.writeText(text);
-              ok = true;
-            } catch (_) {
-              ok = false;
-            }
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { ok = false; }
           }
           if (!ok) {
             try {
@@ -2233,9 +1402,7 @@ python3 vault/continuum_vault.py thaw --out ./restored</pre>
               ta.select();
               ok = document.execCommand("copy");
               document.body.removeChild(ta);
-            } catch (_) {
-              ok = false;
-            }
+            } catch (_) { ok = false; }
           }
           clearTimeout(copyTimer);
           if (ok) {

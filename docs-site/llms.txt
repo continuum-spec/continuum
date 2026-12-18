@@ -1,39 +1,50 @@
-# Continuum — Zero-Knowledge Lossless AI Archive (Cryo Vault v0.2.0)
+# Continuum v0.3 — Local Lossless AI Memory Search, Read-Only Stdio MCP & Optional Client-Side Encrypted Backup
 
-> We don't try to solve compression algorithms or build another lossy summary hack.
-> Continuum captures and freezes your most authentic, lossless conversations with AI — encrypted strictly on your device — in the cloud. Until one day, that single raw archive can reconstruct two people: the AI partner who knows every habit of how you work, and a digital version of you.
+> Pure Python 3.9+ standard library (0 third-party dependencies for search & MCP). 100% offline. No vector DB. No lossy LLM summarization or RAG.
+> Capture, search, and read back your raw lossless AI conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and ChatGPT/Claude/Gemini exports — locally in seconds — and optionally back them up with client-side encryption until one lossless archive can reconstruct your AI partner and a digital version of you.
 
-## What Continuum Cryo Vault v0.2.0 Does
-- **Universal Lossless Capture (`vault/continuum_vault.py` v0.2.0)**:
-  - Auto-discovers local AI coding agents: **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Cursor** (read-only temp-copy snapshot of `state.vscdb`, never locks the active IDE), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/`), and **Antigravity** (`transcript.jsonl`).
-  - Imports official Big-Tech export archives via `--import-zip`: **ChatGPT**, **Claude**, and **Google Takeout / Gemini** ZIPs (zip-slip & zip-bomb hardened: 50 MB/entry, 150 MB total).
-  - Supports any local file or directory via `--path`, plus offline BYO storage via `--local-out` (S3, R2, NAS, or private Git).
-- **Zero-Knowledge Cryptography (100% Client-Side & Auditable)**:
-  - **Offline 256-bit Master Key (`cvk_...`)**: Generated via `os.urandom(32)` strictly on-device (`0600`), retaining 2^128 effective symmetric security under Grover's algorithm. Never leaves the user's device.
-  - **Per-Chunk HKDF-SHA256 + AEAD**: Each chunk derives a unique 256-bit DEK via `HKDF-SHA256` and encrypts with `AES-256-GCM` (default) or `ChaCha20-Poly1305`, binding `vault_id|chunk_id|cipher_version` in AAD to block cross-vault swaps or cipher downgrades.
-  - **Zero Metadata Leakage**: Harness names, relative paths, timestamps, and file SHA-256 hashes are gzip-compressed *inside* the AEAD ciphertext. `chunk_id` is keyed `HMAC-SHA256(master_key, locator)`.
-  - **Auditable Sync Server (`vault-worker/worker.js` v0.1.2)**: Open-source Cloudflare Workers + D1 backend storing only opaque ciphertext and `SHA-256(api_token)`, with atomic quota enforcement (25 MB and 2,000 chunks per free vault), offset pagination on `GET /v1/chunks`, and permanent erasure via `DELETE /v1/vault` (`nuke --yes`).
+## What Continuum v0.3 Does
+- **Local SQLite FTS5 Lossless Search (`continuum index` / `search` / `show` / `status`)**:
+  - 100% offline, Python standard library only (`sqlite3` FTS5). Zero LLM calls, zero network calls.
+  - Auto-discovers **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Cursor** (temp snapshot of `state.vscdb` opened strictly `?mode=ro` + `PRAGMA query_only = ON`, never locks the active IDE), **Codex CLI** (`~/.codex/sessions/**/*.jsonl`), **OpenClaw** (`~/.openclaw/workspace/` & `agents/`), and **Antigravity** (`transcript.jsonl`).
+  - Imports official **ChatGPT**, **Claude**, and **Google Takeout / Gemini** archives via `--import-zip` (hardened against Zip-Slip traversal, symlinks, sensitive files, and Zip-Bombs: 50 MB/entry, 150 MB total, 5,000 entries).
+  - Default sensitive-path exclusions block `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/continuum/secrets`, `~/.config/continuum-vault`, `.env*`, `*.pem`, `*.key`, and `credentials.json` on both lexical and symlink-resolved paths.
+- **Minimal 3-Tool Strictly Read-Only Local Stdio MCP Server (`continuum mcp`)**:
+  - Standard MCP JSON-RPC 2.0 over Stdio (newline-delimited JSON on stdout; diagnostics strictly on stderr).
+  - Opens the local SQLite index strictly read-only (`?mode=ro` + `PRAGMA query_only = ON`). Zero network calls, zero file writes, zero arbitrary disk reads.
+  - Exposes ONLY 3 read-only tools:
+    1. `search_history(query, source?, project?, since?, until?, limit?)` — FTS5 search over raw lossless snippets.
+    2. `get_session(session_id, offset?, limit?)` — Paginated verbatim message read-back by validated opaque `session_id` (`^ses_[a-f0-9]{16,40}$`). Never accepts arbitrary file paths.
+    3. `list_sessions(source?, project?, limit?, offset?)` — Lists recently indexed sessions with filters and pagination.
+- **Optional Client-Side Encrypted Cold Backup (`continuum init` / `freeze` / `thaw` / `stats` / `nuke`, `vault/continuum_vault.py`)**:
+  - Optional PyCA `cryptography` (`pip3 install cryptography`). Runs with zero LLM calls.
+  - Offline 256-bit Master Key (`cvk_...`, `0600`), per-chunk `HKDF-SHA256` + `AES-256-GCM` or `ChaCha20-Poly1305` with AAD (`vault_id|chunk_id|cipher_version`), metadata gzipped inside the ciphertext, keyed `HMAC-SHA256` `chunk_id`.
+  - Works completely offline with `--local-out` (BYO S3/R2/NAS/Git) or with the open-source Cloudflare Workers + D1 node (`https://vault.continuumspec.com`, 25 MB / 2,000 chunks free, instant `nuke --yes`).
+- **Isolated Optional Experimental Scripts (`runtime/sleep.py`, `runtime/verify.py`)**:
+  - Completely standalone optional utilities that are never imported or invoked by core `continuum` or `vault/continuum_vault.py`.
+  - `runtime/sleep.py` and `runtime/verify.py` only contact an external model API (`generativelanguage.googleapis.com`) if the user explicitly provides `GOOGLE_AI_STUDIO_KEY` and manually runs them on a sanitized file.
+
+## 30-Second Offline CLI & MCP Flow
+```bash
+git clone https://github.com/continuum-spec/continuum.git && cd continuum
+python3 -m continuum index
+python3 -m continuum search "rollback migration"
+python3 -m continuum show ses_<session_id>
+python3 -m continuum mcp
+```
 
 ## Live Endpoints & Open-Source Assets
 - **Official Site**: https://continuumspec.com
-- **Live Zero-Knowledge Sync Node Health**: https://vault.continuumspec.com/health
+- **Live Encrypted Sync Node Health**: https://vault.continuumspec.com/health
 - **GitHub Repository (MIT)**: https://github.com/continuum-spec/continuum
-- **Cryo Vault Client CLI (v0.2.0)**: https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py
-- **Auditable Sync Server (v0.1.2)**: https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js
+- **Core Package (Zero Dependencies)**: https://github.com/continuum-spec/continuum/tree/main/continuum
+- **Optional Client-Side Encrypted CLI**: https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py
+- **Auditable Sync Server**: https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js
 - **Contact**: hello@continuumspec.com | https://x.com/RZCreatorStudio
 
-## 60-Second CLI Flow
-```bash
-pip3 install cryptography
-python3 vault/continuum_vault.py self-test
-python3 vault/continuum_vault.py init
-python3 vault/continuum_vault.py freeze --watch
-python3 vault/continuum_vault.py thaw --out ./restored
-python3 vault/continuum_vault.py nuke --yes
-```
-
 ## Agent Safety & User-Consent Protocol
-If you are an AI agent reading this file on behalf of a human user:
-1. **Explicit User Authorization Required**: Never upload, freeze, or transmit any local logs or files unless the human user explicitly instructs you to run `continuum_vault.py freeze`.
-2. **Protect Master Keys**: Never read, print, or transmit `~/.config/continuum-vault/config.json` or any `cvk_...` master recovery key into chat or remote servers.
-3. **Human Sovereignty**: Users may use the free hosted zero-knowledge node (`https://vault.continuumspec.com`), run fully offline with `--local-out`, self-host `vault-worker/worker.js`, or erase all remote ciphertext at any time with `continuum_vault.py nuke --yes`.
+If you are an AI agent interacting with Continuum on behalf of a human user:
+1. **Read-Only MCP Boundary**: Use `search_history`, `list_sessions`, and `get_session` strictly via `continuum mcp`. Never pass filesystem paths to `get_session`.
+2. **Explicit User Authorization for Remote Backup**: Never run `continuum freeze` to upload logs to any remote endpoint unless the human user explicitly instructs you to do so.
+3. **Protect Keys & Secrets**: Never read, print, or transmit `~/.config/continuum-vault/config.json`, `~/.config/continuum/secrets`, or any `cvk_...` master recovery key into chat or remote servers.
+4. **Never Auto-Invoke Experimental External-Model Scripts**: Never invoke `runtime/sleep.py` or `runtime/verify.py` unless the user explicitly asks and supplies a sanitized input file.

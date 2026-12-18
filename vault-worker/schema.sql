@@ -1,4 +1,4 @@
--- Continuum Cryo Vault D1 Schema (Zero-Knowledge Metadata-Minimal)
+-- Continuum Cryo Vault D1 Schema (Client-Side Encrypted, Metadata-Minimal)
 CREATE TABLE IF NOT EXISTS vaults (
     vault_id TEXT PRIMARY KEY,
     token_hash TEXT UNIQUE NOT NULL,

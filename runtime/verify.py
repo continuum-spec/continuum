@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+"""
+OPTIONAL EXPERIMENTAL VERIFIER SCRIPT — STRICTLY ISOLATED FROM CORE CONTINUUM.
+
+Trust & Network Boundary Notice:
+- Core Continuum (`continuum index`, `search`, `show`, `mcp`, `status`, and `vault/continuum_vault.py`)
+  runs 100% offline with ZERO LLM calls and NEVER imports or invokes this script.
+- `runtime/verify.py` is a standalone, opt-in cold-start wakeup probe script that ONLY calls
+  Google's Gemini API (`generativelanguage.googleapis.com`) when you manually provide
+  `GOOGLE_AI_STUDIO_KEY` (or `--key-file`) and explicitly run this script on a sanitized/synthetic bundle.
+"""
 import argparse, json, os, sys, urllib.request
 from pathlib import Path
 
