@@ -8,6 +8,8 @@ Pure **Python 3.9+ standard library** (`0` third-party dependencies for search &
 
 Every auto-summary or `/compact` pass discards the exact phrasing, dead ends, and edge-case reasoning you later need. **Continuum** keeps the **100% lossless raw conversation substrate** locally searchable today — and optionally backs it up with **client-side encryption** across machines — until one lossless archive can reconstruct two people: the AI partner who knows every habit of how you work, and a digital version of you.
 
+![Continuum v0.3.0 terminal demo: 100% offline local SQLite FTS5 indexing across Claude Code, Cursor (?mode=ro), and Codex CLI, instant cross-tool search, verbatim session show, and 3-tool read-only stdio MCP read-back](assets/continuum_v03_demo.gif)
+
 ---
 
 ## 30-Second Quickstart (Zero Dependencies, 100% Offline)
