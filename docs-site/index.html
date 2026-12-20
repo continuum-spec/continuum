@@ -3,1076 +3,439 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Continuum v0.3 — Local Lossless AI Memory Search &amp; Read-Only MCP</title>
-  <meta name="description" content="Search raw AI conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs locally via SQLite FTS5, and let your coding agent read them back over a 3-tool read-only Stdio MCP server. Zero third-party dependencies." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2314181F'/%3E%3Cstop offset='100%25' stop-color='%23090B0E'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='url(%23g)'/%3E%3Ccircle cx='512' cy='512' r='390' fill='none' stroke='%231E242E' stroke-width='10'/%3E%3Cpath d='M 380 350 A 180 180 0 1 0 380 674 L 644 350' fill='none' stroke='%23F4F4F5' stroke-width='68' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 644 674 A 180 180 0 1 0 644 350 L 380 674' fill='none' stroke='url(%23a)' stroke-width='68' stroke-linecap='round' stroke-linejoin='round' opacity='0.94'/%3E%3Ccircle cx='512' cy='512' r='32' fill='%23F4F4F5'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg: #090B0E;
-      --bg-elev: #0E1218;
-      --bg-card: #121720;
-      --bg-code: #0B0F15;
-      --border: #1E2633;
-      --border-strong: #2C3748;
-      --text: #ECEFF4;
-      --text-muted: #94A3B8;
-      --text-dim: #64748B;
-      --accent: #2DD4BF;
-      --accent-hover: #5EEAD4;
-      --accent-soft: rgba(45, 212, 191, 0.10);
-      --accent-border: rgba(45, 212, 191, 0.32);
-      --danger: #F87171;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --max-w: 1080px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      background-image:
-        radial-gradient(circle at 16% 0%, rgba(45, 212, 191, 0.08), transparent 40%),
-        radial-gradient(circle at 86% 10%, rgba(45, 212, 191, 0.045), transparent 36%);
-    }
-
-    a { color: var(--accent); text-decoration: none; transition: color 0.15s ease; }
-    a:hover { color: var(--accent-hover); }
-
-    code {
-      font-family: var(--mono);
-      font-size: 0.85em;
-      background: rgba(148, 163, 184, 0.1);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 5px;
-      padding: 0.12em 0.42em;
-      color: #D9F9F4;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(9, 11, 14, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      gap: 16px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .brand:hover { color: var(--text); }
-    .brand-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      display: block;
-      flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(45, 212, 191, 0.18);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 0.9rem;
-      flex-shrink: 0;
-    }
-    .nav-links a {
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      padding: 7px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent) !important;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .nav-cta:hover {
-      background: rgba(45, 212, 191, 0.18);
-      border-color: var(--accent);
-    }
-    .lang-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-    .lang-globe {
-      position: absolute;
-      left: 9px;
-      font-size: 0.82rem;
-      pointer-events: none;
-      opacity: 0.85;
-    }
-    .lang-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      font-family: var(--sans);
-      font-size: 0.8rem;
-      padding: 6px 20px 6px 28px;
-      cursor: pointer;
-      outline: none;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .lang-select:hover, .lang-select:focus {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-      white-space: nowrap;
-    }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary {
-      background: var(--accent);
-      color: #061312;
-      border-color: var(--accent);
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: #04100F;
-    }
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover {
-      border-color: var(--accent-border);
-      color: var(--accent-hover);
-      background: #151C27;
-    }
-
-    /* Sections */
-    section {
-      padding: 80px 0;
-      border-top: 1px solid var(--border);
-    }
-    .eyebrow, .section-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      margin-bottom: 14px;
-    }
-    .eyebrow {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-    }
-    h1 {
-      font-size: clamp(2.1rem, 4.1vw, 3.15rem);
-      line-height: 1.14;
-      letter-spacing: -0.03em;
-      font-weight: 750;
-      margin-bottom: 18px;
-    }
-    h1 span { color: var(--accent); }
-    h2 {
-      font-size: clamp(1.6rem, 2.9vw, 2.25rem);
-      line-height: 1.22;
-      letter-spacing: -0.025em;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    h3 {
-      font-size: 1.06rem;
-      line-height: 1.35;
-      font-weight: 650;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-    .section-desc {
-      color: var(--text-muted);
-      max-width: 700px;
-      font-size: 1rem;
-      margin-bottom: 34px;
-    }
-
-    /* Hero */
-    .hero {
-      border-top: none;
-      padding: 72px 0 84px;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-      gap: 36px;
-      align-items: center;
-    }
-    .hero-sub {
-      color: var(--text-muted);
-      font-size: 1.02rem;
-      line-height: 1.72;
-      margin-bottom: 26px;
-      max-width: 540px;
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .trust-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      font-family: var(--mono);
-      font-size: 0.77rem;
-      color: var(--text-dim);
-    }
-    .trust-row span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .trust-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    /* Terminal */
-    .terminal {
-      background: var(--bg-code);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(45, 212, 191, 0.06);
-      direction: ltr;
-      text-align: left;
-    }
-    .terminal-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: #10151E;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--text-dim);
-      gap: 10px;
-    }
-    .terminal-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .dots {
-      display: inline-flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .dots i {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #2B3444;
-      display: block;
-    }
-    .terminal pre {
-      padding: 16px 18px 18px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      line-height: 1.66;
-      overflow-x: auto;
-      color: #CBD5E1;
-      margin: 0;
-    }
-    .hero .terminal pre {
-      padding: 16px 16px 18px;
-      font-size: 0.725rem;
-      line-height: 1.64;
-    }
-    .t-prompt { color: var(--accent); }
-    .t-cmd { color: #F8FAFC; }
-    .t-ok { color: #34D399; }
-    .t-dim { color: #64748B; }
-    .t-key { color: #7DD3FC; }
-    .t-val { color: #FDE68A; }
-
-    /* Contrast Grid */
-    .contrast-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    .contrast-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    .contrast-card.featured {
-      border-color: var(--accent-border);
-      background: linear-gradient(180deg, rgba(45, 212, 191, 0.06) 0%, var(--bg-card) 48%);
-    }
-    .card-badge {
-      display: inline-block;
-      align-self: flex-start;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.05em;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.09);
-      color: var(--text-muted);
-      border: 1px solid var(--border-strong);
-    }
-    .contrast-card.featured .card-badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent-border);
-    }
-    .contrast-card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-    .outcome-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 4px;
-    }
-    .outcome-item {
-      padding: 13px 15px;
-      border-radius: var(--radius-sm);
-      background: rgba(9, 11, 14, 0.55);
-      border: 1px solid var(--border);
-      font-size: 0.91rem;
-      color: var(--text-muted);
-    }
-    .outcome-item strong {
-      color: var(--text);
-      display: block;
-      margin-bottom: 3px;
-    }
-
-    /* Capture Grid + Quickstart + MCP */
-    .adapter-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 40px;
-    }
-    .adapter-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.15s ease;
-    }
-    .adapter-card:hover { border-color: var(--border-strong); }
-    .adapter-tag {
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--accent);
-      letter-spacing: 0.04em;
-    }
-    .adapter-card p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      line-height: 1.56;
-    }
-    .adapter-path {
-      margin-top: auto;
-      padding-top: 6px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--text-dim);
-      word-break: break-all;
-    }
-
-    .quickstart-wrap {
-      scroll-margin-top: 84px;
-      display: grid;
-      gap: 20px;
-    }
-    .quickstart-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .quickstart-head p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-    .mcp-config-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .btn-copy {
-      background: rgba(45, 212, 191, 0.1);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .btn-copy:hover { background: rgba(45, 212, 191, 0.2); }
-    .btn-copy.copied {
-      background: var(--accent);
-      color: #051210;
-      border-color: var(--accent);
-    }
-
-    /* Security 4-Pillar */
-    .security-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .pillar-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .pillar-num {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--accent);
-      letter-spacing: 0.06em;
-    }
-    .pillar-card p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-    .audit-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 26px;
-    }
-
-    /* Access & Waitlist */
-    .access-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-    .tier-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 22px;
-    }
-    .tier-card.tier-cloud {
-      border-color: var(--accent-border);
-      background: linear-gradient(180deg, rgba(45, 212, 191, 0.055) 0%, var(--bg-card) 55%);
-    }
-    .tier-price {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 8px 12px;
-      margin: 12px 0 18px;
-    }
-    .tier-price-main {
-      font-family: var(--mono);
-      font-size: 1.75rem;
-      font-weight: 750;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .tier-price-sub {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-    }
-    .tier-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      color: var(--text-muted);
-      font-size: 0.91rem;
-    }
-    .tier-list li {
-      position: relative;
-      padding-left: 18px;
-    }
-    .tier-list li::before {
-      content: "→";
-      position: absolute;
-      left: 0;
-      color: var(--accent);
-      font-family: var(--mono);
-    }
-
-    .waitlist-box {
-      background: var(--bg-elev);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 28px;
-      align-items: center;
-    }
-    .waitlist-box p {
-      color: var(--text-muted);
-      font-size: 0.93rem;
-    }
-    .waitlist-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .input-row {
-      display: flex;
-      gap: 10px;
-    }
-    .input-row input {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg-code);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 11px 14px;
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .input-row input:focus { border-color: var(--accent); }
-    .input-row input::placeholder { color: var(--text-dim); }
-    .form-hint {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-    }
-    .form-status {
-      font-size: 0.86rem;
-      min-height: 1.3em;
-      color: var(--accent);
-    }
-    .form-status.error { color: var(--danger); }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 34px 0 42px;
-      font-size: 0.85rem;
-      color: var(--text-dim);
-    }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .footer-links a { color: var(--text-muted); }
-    .footer-links a:hover { color: var(--accent); }
-
-    /* Responsive */
-    @media (max-width: 920px) {
-      .hero-grid,
-      .contrast-grid,
-      .mcp-config-grid,
-      .security-grid,
-      .access-grid,
-      .waitlist-box {
-        grid-template-columns: 1fr;
-      }
-      .adapter-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .nav-links a:not(.nav-cta) { display: none; }
-      .nav-links { gap: 10px; }
-    }
-    @media (max-width: 580px) {
-      .container { padding: 0 18px; }
-      section { padding: 60px 0; }
-      .hero { padding: 48px 0 60px; }
-      .adapter-grid { grid-template-columns: 1fr; }
-      .input-row { flex-direction: column; }
-      .nav-cta { font-size: 0.78rem; padding: 6px 10px; }
-      .lang-select { font-size: 0.74rem; padding: 6px 16px 6px 24px; }
-    }
-  </style>
+  <title>Continuum — Local Lossless AI Memory Search &amp; Read-Only MCP</title>
+  <meta name="description" content="Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs into local SQLite FTS5 in 30 seconds, and let coding agents read them back via a 3-tool read-only stdio MCP server. Python 3.9+ stdlib only." />
+  <link rel="canonical" href="https://continuumspec.com/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23faf9f5'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%231c1b18' stroke-width='3'/%3E%3Cpath d='M 24 22 A 10 10 0 1 0 24 42 L 40 22' fill='none' stroke='%231c1b18' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 40 42 A 10 10 0 1 0 40 22 L 24 42' fill='none' stroke='%231d4e89' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
-          <defs>
-            <radialGradient id="navBgA" cx="50%" cy="45%" r="65%">
-              <stop offset="0%" stop-color="#14181F"/>
-              <stop offset="100%" stop-color="#090B0E"/>
-            </radialGradient>
-            <linearGradient id="navAccentA" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2DD4BF"/>
-              <stop offset="100%" stop-color="#0D9488"/>
-            </linearGradient>
-          </defs>
-          <rect width="1024" height="1024" fill="url(#navBgA)"/>
-          <circle cx="512" cy="512" r="390" fill="none" stroke="#1E242E" stroke-width="8"/>
-          <path d="M 380 350 A 180 180 0 1 0 380 674 L 644 350" fill="none" stroke="#F4F4F5" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M 644 674 A 180 180 0 1 0 644 350 L 380 674" fill="none" stroke="url(#navAccentA)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"/>
-          <circle cx="512" cy="512" r="30" fill="#F4F4F5"/>
-        </svg>
-        <span>continuum</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
+  <div class="top-rule" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <div class="masthead-left">
+        <a class="wordmark" href="#top">Continuum</a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub" data-i18n="mast.sub">Local Lossless AI Memory · v0.3</span>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#quickstart" data-i18n="nav.quickstart">Quickstart</a>
         <a href="#why" data-i18n="nav.why">Why Lossless</a>
-        <a href="#capture" data-i18n="nav.capture">Search &amp; MCP</a>
+        <a href="#sources" data-i18n="nav.sources">Sources &amp; MCP</a>
         <a href="#security" data-i18n="nav.security">Security</a>
-        <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
-        <a href="#quickstart" class="nav-cta" data-i18n="nav.cta">30s Quickstart</a>
-        <div class="lang-wrap">
-          <span class="lang-globe" aria-hidden="true">🌐</span>
-          <select id="langSwitcher" class="lang-select" aria-label="Select language">
-            <option value="en">English</option>
-            <option value="zh">简体中文</option>
-          </select>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang-btn="en" aria-pressed="true">EN</button>
+          <span class="lang-div" aria-hidden="true">|</span>
+          <button type="button" class="lang-btn" data-lang-btn="zh" aria-pressed="false">中文</button>
         </div>
+        <a class="nav-repo" href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub (MIT) ↗</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <!-- Hero -->
+  <main id="top">
+    <!-- Editorial Hero + Executive Specification Ledger -->
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="eyebrow" data-i18n="hero.eyebrow">MIT Open-Source · Python Stdlib Only · 100% Offline</div>
-          <h1 data-i18n-html="hero.title">Search Every AI Chat.<br><span>Lossless. Local. MCP.</span></h1>
-          <p class="hero-sub" data-i18n="hero.sub">
-            Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and official export ZIPs into local SQLite FTS5 in 30 seconds — and let your coding agent read back verbatim past sessions over a 3-tool read-only Stdio MCP server. Zero vector DBs. Zero lossy LLM summaries.
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="kicker" data-i18n="hero.kicker">MIT Open-Source · Python 3.9+ Stdlib · 100% Offline Core</div>
+          <h1 data-i18n="hero.title">Lossless Local Memory Across Every Coding Agent</h1>
+          <p class="deck" data-i18n-html="hero.deck">
+            Index raw transcripts from <strong>Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity</strong>, and official export ZIPs into local <strong>SQLite FTS5</strong> in 30 seconds—then let any coding agent read back verbatim past sessions over a <strong>3-tool strictly read-only stdio MCP server</strong>. Zero third-party dependencies. Zero vector databases. Zero lossy LLM summaries.
           </p>
-          <div class="cta-row">
-            <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaPrimary">Run 30-Second Demo</a>
-            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="hero.ctaSecondary">Inspect Source on GitHub</a>
+          <div class="btn-row">
+            <a class="btn-ink" href="#quickstart" data-i18n="hero.ctaPrimary">30s Quickstart</a>
+            <a class="btn-outline" href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaSecondary">Inspect Source ↗</a>
           </div>
-          <div class="trust-row">
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge1">0 third-party deps (Python 3.9+)</em></span>
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge2">Read-only MCP (?mode=ro)</em></span>
-            <span><i class="trust-dot"></i><em style="font-style:normal;" data-i18n="hero.badge3">Optional client-side encrypted backup</em></span>
+          <div class="byline">
+            <span data-i18n-html="hero.by1"><strong>License:</strong> MIT</span>
+            <span data-i18n-html="hero.by2"><strong>Dependencies:</strong> 0 third-party packages</span>
+            <span data-i18n-html="hero.by3"><strong>MCP Surface:</strong> 3 read-only tools</span>
+            <span data-i18n-html="hero.by4"><strong>Directory:</strong> <a class="grade-link" href="https://glama.ai/mcp/servers/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">Glama Grade A ↗</a></span>
           </div>
         </div>
 
-        <div class="terminal" aria-label="Continuum v0.3 Local Search and Read-Only MCP Demo">
-          <div class="terminal-bar">
-            <div class="terminal-bar-left">
-              <div class="dots"><i></i><i></i><i></i></div>
-              <span>continuum · v0.3.0 · FTS5 + MCP</span>
+        <aside class="ledger" aria-label="System Specification">
+          <div class="ledger-head">
+            <span data-i18n="ledger.head">System Specification</span>
+            <span class="mono">v0.3.0 · stdlib</span>
+          </div>
+          <dl class="ledger-list">
+            <div class="ledger-row">
+              <dt data-i18n="ledger.r1k">Local Search Index</dt>
+              <dd>
+                <span class="val-teal" data-i18n="ledger.r1v">SQLite FTS5 (Offline)</span>
+                <span class="ledger-meta" data-i18n="ledger.r1m">External-content FTS5 + CJK fallback · 0 LLM calls · 0 network</span>
+              </dd>
             </div>
-            <span>0 deps · MIT</span>
-          </div>
-          <pre><span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum index</span>
-<span class="t-ok">  Indexed 42 sessions</span> <span class="t-dim">(updated=42, msgs=1840, 0 network)</span>
-<span class="t-dim">  SQLite FTS5: ~/.local/share/continuum/index.db</span>
-
-<span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum search "rollback migration"</span>
-<span class="t-ok">  1.</span> <span class="t-key">[claude-code/billing]</span> <span class="t-val">ses_9f4a82c10e7b31a4...</span>
-<span class="t-dim">     ...rejected Plan A because [rollback migration] locks...</span>
-
-<span class="t-prompt">$</span> <span class="t-cmd">python3 -m continuum show ses_9f4a82c10e7b31a4...</span>
-<span class="t-key">  [14] USER:</span> Keep raw logs; rollback migration must stay atomic.
-
-<span class="t-dim"># Install 0-dep CLI &amp; connect Coding Agent (read-only MCP):</span>
-<span class="t-prompt">$</span> <span class="t-cmd">pip install -e .</span>
-<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- continuum mcp</span>
-<span class="t-ok">  tools:</span> <span class="t-val">search_history</span> · <span class="t-val">get_session</span> · <span class="t-val">list_sessions</span></pre>
-        </div>
+            <div class="ledger-row">
+              <dt data-i18n="ledger.r2k">Agent Read-Back</dt>
+              <dd>
+                <span class="val-cobalt" data-i18n="ledger.r2v">3-Tool Read-Only MCP</span>
+                <span class="ledger-meta" data-i18n-html="ledger.r2m"><code>search_history</code> · <code>get_session</code> · <code>list_sessions</code> (<code>?mode=ro</code>)</span>
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-i18n="ledger.r3k">Cursor DB Safety</dt>
+              <dd>
+                <span class="val-strong" data-i18n="ledger.r3v">Temp RO WAL Snapshot</span>
+                <span class="ledger-meta" data-i18n-html="ledger.r3m">Copies <code>state.vscdb</code> + WAL sidecars · <code>PRAGMA query_only = ON</code></span>
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-i18n="ledger.r4k">Secret Exclusions</dt>
+              <dd>
+                <span class="val-strong" data-i18n="ledger.r4v">Dual-State Path Guard</span>
+                <span class="ledger-meta" data-i18n-html="ledger.r4m">Blocks <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>.env*</code>, <code>*.key</code>, Zip-Slip</span>
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-i18n="ledger.r5k">Cold Backup (Opt.)</dt>
+              <dd>
+                <span class="val-ochre" data-i18n="ledger.r5v">Client-Side 256-Bit AEAD</span>
+                <span class="ledger-meta" data-i18n-html="ledger.r5m"><code>HKDF-SHA256</code> + <code>AES-256-GCM</code> / <code>ChaCha20-Poly1305</code> · BYO or D1</span>
+              </dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </section>
 
-    <!-- Section 1: Why Lossless Local Memory -->
-    <section id="why">
-      <div class="container">
-        <div class="section-kicker" data-i18n="why.kicker">01 · WHY LOSSLESS LOCAL MEMORY</div>
-        <h2 data-i18n="why.title">Keep the raw negative searchable today — and intact forever.</h2>
-        <p class="section-desc" data-i18n="why.desc">
-          Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, debugged, and built.
-        </p>
-
-        <div class="contrast-grid">
-          <div class="contrast-card">
-            <span class="card-badge" data-i18n="why.leftTag">LOSSY SUMMARIES &amp; VECTOR RAG</span>
-            <h3 data-i18n="why.leftTitle">Compaction erases the signal that matters most</h3>
-            <p data-i18n-html="why.leftP1">
-              Auto-summaries, <code>/compact</code> passes, and vector RAG chunks flatten exact phrasing, edge-case pushback, and why you rejected Plan A—while adding embedding dependencies and cloud drift.
-            </p>
-            <p data-i18n="why.leftP2">
-              Meanwhile, write-only backup zips sit cold on disk where neither you nor your coding agent can search or recall them during real work.
-            </p>
-          </div>
-
-          <div class="contrast-card featured">
-            <span class="card-badge" data-i18n="why.rightTag">LOSSLESS SUBSTRATE · CONTINUUM v0.3</span>
-            <h3 data-i18n="why.rightTitle">Instant cross-tool search today. Two people tomorrow.</h3>
-            <p data-i18n="why.rightP1">
-              Continuum indexes your raw, unedited sessions locally in SQLite FTS5 so you and your coding agent can read them back verbatim in milliseconds—while preserving the exact lossless stream for future models to reconstruct:
-            </p>
-            <div class="outcome-list">
-              <div class="outcome-item" data-i18n-html="why.outcome1">
-                <strong>1. Your AI Partner</strong>
-                An agent that recalls how you actually debug, weigh tradeoffs, and draw hard boundaries—grounded in verbatim past sessions, not lossy guesses.
-              </div>
-              <div class="outcome-item" data-i18n-html="why.outcome2">
-                <strong>2. A Digital Version of You</strong>
-                Built from thousands of real decisions, dead ends, and instincts preserved byte-for-byte—never flattened by 2026 compression hacks.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 2: Universal Capture, Local FTS5 Search & 3-Tool MCP -->
-    <section id="capture">
-      <div class="container">
-        <div class="section-kicker" data-i18n="capture.kicker">02 · CROSS-TOOL INDEX &amp; 3-TOOL READ-ONLY MCP</div>
-        <h2 data-i18n="capture.title">One local index across every AI workspace you use.</h2>
-        <p class="section-desc" data-i18n-html="capture.desc">
-          <code>continuum</code> v0.3 runs purely on Python's standard library (<code>sqlite3</code> FTS5): auto-discovers local coding agents, safely snapshots Cursor SQLite read-only, imports official ZIP exports, and serves coding agents over Stdio MCP.
-        </p>
-
-        <div class="adapter-grid">
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a1Tag">AUTO-DISCOVERED · OFFLINE</span>
-            <h3>Claude Code</h3>
-            <p data-i18n="capture.a1Desc">Incrementally hashes and indexes raw project JSONL transcripts locally with zero edits to Claude Code.</p>
-            <div class="adapter-path">~/.claude/projects/**/*.jsonl</div>
-          </div>
-
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a2Tag">READ-ONLY SNAPSHOT (?mode=ro)</span>
-            <h3>Cursor</h3>
-            <p data-i18n-html="capture.a2Desc">Copies <code>state.vscdb</code> (+WAL sidecars) to a temp dir and reads strictly with <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.</p>
-            <div class="adapter-path">workspaceStorage/*/state.vscdb</div>
-          </div>
-
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a3Tag">AUTO-DISCOVERED · OFFLINE</span>
-            <h3>Codex CLI</h3>
-            <p data-i18n="capture.a3Desc">Indexes local Codex session transcripts incrementally so only changed sessions are re-parsed into SQLite FTS5.</p>
-            <div class="adapter-path">~/.codex/sessions/**/*.jsonl</div>
-          </div>
-
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a4Tag">AUTO-DISCOVERED · OFFLINE</span>
-            <h3>OpenClaw &amp; Antigravity</h3>
-            <p data-i18n-html="capture.a4Desc">Indexes OpenClaw workspace Markdown &amp; JSONL logs alongside Antigravity agent session transcripts.</p>
-            <div class="adapter-path">~/.openclaw/ · transcript.jsonl</div>
-          </div>
-
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a5Tag">HARDENED ZIP IMPORTER</span>
-            <h3 data-i18n="capture.a5Title">ChatGPT / Claude / Gemini ZIPs</h3>
-            <p data-i18n-html="capture.a5Desc">Imports official archives via <code>--import-zip</code>, blocking Zip-Slip traversal, symlinks, secret files, and Zip-Bombs (50 MB/entry, 150 MB total).</p>
-            <div class="adapter-path">--import-zip ~/Downloads/export.zip</div>
-          </div>
-
-          <div class="adapter-card">
-            <span class="adapter-tag" data-i18n="capture.a6Tag">STDIO JSON-RPC 2.0 · READ-ONLY</span>
-            <h3 data-i18n="capture.a6Title">3-Tool Coding Agent MCP</h3>
-            <p data-i18n-html="capture.a6Desc">Exposes strictly <code>search_history</code>, <code>get_session</code> (opaque <code>session_id</code> only), and <code>list_sessions</code> over Stdio with zero disk writes or network calls.</p>
-            <div class="adapter-path">python3 -m continuum mcp</div>
-          </div>
-        </div>
-
-        <div id="quickstart" class="quickstart-wrap">
-          <div class="quickstart-head">
+    <!-- Figure 01: 30-Second Local Search & MCP Read-Back Listing -->
+    <section id="quickstart" class="band">
+      <div class="wrap">
+        <div class="figure-shell">
+          <div class="figure-header">
             <div>
-              <h3 data-i18n="qs.title">30-Second Quickstart (Zero Dependencies)</h3>
-              <p data-i18n="qs.sub">Python 3.9+ standard library only. No pip install required to index, search, or run the read-only MCP server.</p>
+              <div class="fig-kicker" data-i18n="fig1.kicker">Figure 01 · 30-Second Local Search &amp; MCP Read-Back</div>
+              <h2 data-i18n="fig1.title">Index Locally. Search Verbatim. Mount Read-Only MCP.</h2>
+              <p data-i18n="fig1.sub">
+                Runs directly on Python 3.9+ standard library without installing third-party packages. Switch views to copy the CLI workflow or drop-in agent MCP configuration.
+              </p>
+            </div>
+            <div class="seg-tabs" role="tablist" aria-label="Setup views">
+              <button type="button" class="seg-btn active" data-tab="cli" role="tab" aria-selected="true" data-i18n="fig1.tabCli">30s CLI Demo</button>
+              <button type="button" class="seg-btn" data-tab="mcp-cli" role="tab" aria-selected="false" data-i18n="fig1.tabMcpCli">Claude Code / Codex</button>
+              <button type="button" class="seg-btn" data-tab="mcp-json" role="tab" aria-selected="false" data-i18n="fig1.tabMcpJson">Cursor / Antigravity</button>
             </div>
           </div>
 
-          <div class="terminal">
-            <div class="terminal-bar">
-              <div class="terminal-bar-left">
-                <div class="dots"><i></i><i></i><i></i></div>
-                <span>quickstart.sh · continuum v0.3.0</span>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <div class="code-panel-meta">
+                <span id="codeTabFile">quickstart.sh · continuum v0.3.0</span>
+                <span class="code-tag" id="codeTabBadge">0 deps · offline</span>
               </div>
-              <button type="button" class="btn-copy" id="copyQuickstartBtn" data-i18n="qs.copyBtn">Copy</button>
+              <button type="button" class="btn-copy" id="copyCodeBtn" data-i18n="fig1.copyBtn">Copy</button>
             </div>
-            <pre id="quickstartCode">git clone https://github.com/continuum-spec/continuum.git &amp;&amp; cd continuum
+            <pre id="codeDisplay"></pre>
+          </div>
 
-# 1. Index raw local conversations offline (Claude Code, Cursor, Codex, OpenClaw, Antigravity)
-python3 -m continuum index
-
-# Optional: also import official ChatGPT / Claude / Gemini export ZIPs
-python3 -m continuum index --import-zip ~/Downloads/chatgpt_export.zip
-
-# 2. Search across every tool instantly via SQLite FTS5
+          <div class="mcp-strip">
+            <div class="mcp-mini">
+              <div class="mcp-mini-title">
+                <em style="font-style:normal;" data-i18n="fig1.strip1Title">One-Line Agent Mount (Claude Code &amp; Codex)</em>
+                <span>Stdio · ?mode=ro</span>
+              </div>
+              <pre>pip install -e .
+claude mcp add continuum -- continuum mcp
+codex mcp add continuum -- continuum mcp</pre>
+            </div>
+            <div class="mcp-mini">
+              <div class="mcp-mini-title">
+                <em style="font-style:normal;" data-i18n="fig1.strip2Title">Zero-Install Invocation (No pip Required)</em>
+                <span>Python 3.9+ stdlib</span>
+              </div>
+              <pre>python3 -m continuum index
 python3 -m continuum search "rollback migration"
-
-# 3. Read back verbatim lossless messages by opaque session_id
-python3 -m continuum show ses_&lt;session_id&gt;
-
-# 4. Run the strictly read-only 3-tool Stdio MCP server (or optional: pip install -e .)
 python3 -m continuum mcp</pre>
+            </div>
           </div>
 
-          <div class="mcp-config-grid">
-            <div class="terminal">
-              <div class="terminal-bar">
-                <div class="terminal-bar-left">
-                  <div class="dots"><i></i><i></i><i></i></div>
-                  <span>Claude Code &amp; Codex CLI · 1-Line MCP</span>
-                </div>
-                <span>Stdio</span>
-              </div>
-              <pre><span class="t-dim"># After `pip install -e .` (zero external deps):</span>
-<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- continuum mcp</span>
-<span class="t-prompt">$</span> <span class="t-cmd">codex mcp add continuum -- continuum mcp</span>
-
-<span class="t-dim"># Or directly from cloned repo without pip:</span>
-<span class="t-prompt">$</span> <span class="t-cmd">claude mcp add continuum -- \</span>
-  <span class="t-cmd">env PYTHONPATH=/path/to/continuum python3 -m continuum mcp</span></pre>
-            </div>
-
-            <div class="terminal">
-              <div class="terminal-bar">
-                <div class="terminal-bar-left">
-                  <div class="dots"><i></i><i></i><i></i></div>
-                  <span>Cursor &amp; Antigravity · mcp_config.json</span>
-                </div>
-                <span>Read-Only</span>
-              </div>
-              <pre>{
-  <span class="t-key">"mcpServers"</span>: {
-    <span class="t-key">"continuum"</span>: {
-      <span class="t-key">"command"</span>: <span class="t-val">"python3"</span>,
-      <span class="t-key">"args"</span>: [<span class="t-val">"-m"</span>, <span class="t-val">"continuum"</span>, <span class="t-val">"mcp"</span>],
-      <span class="t-key">"env"</span>: { <span class="t-key">"PYTHONPATH"</span>: <span class="t-val">"/path/to/continuum"</span> }
-    }
-  }
-}</pre>
-            </div>
+          <div class="figure-foot">
+            <span data-i18n-html="fig1.footLeft">Offline test suite: <code>python3 -m unittest discover -s tests -v</code> (13/13 tests, zero external packages).</span>
+            <span data-i18n-html="fig1.footRight">Custom index path: pass <code>--db /path/index.db</code> or set <code>CONTINUUM_DB</code>.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Security & Trust Boundaries -->
-    <section id="security">
-      <div class="container">
-        <div class="section-kicker" data-i18n="sec.kicker">03 · SECURITY &amp; TRUST BOUNDARIES</div>
-        <h2 data-i18n="sec.title">Small enough to audit line by line before trusting a single byte.</h2>
-        <p class="section-desc" data-i18n="sec.desc">
-          Core Continuum is pure Python stdlib with hard read-only boundaries, default secret exclusions, and optional client-side encrypted cold backup. No hidden telemetry, no surprise model calls.
-        </p>
-
-        <div class="security-grid">
-          <div class="pillar-card">
-            <span class="pillar-num">01 / READ-ONLY MCP</span>
-            <h3 data-i18n="sec.p1Title">Strictly Read-Only SQLite &amp; Opaque IDs</h3>
-            <p data-i18n-html="sec.p1Desc"><code>continuum mcp</code> opens SQLite exclusively with <code>?mode=ro</code> and <code>PRAGMA query_only = ON</code>. <code>get_session</code> accepts only validated opaque IDs (<code>ses_&lt;hex&gt;</code>) and never reads arbitrary filesystem paths. Logs go strictly to <code>stderr</code>; 0 network calls, 0 file writes.</p>
-          </div>
-
-          <div class="pillar-card">
-            <span class="pillar-num">02 / SECRET EXCLUSIONS</span>
-            <h3 data-i18n="sec.p2Title">Canonical Path &amp; Secret-File Guards</h3>
-            <p data-i18n-html="sec.p2Desc">Every lexical and symlink-resolved path is checked before reading. Defaults exclude <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on disk and inside ZIP imports.</p>
-          </div>
-
-          <div class="pillar-card">
-            <span class="pillar-num">03 / ZERO CORE LLM CALLS</span>
-            <h3 data-i18n="sec.p3Title">100% Offline Core · Isolated Optional Scripts</h3>
-            <p data-i18n-html="sec.p3Desc">Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted <code>freeze/thaw</code> make <strong>zero LLM calls</strong>. Standalone experimental scripts in <code>runtime/</code> (such as <code>runtime/sleep.py</code>) are completely isolated and only call an external model API if you explicitly provide an API key and invoke them manually.</p>
-          </div>
-
-          <div class="pillar-card">
-            <span class="pillar-num">04 / OPTIONAL CLIENT-SIDE ENCRYPTED BACKUP</span>
-            <h3 data-i18n="sec.p4Title">Client-Side 256-Bit AEAD Cold Backup</h3>
-            <p data-i18n-html="sec.p4Desc">Need encrypted off-device sync? Optional <code>continuum freeze / thaw</code> derives per-chunk keys via <code>HKDF-SHA256</code> and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding—works offline with <code>--local-out</code> or our auditable Cloudflare Worker, with instant <code>nuke --yes</code>.</p>
-          </div>
-        </div>
-
-        <div class="audit-links">
-          <a href="https://github.com/continuum-spec/continuum/tree/main/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkCore">Audit Core (continuum/)</a>
-          <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkCli">Audit Encrypted Backup CLI</a>
-          <a href="https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkWorker">Audit Sync Worker (worker.js)</a>
-          <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sec.linkHealth">Check Live Node Health</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: Access & Optional Cloud Cryo Waitlist -->
-    <section id="waitlist">
-      <div class="container">
-        <div class="section-kicker" data-i18n="access.kicker">04 · OPEN-SOURCE CORE &amp; OPTIONAL CLOUD BACKUP</div>
-        <h2 data-i18n="access.title">100% free locally today. Optional multi-GB encrypted cloud next.</h2>
-        <p class="section-desc" data-i18n="access.desc">
-          Local lossless indexing, SQLite FTS5 search, the read-only MCP server, and client-side encrypted backup stay MIT open-source forever. Managed cloud storage is strictly optional.
-        </p>
-
-        <div class="access-grid">
-          <div class="tier-card">
-            <div>
-              <span class="card-badge" data-i18n="access.freeTag">OPEN-SOURCE · AVAILABLE NOW</span>
-              <h3 style="margin-top:14px;" data-i18n="access.freeTitle">Continuum v0.3 CLI &amp; MCP + Free Sync Node</h3>
-              <div class="tier-price">
-                <span class="tier-price-main">$0</span>
-                <span class="tier-price-sub" data-i18n="access.freePriceSub">MIT License · Forever</span>
-              </div>
-              <ul class="tier-list">
-                <li data-i18n-html="access.freeLi1">Zero-dependency local SQLite FTS5 <code>index / search / show</code> across 5 local AI tools + ZIPs</li>
-                <li data-i18n-html="access.freeLi2">3-tool strictly read-only Stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>)</li>
-                <li data-i18n-html="access.freeLi3">Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage</li>
-                <li data-i18n-html="access.freeLi4">Free hosted <code>vault.continuumspec.com</code> sync node (25 MB &amp; 2,000 chunks/vault) + <code>nuke --yes</code></li>
-              </ul>
-            </div>
-            <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="access.freeCta">Get Continuum v0.3 on GitHub</a>
-          </div>
-
-          <div class="tier-card tier-cloud">
-            <div>
-              <span class="card-badge" data-i18n="access.cloudTag">OPTIONAL MANAGED SYNC · COMING SOON</span>
-              <h3 style="margin-top:14px;" data-i18n="access.cloudTitle">Continuum Cloud Cryo</h3>
-              <div class="tier-price">
-                <span class="tier-price-main" data-i18n="access.cloudPriceMain">Early Access</span>
-                <span class="tier-price-sub" data-i18n="access.cloudPriceSub">Same client-side 256-bit AEAD crypto</span>
-              </div>
-              <ul class="tier-list">
-                <li data-i18n="access.cloudLi1">Multi-GB client-side encrypted cloud backup on Cloudflare R2 object storage</li>
-                <li data-i18n="access.cloudLi2">Automatic encrypted archive sync across Mac, Linux, and Windows machines</li>
-                <li data-i18n="access.cloudLi3">Browser &amp; mobile capture companions for ChatGPT, Claude, and Gemini web sessions</li>
-                <li data-i18n="access.cloudLi4">Zero lock-in: thaw and re-index your entire archive locally anytime</li>
-              </ul>
-            </div>
-            <a href="#waitlistEmail" class="btn btn-primary" data-i18n="access.cloudCta">Join Cloud Cryo Waitlist</a>
-          </div>
-        </div>
-
-        <div class="waitlist-box">
+    <!-- Editorial Comparison: Why Lossless Local Substrate -->
+    <section id="why" class="band band-alt">
+      <div class="wrap">
+        <div class="sec-head">
           <div>
-            <div class="section-kicker" data-i18n="wl.kicker">CLOUD CRYO WAITLIST</div>
-            <h3 style="font-size:1.28rem;margin-bottom:8px;" data-i18n="wl.title">Reserve early access to Continuum Cloud Cryo</h3>
-            <p data-i18n="wl.desc">
-              One launch email when multi-GB client-side encrypted R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.
+            <div class="sec-num" data-i18n="why.num">Section 01 · Architectural Trade-Off</div>
+            <h2 data-i18n="why.title">Keep the Raw Negative Searchable Today—and Intact Forever</h2>
+            <p data-i18n="why.desc">
+              Context windows are expanding faster than any summary format can stay relevant. The only artifact you cannot regenerate later is the unedited record of how you actually debugged, argued, and decided.
             </p>
           </div>
-          <form class="waitlist-form" id="waitlistForm" novalidate>
-            <div class="input-row">
-              <label for="waitlistEmail" class="sr-only" data-i18n="wl.emailLabel">Email address</label>
-              <input id="waitlistEmail" name="email" type="email" placeholder="you@domain.dev" data-i18n-placeholder="wl.placeholder" autocomplete="email" required />
-              <button type="submit" class="btn btn-primary" id="waitlistBtn" data-i18n="wl.btn">Join Waitlist</button>
+        </div>
+
+        <div class="table-frame">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;" data-i18n="why.thDim">Dimension</th>
+                <th style="width:40%;" data-i18n="why.thLossy">Lossy Summaries &amp; Vector RAG</th>
+                <th style="width:40%;" data-i18n="why.thLossless">Continuum v0.3 Lossless Substrate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-title" data-i18n="why.r1d">Signal Retention</td>
+                <td class="col-lossy" data-i18n-html="why.r1a">Auto-summaries, <code>/compact</code> passes, and vector chunks flatten exact stack traces, edge-case pushback, and why Plan A was rejected.</td>
+                <td class="col-lossless" data-i18n="why.r1b">Preserves 100% raw verbatim turns across tools in local SQLite FTS5—exact error strings, flags, and tradeoffs stay retrievable byte-for-byte.</td>
+              </tr>
+              <tr>
+                <td class="cell-title" data-i18n="why.r2d">Runtime Footprint</td>
+                <td class="col-lossy" data-i18n="why.r2a">Requires embedding models, vector stores, background LLM extraction calls, and ongoing cloud API cost.</td>
+                <td class="col-lossless" data-i18n-html="why.r2b">Pure Python 3.9+ stdlib (<code>dependencies = []</code>). Zero embeddings, zero GPUs, zero background LLM calls.</td>
+              </tr>
+              <tr>
+                <td class="cell-title" data-i18n="why.r3d">Active Agent Recall</td>
+                <td class="col-lossy" data-i18n="why.r3a">Cold backup archives sit unread on disk, while lossy RAG surfaces paraphrased fragments without session provenance.</td>
+                <td class="col-lossless" data-i18n-html="why.r3b">3-tool read-only stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>) returns paginated verbatim turns with opaque session IDs.</td>
+              </tr>
+              <tr>
+                <td class="cell-title" data-i18n="why.r4d">Future Upside</td>
+                <td class="col-lossy" data-i18n="why.r4a">Locked to 2026 compression heuristics; once raw logs are discarded, stronger future models cannot recover missing signal.</td>
+                <td class="col-lossless" data-i18n="why.r4b">One unedited cross-tool substrate stays re-indexable and optionally client-side encrypted as models grow 10× stronger.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="outcome-grid">
+          <div class="outcome-box">
+            <div class="outcome-kicker" data-i18n="why.o1k">Long-Term Outcome 01</div>
+            <h3 data-i18n="why.o1t">Your AI Partner</h3>
+            <p data-i18n="why.o1p">An agent grounded in verbatim transcripts of how you actually debug, weigh tradeoffs, and enforce engineering boundaries—rather than re-explaining your habits every month.</p>
+          </div>
+          <div class="outcome-box">
+            <div class="outcome-kicker" data-i18n="why.o2k">Long-Term Outcome 02</div>
+            <h3 data-i18n="why.o2t">A Digital Version of You</h3>
+            <p data-i18n="why.o2p">Reconstructed from thousands of real technical decisions, dead ends, and instincts preserved byte-for-byte—never flattened by today's lossy compaction hacks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table 01: Cross-Tool Capture & Read-Only MCP Matrix -->
+    <section id="sources" class="band">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-num" data-i18n="tbl1.num">Table 01 · Ingestion &amp; Read-Back Matrix</div>
+            <h2 data-i18n="tbl1.title">Cross-Tool Support &amp; Read-Only Capture Mechanisms</h2>
+            <p data-i18n="tbl1.desc">
+              Every built-in collector operates strictly offline with SHA-256 incremental change detection and dual-state sensitive-path guards.
+            </p>
+          </div>
+          <a class="btn-outline" href="https://github.com/continuum-spec/continuum/blob/main/continuum/collectors.py" target="_blank" rel="noopener noreferrer" data-i18n="tbl1.cta">Inspect collectors.py ↗</a>
+        </div>
+
+        <div class="table-frame">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="tbl1.th1">Source / Interface</th>
+                <th data-i18n="tbl1.th2">Mode</th>
+                <th data-i18n="tbl1.th3">Local Path / Input</th>
+                <th data-i18n="tbl1.th4">Lock Safety &amp; Hardening</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-title">Claude Code</td>
+                <td><span class="tag-pill tag-teal" data-i18n="tbl1.mAuto">Auto-Offline</span></td>
+                <td class="cell-mono">~/.claude/projects/**/*.jsonl</td>
+                <td data-i18n="tbl1.d1">Incremental SHA-256 hash skip; lexical + realpath symlink containment with zero edits to Claude Code.</td>
+              </tr>
+              <tr>
+                <td class="cell-title">Cursor</td>
+                <td><span class="tag-pill tag-cobalt" data-i18n="tbl1.mRo">RO Snapshot</span></td>
+                <td class="cell-mono">workspaceStorage/*/state.vscdb<br>globalStorage/state.vscdb</td>
+                <td data-i18n-html="tbl1.d2">Copies <code>state.vscdb</code> (+ <code>-wal</code>/<code>-shm</code>) to a temp dir and opens <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.</td>
+              </tr>
+              <tr>
+                <td class="cell-title">Codex CLI</td>
+                <td><span class="tag-pill tag-teal" data-i18n="tbl1.mAuto">Auto-Offline</span></td>
+                <td class="cell-mono">~/.codex/sessions/**/*.jsonl</td>
+                <td data-i18n-html="tbl1.d3">Lossless capture of <code>session_meta</code>, <code>response_item</code>, and <code>event_msg</code> turns with incremental re-indexing.</td>
+              </tr>
+              <tr>
+                <td class="cell-title">OpenClaw &amp; Antigravity</td>
+                <td><span class="tag-pill tag-teal" data-i18n="tbl1.mAuto">Auto-Offline</span></td>
+                <td class="cell-mono">~/.openclaw/{workspace,agents}/<br>~/.gemini/antigravity/brain/**/transcript.jsonl</td>
+                <td data-i18n="tbl1.d4">Captures workspace Markdown, JSONL logs, and full agent transcripts under canonical path containment.</td>
+              </tr>
+              <tr>
+                <td class="cell-title" data-i18n="tbl1.s5">ChatGPT / Claude / Gemini ZIPs</td>
+                <td><span class="tag-pill" data-i18n="tbl1.mZip">--import-zip</span></td>
+                <td class="cell-mono">--import-zip ~/Downloads/export.zip</td>
+                <td data-i18n="tbl1.d5">Blocks Zip-Slip traversal, symlinks, secret filenames, and streaming Zip-Bombs (50 MB/entry, 150 MB total, 5,000 entries).</td>
+              </tr>
+              <tr>
+                <td class="cell-title" data-i18n="tbl1.s6">3-Tool Stdio MCP Server</td>
+                <td><span class="tag-pill tag-cobalt" data-i18n="tbl1.mMcp">Read-Only MCP</span></td>
+                <td class="cell-mono">continuum mcp<br>~/.local/share/continuum/index.db</td>
+                <td data-i18n-html="tbl1.d6">Exposes only <code>search_history</code>, <code>get_session</code> (regex-validated <code>ses_&lt;hex&gt;</code> only), and <code>list_sessions</code>. Opens <code>?mode=ro</code>; 0 writes, 0 network.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="table-note" data-i18n-html="tbl1.note">
+          Notes: Custom folders or files can also be indexed offline via <code>--path</code> and remain subject to the exact same sensitive-path exclusions. Containerized deployment is verified on <a href="https://glama.ai/mcp/servers/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">Glama (Official Vendor · Grade A)</a> using a non-root, zero-pip <code>python:3.12-slim</code> Dockerfile.
+        </p>
+      </div>
+    </section>
+
+    <!-- Specification 04: Security & Trust Boundaries -->
+    <section id="security" class="band band-alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-num" data-i18n="sec.num">Specification 02 · Security &amp; Trust Boundaries</div>
+            <h2 data-i18n="sec.title">Small Enough to Audit Line by Line Before Trusting a Single Byte</h2>
+            <p data-i18n="sec.desc">
+              Explicit read-only database enforcement, default secret exclusions, transparent script isolation, and optional client-side encrypted cold backup.
+            </p>
+          </div>
+        </div>
+
+        <div class="spec-grid">
+          <article class="spec-item">
+            <div class="spec-index">01</div>
+            <div>
+              <h3 data-i18n="sec.p1t">Strictly Read-Only SQLite &amp; Opaque IDs</h3>
+              <p data-i18n-html="sec.p1p">
+                <code>continuum mcp</code> opens the local SQLite index strictly in URI read-only mode (<code>?mode=ro</code>) with <code>PRAGMA query_only = ON</code>, and never creates a missing database file. <code>get_session</code> accepts only regex-validated opaque IDs (<code>^ses_[a-f0-9]{16,40}$</code>) and never reads arbitrary filesystem paths. Diagnostics go solely to <code>stderr</code> so <code>stdout</code> remains pure JSON-RPC 2.0.
+              </p>
             </div>
-            <div class="form-hint" data-i18n-html="wl.hint">We store your email only for Cloud Cryo launch notice. Read our <a href="./privacy.html">Privacy Policy</a>.</div>
-            <div class="form-status" id="waitlistStatus" role="status" aria-live="polite"></div>
-          </form>
+          </article>
+
+          <article class="spec-item">
+            <div class="spec-index">02</div>
+            <div>
+              <h3 data-i18n="sec.p2t">Dual-State Path &amp; Secret-File Exclusions</h3>
+              <p data-i18n-html="sec.p2p">
+                Every candidate path is checked in both lexical normalized form and symlink-resolved <code>realpath</code> form before reading. Defaults refuse <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>~/.config/continuum-vault</code>, <code>.git</code>, <code>.env</code> / <code>.env.*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on local disk and inside imported ZIP archives.
+              </p>
+            </div>
+          </article>
+
+          <article class="spec-item">
+            <div class="spec-index">03</div>
+            <div>
+              <h3 data-i18n="sec.p3t">Zero Core LLM Calls · Isolated Optional Scripts</h3>
+              <p data-i18n-html="sec.p3p">
+                Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted cold backup (<code>freeze</code> / <code>thaw</code>) make <strong>zero LLM calls</strong>; core local search and MCP make <strong>zero network requests</strong>. Standalone optional utilities under <code>runtime/</code> (such as <code>runtime/sleep.py</code> and <code>runtime/verify.py</code>) are never imported or invoked by core Continuum and only call an external model API if you explicitly supply an API key and run them manually.
+              </p>
+            </div>
+          </article>
+
+          <article class="spec-item">
+            <div class="spec-index">04</div>
+            <div>
+              <h3 data-i18n="sec.p4t">Optional Client-Side 256-Bit AEAD Cold Backup</h3>
+              <p data-i18n-html="sec.p4p">
+                For off-device sync, optional <code>continuum init / freeze / thaw</code> (requiring optional PyCA <code>cryptography</code>) keeps a local 256-bit Master Key (<code>cvk_...</code>, <code>0600</code>), derives per-chunk DEKs via <code>HKDF-SHA256</code>, and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding. Works offline with <code>--local-out</code> or the auditable Cloudflare Worker, with instant <code>nuke --yes</code> erasure.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="audit-bar">
+          <span class="audit-bar-label" data-i18n="sec.auditLabel">Direct Source Audit:</span>
+          <a href="https://github.com/continuum-spec/continuum/tree/main/continuum" target="_blank" rel="noopener noreferrer">continuum/ ↗</a>
+          <a href="https://github.com/continuum-spec/continuum/blob/main/continuum/security.py" target="_blank" rel="noopener noreferrer">security.py ↗</a>
+          <a href="https://github.com/continuum-spec/continuum/blob/main/vault/continuum_vault.py" target="_blank" rel="noopener noreferrer">vault/continuum_vault.py ↗</a>
+          <a href="https://github.com/continuum-spec/continuum/blob/main/vault-worker/worker.js" target="_blank" rel="noopener noreferrer">vault-worker/worker.js ↗</a>
+          <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer">vault.continuumspec.com/health ↗</a>
+          <a href="https://glama.ai/mcp/servers/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">Glama Grade A ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Source Core & Optional Cloud Cryo Waitlist -->
+    <section id="waitlist" class="band">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-num" data-i18n="acc.num">Section 03 · Licensing &amp; Optional Sync</div>
+            <h2 data-i18n="acc.title">100% Free Locally Forever. Optional Encrypted Cloud Next.</h2>
+            <p data-i18n="acc.desc">
+              Local lossless indexing, SQLite FTS5 search, the 3-tool read-only MCP server, and client-side encrypted cold backup remain MIT open-source with zero vendor lock-in.
+            </p>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <div class="panel-ledger">
+            <div>
+              <div class="panel-kicker teal" data-i18n="acc.freeTag">Available Now · MIT License</div>
+              <h3 data-i18n="acc.freeTitle">Continuum v0.3 Core CLI &amp; MCP</h3>
+              <p class="panel-sub" data-i18n="acc.freeSub">$0 forever · Self-contained on your machine</p>
+              <ul class="panel-list">
+                <li data-i18n-html="acc.freeL1">Zero-dependency local SQLite FTS5 <code>index / search / show / status</code> across 5 local AI tools and official export ZIPs.</li>
+                <li data-i18n-html="acc.freeL2">3-tool strictly read-only stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>).</li>
+                <li data-i18n-html="acc.freeL3">Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage (S3, R2, NAS, private Git).</li>
+                <li data-i18n-html="acc.freeL4">Free hosted <code>vault.continuumspec.com</code> sync node (25 MB / 2,000 chunks per vault) + instant <code>nuke --yes</code>.</li>
+              </ul>
+            </div>
+            <div>
+              <a class="btn-outline" href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer" data-i18n="acc.freeCta">Get Continuum v0.3 on GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="panel-ledger">
+            <div>
+              <div class="panel-kicker" data-i18n="acc.cloudTag">Optional Managed Storage · Coming Soon</div>
+              <h3 data-i18n="acc.cloudTitle">Continuum Cloud Cryo</h3>
+              <p class="panel-sub" data-i18n="acc.cloudSub">Early Access · Identical client-side 256-bit AEAD encryption</p>
+              <ul class="panel-list">
+                <li data-i18n="acc.cloudL1">Multi-GB client-side encrypted archive backed by Cloudflare R2 object storage.</li>
+                <li data-i18n="acc.cloudL2">Background encrypted archive sync across Mac, Linux, and Windows workstations.</li>
+                <li data-i18n="acc.cloudL3">Browser &amp; mobile capture companions for ChatGPT, Claude, and Gemini web sessions.</li>
+                <li data-i18n="acc.cloudL4">Zero lock-in: thaw and re-index your complete raw archive locally at any time.</li>
+              </ul>
+            </div>
+
+            <div class="waitlist-block">
+              <div class="waitlist-label" data-i18n="wl.label">Cloud Cryo Launch Notice</div>
+              <p class="waitlist-note" data-i18n="wl.desc">One email when multi-GB client-side encrypted R2 vaults open. Zero spam, zero tracking pixels.</p>
+              <form id="waitlistForm" novalidate>
+                <div class="input-row">
+                  <label for="waitlistEmail" class="sr-only" data-i18n="wl.emailLabel">Email address</label>
+                  <input id="waitlistEmail" name="email" type="email" placeholder="you@domain.dev" data-i18n-placeholder="wl.placeholder" autocomplete="email" required />
+                  <button type="submit" class="btn-ink" id="waitlistBtn" data-i18n="wl.btn">Join Waitlist</button>
+                </div>
+                <div class="form-hint" data-i18n-html="wl.hint">Used strictly for Cloud Cryo launch notice. Read our <a href="./privacy.html">Privacy Policy</a>.</div>
+                <div class="form-status" id="waitlistStatus" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
+  <footer class="colophon">
+    <div class="wrap colophon-inner">
       <div data-i18n-html="footer.copy">
-        <strong style="color:var(--text);font-family:var(--mono);">Continuum</strong> © 2026 · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup
+        <strong>Continuum</strong> · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup · v0.3.0
       </div>
-      <div class="footer-links">
+      <div class="colophon-links">
         <a href="https://github.com/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" data-i18n="footer.health">Live Node Health</a>
+        <a href="https://glama.ai/mcp/servers/continuum-spec/continuum" target="_blank" rel="noopener noreferrer">Glama Grade A</a>
+        <a href="https://vault.continuumspec.com/health" target="_blank" rel="noopener noreferrer" data-i18n="footer.health">Node Health</a>
         <a href="./llms.txt">llms.txt</a>
         <a href="./privacy.html" data-i18n="footer.privacy">Privacy</a>
         <a href="./terms.html" data-i18n="footer.terms">Terms</a>
@@ -1088,205 +451,368 @@ python3 -m continuum mcp</pre>
     const SUPPORTED_LANGS = ["en", "zh"];
     const ZH_COUNTRIES = new Set(["CN", "HK", "TW", "MO", "SG"]);
 
+    const CODE_TABS = {
+      cli: {
+        file: "quickstart.sh · continuum v0.3.0",
+        badgeEn: "0 deps · 100% offline",
+        badgeZh: "零依赖 · 100% 离线",
+        raw: [
+          "git clone https://github.com/continuum-spec/continuum.git && cd continuum",
+          "",
+          "# 1. Index raw transcripts offline (Claude Code, Cursor ?mode=ro, Codex, OpenClaw, Antigravity)",
+          "python3 -m continuum index",
+          "",
+          "# 2. Search across every tool via local SQLite FTS5 (strictly read-only)",
+          'python3 -m continuum search "rollback migration"',
+          "",
+          "# 3. Read back verbatim lossless messages by opaque session_id",
+          "python3 -m continuum show ses_f3f1eeb8aa5de5ad279665bd",
+          "",
+          "# 4. Install 0-dep CLI & connect Coding Agent (3-tool read-only stdio MCP)",
+          "pip install -e .",
+          "claude mcp add continuum -- continuum mcp"
+        ].join("\n"),
+        html:
+          '<span class="c-prm">$</span> <span class="c-cmd">git clone https://github.com/continuum-spec/continuum.git &amp;&amp; cd continuum</span>\n\n' +
+          '<span class="c-cmt"># 1. Index raw transcripts offline (Claude Code, Cursor ?mode=ro, Codex, OpenClaw, Antigravity)</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">python3 -m continuum index</span>\n' +
+          '<span class="c-ok">Indexed 3 sessions (updated=3, unchanged=0, messages_written=6, skipped_sensitive=0)</span>\n' +
+          '<span class="c-cmt">Local FTS5 index: ~/.local/share/continuum/index.db (total_sessions=3, total_messages=6)</span>\n\n' +
+          '<span class="c-cmt"># 2. Search across every tool via local SQLite FTS5 (strictly read-only)</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">python3 -m continuum search "rollback migration"</span>\n' +
+          '<span class="c-ok">Found 2 match(es) for \'rollback migration\' [fts5]:</span>\n' +
+          '1. <span class="c-key">[cursor/checkout-web]</span> <span class="c-val">ses_d7c5942245c245b1804343f5</span> · Set lock_timeout=2s so shadow swap [rollback] [migration] stays atomic.\n' +
+          '2. <span class="c-key">[claude-code/billing-api]</span> <span class="c-val">ses_f3f1eeb8aa5de5ad279665bd</span> · Plan A takes an ACCESS EXCLUSIVE lock during [rollback] [migration].\n\n' +
+          '<span class="c-cmt"># 3. Read back verbatim lossless messages &amp; attach Coding Agent MCP</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">python3 -m continuum show ses_f3f1eeb8aa5de5ad279665bd</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">pip install -e . &amp;&amp; claude mcp add continuum -- continuum mcp</span>\n' +
+          '<span class="c-ok">tools/list: search_history · get_session · list_sessions  (?mode=ro · 0 writes · 0 network)</span>'
+      },
+      "mcp-cli": {
+        file: "mcp-setup.sh · Claude Code & Codex CLI",
+        badgeEn: "Stdio JSON-RPC 2.0",
+        badgeZh: "Stdio JSON-RPC 2.0",
+        raw: [
+          "# Option A: Editable 0-dependency CLI install (recommended across repos)",
+          "pip install -e .",
+          "claude mcp add continuum -- continuum mcp",
+          "codex mcp add continuum -- continuum mcp",
+          "",
+          "# Option B: Zero-install directly from cloned directory",
+          "claude mcp add continuum -- env PYTHONPATH=/absolute/path/to/continuum python3 -m continuum mcp",
+          "codex mcp add continuum -- env PYTHONPATH=/absolute/path/to/continuum python3 -m continuum mcp"
+        ].join("\n"),
+        html:
+          '<span class="c-cmt"># Option A: Editable 0-dependency CLI install (works from any project directory)</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">pip install -e .</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">claude mcp add continuum -- continuum mcp</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">codex mcp add continuum -- continuum mcp</span>\n\n' +
+          '<span class="c-cmt"># Option B: Zero-install directly from cloned repository (no pip required)</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">claude mcp add continuum -- env PYTHONPATH=/absolute/path/to/continuum python3 -m continuum mcp</span>\n' +
+          '<span class="c-prm">$</span> <span class="c-cmd">codex mcp add continuum -- env PYTHONPATH=/absolute/path/to/continuum python3 -m continuum mcp</span>\n\n' +
+          '<span class="c-ok"># Exposed tools (read-only ?mode=ro): search_history · get_session · list_sessions</span>'
+      },
+      "mcp-json": {
+        file: "mcp_config.json · Cursor & Antigravity",
+        badgeEn: "Read-Only Stdio",
+        badgeZh: "只读 Stdio 协议",
+        raw: [
+          "{",
+          '  "mcpServers": {',
+          '    "continuum": {',
+          '      "command": "python3",',
+          '      "args": ["-m", "continuum", "mcp"],',
+          '      "env": {',
+          '        "PYTHONPATH": "/absolute/path/to/continuum"',
+          "      }",
+          "    }",
+          "  }",
+          "}"
+        ].join("\n"),
+        html:
+          '{\n' +
+          '  <span class="c-key">"mcpServers"</span>: {\n' +
+          '    <span class="c-key">"continuum"</span>: {\n' +
+          '      <span class="c-key">"command"</span>: <span class="c-val">"python3"</span>,\n' +
+          '      <span class="c-key">"args"</span>: [<span class="c-val">"-m"</span>, <span class="c-val">"continuum"</span>, <span class="c-val">"mcp"</span>],\n' +
+          '      <span class="c-key">"env"</span>: {\n' +
+          '        <span class="c-key">"PYTHONPATH"</span>: <span class="c-val">"/absolute/path/to/continuum"</span>\n' +
+          '      }\n' +
+          '    }\n' +
+          '  }\n' +
+          '}'
+      }
+    };
+
     const I18N = {
       en: {
         htmlLang: "en",
-        pageTitle: "Continuum v0.3 — Local Lossless AI Memory Search & Read-Only MCP",
-        metaDesc: "Search raw AI conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs locally via SQLite FTS5, and let your coding agent read them back over a 3-tool read-only Stdio MCP server. Zero third-party dependencies.",
+        pageTitle: "Continuum — Local Lossless AI Memory Search & Read-Only MCP",
+        metaDesc: "Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and export ZIPs into local SQLite FTS5 in 30 seconds, and let coding agents read them back via a 3-tool read-only stdio MCP server. Python 3.9+ stdlib only.",
+        "mast.sub": "Local Lossless AI Memory · v0.3",
+        "nav.quickstart": "Quickstart",
         "nav.why": "Why Lossless",
-        "nav.capture": "Search & MCP",
+        "nav.sources": "Sources & MCP",
         "nav.security": "Security",
-        "nav.github": "GitHub",
-        "nav.cta": "30s Quickstart",
-        "hero.eyebrow": "MIT Open-Source · Python Stdlib Only · 100% Offline",
-        "hero.title": "Search Every AI Chat.<br><span>Lossless. Local. MCP.</span>",
-        "hero.sub": "Index raw conversations across Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity, and official export ZIPs into local SQLite FTS5 in 30 seconds — and let your coding agent read back verbatim past sessions over a 3-tool read-only Stdio MCP server. Zero vector DBs. Zero lossy LLM summaries.",
-        "hero.ctaPrimary": "Run 30-Second Demo",
-        "hero.ctaSecondary": "Inspect Source on GitHub",
-        "hero.badge1": "0 third-party deps (Python 3.9+)",
-        "hero.badge2": "Read-only MCP (?mode=ro)",
-        "hero.badge3": "Optional client-side encrypted backup",
-        "why.kicker": "01 · WHY LOSSLESS LOCAL MEMORY",
-        "why.title": "Keep the raw negative searchable today — and intact forever.",
-        "why.desc": "Context limits will vanish faster than anyone expects. The only thing you can never regenerate later is the unedited record of how you actually thought, argued, debugged, and built.",
-        "why.leftTag": "LOSSY SUMMARIES & VECTOR RAG",
-        "why.leftTitle": "Compaction erases the signal that matters most",
-        "why.leftP1": "Auto-summaries, <code>/compact</code> passes, and vector RAG chunks flatten exact phrasing, edge-case pushback, and why you rejected Plan A—while adding embedding dependencies and cloud drift.",
-        "why.leftP2": "Meanwhile, write-only backup zips sit cold on disk where neither you nor your coding agent can search or recall them during real work.",
-        "why.rightTag": "LOSSLESS SUBSTRATE · CONTINUUM v0.3",
-        "why.rightTitle": "Instant cross-tool search today. Two people tomorrow.",
-        "why.rightP1": "Continuum indexes your raw, unedited sessions locally in SQLite FTS5 so you and your coding agent can read them back verbatim in milliseconds—while preserving the exact lossless stream for future models to reconstruct:",
-        "why.outcome1": "<strong>1. Your AI Partner</strong>An agent that recalls how you actually debug, weigh tradeoffs, and draw hard boundaries—grounded in verbatim past sessions, not lossy guesses.",
-        "why.outcome2": "<strong>2. A Digital Version of You</strong>Built from thousands of real decisions, dead ends, and instincts preserved byte-for-byte—never flattened by 2026 compression hacks.",
-        "capture.kicker": "02 · CROSS-TOOL INDEX & 3-TOOL READ-ONLY MCP",
-        "capture.title": "One local index across every AI workspace you use.",
-        "capture.desc": "<code>continuum</code> v0.3 runs purely on Python's standard library (<code>sqlite3</code> FTS5): auto-discovers local coding agents, safely snapshots Cursor SQLite read-only, imports official ZIP exports, and serves coding agents over Stdio MCP.",
-        "capture.a1Tag": "AUTO-DISCOVERED · OFFLINE",
-        "capture.a1Desc": "Incrementally hashes and indexes raw project JSONL transcripts locally with zero edits to Claude Code.",
-        "capture.a2Tag": "READ-ONLY SNAPSHOT (?mode=ro)",
-        "capture.a2Desc": "Copies <code>state.vscdb</code> (+WAL sidecars) to a temp dir and reads strictly with <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.",
-        "capture.a3Tag": "AUTO-DISCOVERED · OFFLINE",
-        "capture.a3Desc": "Indexes local Codex session transcripts incrementally so only changed sessions are re-parsed into SQLite FTS5.",
-        "capture.a4Tag": "AUTO-DISCOVERED · OFFLINE",
-        "capture.a4Desc": "Indexes OpenClaw workspace Markdown &amp; JSONL logs alongside Antigravity agent session transcripts.",
-        "capture.a5Tag": "HARDENED ZIP IMPORTER",
-        "capture.a5Title": "ChatGPT / Claude / Gemini ZIPs",
-        "capture.a5Desc": "Imports official archives via <code>--import-zip</code>, blocking Zip-Slip traversal, symlinks, secret files, and Zip-Bombs (50 MB/entry, 150 MB total).",
-        "capture.a6Tag": "STDIO JSON-RPC 2.0 · READ-ONLY",
-        "capture.a6Title": "3-Tool Coding Agent MCP",
-        "capture.a6Desc": "Exposes strictly <code>search_history</code>, <code>get_session</code> (opaque <code>session_id</code> only), and <code>list_sessions</code> over Stdio with zero disk writes or network calls.",
-        "qs.title": "30-Second Quickstart (Zero Dependencies)",
-        "qs.sub": "Python 3.9+ standard library only. No pip install required to index, search, or run the read-only MCP server.",
-        "qs.copyBtn": "Copy",
-        "qs.copiedBtn": "Copied ✓",
-        "qs.copyFail": "Select & Copy",
-        "sec.kicker": "03 · SECURITY & TRUST BOUNDARIES",
-        "sec.title": "Small enough to audit line by line before trusting a single byte.",
-        "sec.desc": "Core Continuum is pure Python stdlib with hard read-only boundaries, default secret exclusions, and optional client-side encrypted cold backup. No hidden telemetry, no surprise model calls.",
-        "sec.p1Title": "Strictly Read-Only SQLite & Opaque IDs",
-        "sec.p1Desc": "<code>continuum mcp</code> opens SQLite exclusively with <code>?mode=ro</code> and <code>PRAGMA query_only = ON</code>. <code>get_session</code> accepts only validated opaque IDs (<code>ses_&lt;hex&gt;</code>) and never reads arbitrary filesystem paths. Logs go strictly to <code>stderr</code>; 0 network calls, 0 file writes.",
-        "sec.p2Title": "Canonical Path & Secret-File Guards",
-        "sec.p2Desc": "Every lexical and symlink-resolved path is checked before reading. Defaults exclude <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on disk and inside ZIP imports.",
-        "sec.p3Title": "100% Offline Core · Isolated Optional Scripts",
-        "sec.p3Desc": "Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted <code>freeze/thaw</code> make <strong>zero LLM calls</strong>. Standalone experimental scripts in <code>runtime/</code> (such as <code>runtime/sleep.py</code>) are completely isolated and only call an external model API if you explicitly provide an API key and invoke them manually.",
-        "sec.p4Title": "Client-Side 256-Bit AEAD Cold Backup",
-        "sec.p4Desc": "Need encrypted off-device sync? Optional <code>continuum freeze / thaw</code> derives per-chunk keys via <code>HKDF-SHA256</code> and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding—works offline with <code>--local-out</code> or our auditable Cloudflare Worker, with instant <code>nuke --yes</code>.",
-        "sec.linkCore": "Audit Core (continuum/)",
-        "sec.linkCli": "Audit Encrypted Backup CLI",
-        "sec.linkWorker": "Audit Sync Worker (worker.js)",
-        "sec.linkHealth": "Check Live Node Health",
-        "access.kicker": "04 · OPEN-SOURCE CORE & OPTIONAL CLOUD BACKUP",
-        "access.title": "100% free locally today. Optional multi-GB encrypted cloud next.",
-        "access.desc": "Local lossless indexing, SQLite FTS5 search, the read-only MCP server, and client-side encrypted backup stay MIT open-source forever. Managed cloud storage is strictly optional.",
-        "access.freeTag": "OPEN-SOURCE · AVAILABLE NOW",
-        "access.freeTitle": "Continuum v0.3 CLI & MCP + Free Sync Node",
-        "access.freePriceSub": "MIT License · Forever",
-        "access.freeLi1": "Zero-dependency local SQLite FTS5 <code>index / search / show</code> across 5 local AI tools + ZIPs",
-        "access.freeLi2": "3-tool strictly read-only Stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>)",
-        "access.freeLi3": "Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage",
-        "access.freeLi4": "Free hosted <code>vault.continuumspec.com</code> sync node (25 MB &amp; 2,000 chunks/vault) + <code>nuke --yes</code>",
-        "access.freeCta": "Get Continuum v0.3 on GitHub",
-        "access.cloudTag": "OPTIONAL MANAGED SYNC · COMING SOON",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "Early Access",
-        "access.cloudPriceSub": "Same client-side 256-bit AEAD crypto",
-        "access.cloudLi1": "Multi-GB client-side encrypted cloud backup on Cloudflare R2 object storage",
-        "access.cloudLi2": "Automatic encrypted archive sync across Mac, Linux, and Windows machines",
-        "access.cloudLi3": "Browser & mobile capture companions for ChatGPT, Claude, and Gemini web sessions",
-        "access.cloudLi4": "Zero lock-in: thaw and re-index your entire archive locally anytime",
-        "access.cloudCta": "Join Cloud Cryo Waitlist",
-        "wl.kicker": "CLOUD CRYO WAITLIST",
-        "wl.title": "Reserve early access to Continuum Cloud Cryo",
-        "wl.desc": "One launch email when multi-GB client-side encrypted R2 vaults and browser/mobile capture companions open. Zero spam, zero tracking pixels.",
+        "hero.kicker": "MIT Open-Source · Python 3.9+ Stdlib · 100% Offline Core",
+        "hero.title": "Lossless Local Memory Across Every Coding Agent",
+        "hero.deck": "Index raw transcripts from <strong>Claude Code, Cursor, Codex CLI, OpenClaw, Antigravity</strong>, and official export ZIPs into local <strong>SQLite FTS5</strong> in 30 seconds—then let any coding agent read back verbatim past sessions over a <strong>3-tool strictly read-only stdio MCP server</strong>. Zero third-party dependencies. Zero vector databases. Zero lossy LLM summaries.",
+        "hero.ctaPrimary": "30s Quickstart",
+        "hero.ctaSecondary": "Inspect Source ↗",
+        "hero.by1": "<strong>License:</strong> MIT",
+        "hero.by2": "<strong>Dependencies:</strong> 0 third-party packages",
+        "hero.by3": "<strong>MCP Surface:</strong> 3 read-only tools",
+        "hero.by4": "<strong>Directory:</strong> <a class=\"grade-link\" href=\"https://glama.ai/mcp/servers/continuum-spec/continuum\" target=\"_blank\" rel=\"noopener noreferrer\">Glama Grade A ↗</a>",
+        "ledger.head": "System Specification",
+        "ledger.r1k": "Local Search Index",
+        "ledger.r1v": "SQLite FTS5 (Offline)",
+        "ledger.r1m": "External-content FTS5 + CJK fallback · 0 LLM calls · 0 network",
+        "ledger.r2k": "Agent Read-Back",
+        "ledger.r2v": "3-Tool Read-Only MCP",
+        "ledger.r2m": "<code>search_history</code> · <code>get_session</code> · <code>list_sessions</code> (<code>?mode=ro</code>)",
+        "ledger.r3k": "Cursor DB Safety",
+        "ledger.r3v": "Temp RO WAL Snapshot",
+        "ledger.r3m": "Copies <code>state.vscdb</code> + WAL sidecars · <code>PRAGMA query_only = ON</code>",
+        "ledger.r4k": "Secret Exclusions",
+        "ledger.r4v": "Dual-State Path Guard",
+        "ledger.r4m": "Blocks <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>.env*</code>, <code>*.key</code>, Zip-Slip",
+        "ledger.r5k": "Cold Backup (Opt.)",
+        "ledger.r5v": "Client-Side 256-Bit AEAD",
+        "ledger.r5m": "<code>HKDF-SHA256</code> + <code>AES-256-GCM</code> / <code>ChaCha20-Poly1305</code> · BYO or D1",
+        "fig1.kicker": "Figure 01 · 30-Second Local Search & MCP Read-Back",
+        "fig1.title": "Index Locally. Search Verbatim. Mount Read-Only MCP.",
+        "fig1.sub": "Runs directly on Python 3.9+ standard library without installing third-party packages. Switch views to copy the CLI workflow or drop-in agent MCP configuration.",
+        "fig1.tabCli": "30s CLI Demo",
+        "fig1.tabMcpCli": "Claude Code / Codex",
+        "fig1.tabMcpJson": "Cursor / Antigravity",
+        "fig1.copyBtn": "Copy",
+        "fig1.copiedBtn": "Copied",
+        "fig1.copyFail": "Select & Copy",
+        "fig1.strip1Title": "One-Line Agent Mount (Claude Code & Codex)",
+        "fig1.strip2Title": "Zero-Install Invocation (No pip Required)",
+        "fig1.footLeft": "Offline test suite: <code>python3 -m unittest discover -s tests -v</code> (13/13 tests, zero external packages).",
+        "fig1.footRight": "Custom index path: pass <code>--db /path/index.db</code> or set <code>CONTINUUM_DB</code>.",
+        "why.num": "Section 01 · Architectural Trade-Off",
+        "why.title": "Keep the Raw Negative Searchable Today—and Intact Forever",
+        "why.desc": "Context windows are expanding faster than any summary format can stay relevant. The only artifact you cannot regenerate later is the unedited record of how you actually debugged, argued, and decided.",
+        "why.thDim": "Dimension",
+        "why.thLossy": "Lossy Summaries & Vector RAG",
+        "why.thLossless": "Continuum v0.3 Lossless Substrate",
+        "why.r1d": "Signal Retention",
+        "why.r1a": "Auto-summaries, <code>/compact</code> passes, and vector chunks flatten exact stack traces, edge-case pushback, and why Plan A was rejected.",
+        "why.r1b": "Preserves 100% raw verbatim turns across tools in local SQLite FTS5—exact error strings, flags, and tradeoffs stay retrievable byte-for-byte.",
+        "why.r2d": "Runtime Footprint",
+        "why.r2a": "Requires embedding models, vector stores, background LLM extraction calls, and ongoing cloud API cost.",
+        "why.r2b": "Pure Python 3.9+ stdlib (<code>dependencies = []</code>). Zero embeddings, zero GPUs, zero background LLM calls.",
+        "why.r3d": "Active Agent Recall",
+        "why.r3a": "Cold backup archives sit unread on disk, while lossy RAG surfaces paraphrased fragments without session provenance.",
+        "why.r3b": "3-tool read-only stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>) returns paginated verbatim turns with opaque session IDs.",
+        "why.r4d": "Future Upside",
+        "why.r4a": "Locked to 2026 compression heuristics; once raw logs are discarded, stronger future models cannot recover missing signal.",
+        "why.r4b": "One unedited cross-tool substrate stays re-indexable and optionally client-side encrypted as models grow 10× stronger.",
+        "why.o1k": "Long-Term Outcome 01",
+        "why.o1t": "Your AI Partner",
+        "why.o1p": "An agent grounded in verbatim transcripts of how you actually debug, weigh tradeoffs, and enforce engineering boundaries—rather than re-explaining your habits every month.",
+        "why.o2k": "Long-Term Outcome 02",
+        "why.o2t": "A Digital Version of You",
+        "why.o2p": "Reconstructed from thousands of real technical decisions, dead ends, and instincts preserved byte-for-byte—never flattened by today's lossy compaction hacks.",
+        "tbl1.num": "Table 01 · Ingestion & Read-Back Matrix",
+        "tbl1.title": "Cross-Tool Support & Read-Only Capture Mechanisms",
+        "tbl1.desc": "Every built-in collector operates strictly offline with SHA-256 incremental change detection and dual-state sensitive-path guards.",
+        "tbl1.cta": "Inspect collectors.py ↗",
+        "tbl1.th1": "Source / Interface",
+        "tbl1.th2": "Mode",
+        "tbl1.th3": "Local Path / Input",
+        "tbl1.th4": "Lock Safety & Hardening",
+        "tbl1.mAuto": "Auto-Offline",
+        "tbl1.mRo": "RO Snapshot",
+        "tbl1.mZip": "--import-zip",
+        "tbl1.mMcp": "Read-Only MCP",
+        "tbl1.d1": "Incremental SHA-256 hash skip; lexical + realpath symlink containment with zero edits to Claude Code.",
+        "tbl1.d2": "Copies <code>state.vscdb</code> (+ <code>-wal</code>/<code>-shm</code>) to a temp dir and opens <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code>—never locks your running IDE.",
+        "tbl1.d3": "Lossless capture of <code>session_meta</code>, <code>response_item</code>, and <code>event_msg</code> turns with incremental re-indexing.",
+        "tbl1.d4": "Captures workspace Markdown, JSONL logs, and full agent transcripts under canonical path containment.",
+        "tbl1.s5": "ChatGPT / Claude / Gemini ZIPs",
+        "tbl1.d5": "Blocks Zip-Slip traversal, symlinks, secret filenames, and streaming Zip-Bombs (50 MB/entry, 150 MB total, 5,000 entries).",
+        "tbl1.s6": "3-Tool Stdio MCP Server",
+        "tbl1.d6": "Exposes only <code>search_history</code>, <code>get_session</code> (regex-validated <code>ses_&lt;hex&gt;</code> only), and <code>list_sessions</code>. Opens <code>?mode=ro</code>; 0 writes, 0 network.",
+        "tbl1.note": "Notes: Custom folders or files can also be indexed offline via <code>--path</code> and remain subject to the exact same sensitive-path exclusions. Containerized deployment is verified on <a href=\"https://glama.ai/mcp/servers/continuum-spec/continuum\" target=\"_blank\" rel=\"noopener noreferrer\">Glama (Official Vendor · Grade A)</a> using a non-root, zero-pip <code>python:3.12-slim</code> Dockerfile.",
+        "sec.num": "Specification 02 · Security & Trust Boundaries",
+        "sec.title": "Small Enough to Audit Line by Line Before Trusting a Single Byte",
+        "sec.desc": "Explicit read-only database enforcement, default secret exclusions, transparent script isolation, and optional client-side encrypted cold backup.",
+        "sec.p1t": "Strictly Read-Only SQLite & Opaque IDs",
+        "sec.p1p": "<code>continuum mcp</code> opens the local SQLite index strictly in URI read-only mode (<code>?mode=ro</code>) with <code>PRAGMA query_only = ON</code>, and never creates a missing database file. <code>get_session</code> accepts only regex-validated opaque IDs (<code>^ses_[a-f0-9]{16,40}$</code>) and never reads arbitrary filesystem paths. Diagnostics go solely to <code>stderr</code> so <code>stdout</code> remains pure JSON-RPC 2.0.",
+        "sec.p2t": "Dual-State Path & Secret-File Exclusions",
+        "sec.p2p": "Every candidate path is checked in both lexical normalized form and symlink-resolved <code>realpath</code> form before reading. Defaults refuse <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.config/continuum/secrets</code>, <code>~/.config/continuum-vault</code>, <code>.git</code>, <code>.env</code> / <code>.env.*</code>, <code>*.pem</code>, <code>*.key</code>, and <code>credentials.json</code>—both on local disk and inside imported ZIP archives.",
+        "sec.p3t": "Zero Core LLM Calls · Isolated Optional Scripts",
+        "sec.p3p": "Core <code>continuum</code> (<code>index</code>, <code>search</code>, <code>show</code>, <code>mcp</code>, <code>status</code>) and encrypted cold backup (<code>freeze</code> / <code>thaw</code>) make <strong>zero LLM calls</strong>; core local search and MCP make <strong>zero network requests</strong>. Standalone optional utilities under <code>runtime/</code> (such as <code>runtime/sleep.py</code> and <code>runtime/verify.py</code>) are never imported or invoked by core Continuum and only call an external model API if you explicitly supply an API key and run them manually.",
+        "sec.p4t": "Optional Client-Side 256-Bit AEAD Cold Backup",
+        "sec.p4p": "For off-device sync, optional <code>continuum init / freeze / thaw</code> (requiring optional PyCA <code>cryptography</code>) keeps a local 256-bit Master Key (<code>cvk_...</code>, <code>0600</code>), derives per-chunk DEKs via <code>HKDF-SHA256</code>, and encrypts client-side with <code>AES-256-GCM</code> or <code>ChaCha20-Poly1305</code> + AAD binding. Works offline with <code>--local-out</code> or the auditable Cloudflare Worker, with instant <code>nuke --yes</code> erasure.",
+        "sec.auditLabel": "Direct Source Audit:",
+        "acc.num": "Section 03 · Licensing & Optional Sync",
+        "acc.title": "100% Free Locally Forever. Optional Encrypted Cloud Next.",
+        "acc.desc": "Local lossless indexing, SQLite FTS5 search, the 3-tool read-only MCP server, and client-side encrypted cold backup remain MIT open-source with zero vendor lock-in.",
+        "acc.freeTag": "Available Now · MIT License",
+        "acc.freeTitle": "Continuum v0.3 Core CLI & MCP",
+        "acc.freeSub": "$0 forever · Self-contained on your machine",
+        "acc.freeL1": "Zero-dependency local SQLite FTS5 <code>index / search / show / status</code> across 5 local AI tools and official export ZIPs.",
+        "acc.freeL2": "3-tool strictly read-only stdio MCP server (<code>search_history</code>, <code>get_session</code>, <code>list_sessions</code>).",
+        "acc.freeL3": "Optional client-side encrypted <code>freeze / thaw</code> with offline <code>--local-out</code> BYO storage (S3, R2, NAS, private Git).",
+        "acc.freeL4": "Free hosted <code>vault.continuumspec.com</code> sync node (25 MB / 2,000 chunks per vault) + instant <code>nuke --yes</code>.",
+        "acc.freeCta": "Get Continuum v0.3 on GitHub ↗",
+        "acc.cloudTag": "Optional Managed Storage · Coming Soon",
+        "acc.cloudTitle": "Continuum Cloud Cryo",
+        "acc.cloudSub": "Early Access · Identical client-side 256-bit AEAD encryption",
+        "acc.cloudL1": "Multi-GB client-side encrypted archive backed by Cloudflare R2 object storage.",
+        "acc.cloudL2": "Background encrypted archive sync across Mac, Linux, and Windows workstations.",
+        "acc.cloudL3": "Browser & mobile capture companions for ChatGPT, Claude, and Gemini web sessions.",
+        "acc.cloudL4": "Zero lock-in: thaw and re-index your complete raw archive locally at any time.",
+        "wl.label": "Cloud Cryo Launch Notice",
+        "wl.desc": "One email when multi-GB client-side encrypted R2 vaults open. Zero spam, zero tracking pixels.",
         "wl.emailLabel": "Email address",
         "wl.placeholder": "you@domain.dev",
         "wl.btn": "Join Waitlist",
-        "wl.hint": "We store your email only for Cloud Cryo launch notice. Read our <a href=\"./privacy.html\">Privacy Policy</a>.",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup",
-        "footer.health": "Live Node Health",
+        "wl.hint": "Used strictly for Cloud Cryo launch notice. Read our <a href=\"./privacy.html\">Privacy Policy</a>.",
+        "footer.copy": "<strong>Continuum</strong> · MIT Open-Source Local Lossless AI Memory &amp; Client-Side Encrypted Backup · v0.3.0",
+        "footer.health": "Node Health",
         "footer.privacy": "Privacy",
         "footer.terms": "Terms",
         "status.invalidEmail": "Please enter a valid email address.",
         "status.submitting": "Submitting...",
         "status.mailto": "Opening your email client to confirm with hello@continuumspec.com.",
         "status.joinedBtn": "Joined",
-        "status.success": "You're on the Cloud Cryo waitlist. We'll notify you when multi-GB R2 vaults open.",
+        "status.success": "You are on the Cloud Cryo waitlist. We will notify you once when multi-GB R2 vaults open.",
         "status.error": "Could not reach the waitlist endpoint. Please try again or email hello@continuumspec.com."
       },
       zh: {
         htmlLang: "zh-CN",
-        pageTitle: "Continuum（恒续）v0.3 — 本地无损 AI 会话秒搜与只读 MCP 记忆层",
-        metaDesc: "Python 标准库零依赖，30 秒把 Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity 与官方导出 ZIP 的原始对话编入本地 SQLite FTS5，跨工具秒搜无损原文，并用 3 工具只读 Stdio MCP 让编程 Agent 直接读回历史会话。",
+        pageTitle: "Continuum（恒续）— 本地无损 AI 会话检索与只读 MCP 记忆层",
+        metaDesc: "Python 3.9+ 标准库零依赖，30 秒把 Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity 与官方导出 ZIP 编入本地 SQLite FTS5，跨工具秒搜原文，并通过 3 工具只读 Stdio MCP 让编程 Agent 直接读回历史会话。",
+        "mast.sub": "本地无损 AI 记忆层 · v0.3",
+        "nav.quickstart": "30 秒上手",
         "nav.why": "为何无损",
-        "nav.capture": "秒搜与 MCP",
+        "nav.sources": "数据源与 MCP",
         "nav.security": "安全边界",
-        "nav.github": "GitHub",
-        "nav.cta": "30 秒上手",
-        "hero.eyebrow": "MIT 开源 · Python 标准库零依赖 · 100% 离线",
-        "hero.title": "跨工具无损 AI 记忆。<br><span>本机秒搜，MCP 直读。</span>",
-        "hero.sub": "30 秒把 Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity 以及官方导出 ZIP 中的原始对话编入本地 SQLite FTS5，跨工具秒搜无损原文，并通过极简 3 工具只读 Stdio MCP 让编程 Agent 直接读回历史会话。零向量库，零有损 LLM 总结。",
-        "hero.ctaPrimary": "30 秒跑通本地 Demo",
-        "hero.ctaSecondary": "在 GitHub 查阅源码",
-        "hero.badge1": "Python 3.9+ 标准库零依赖",
-        "hero.badge2": "MCP 严格只读 (?mode=ro)",
-        "hero.badge3": "可选客户端加密冷备",
-        "why.kicker": "01 · 为什么必须守住本地无损记录",
-        "why.title": "让原始底片今天就能秒搜直读，并且永远不丢。",
-        "why.desc": "上下文窗口的限制很快就会成为历史。你唯一永远无法事后补拍的，是当年你和 AI 真实思考、争论、排错与做决策的完整原声记录。",
-        "why.leftTag": "今天的有损总结与向量 RAG",
-        "why.leftTitle": "每次压缩都在抹平最值钱的工程细节",
-        "why.leftP1": "自动总结、<code>/compact</code> 压栈和向量 RAG 切片会抹平精准措辞、边界反驳与否决 A 方案的真实原因，还额外拖进向量库与外部模型依赖。",
-        "why.leftP2": "而“只存不读”的冷备份压缩包躺死在磁盘里，写代码时无论人还是 Agent 都检索不到。",
-        "why.rightTag": "无损记录底盘 · CONTINUUM v0.3",
-        "why.rightTitle": "今天跨工具毫秒直读，未来一份档案还原两个人。",
-        "why.rightP1": "Continuum 直接用本机 SQLite FTS5 为未删减原始会话建索引，让你和编程 Agent 今天就能原字读回；同时完整保留无损底盘，静待更强模型还原出两个人：",
-        "why.outcome1": "<strong>1. 最懂你工作习惯的 AI 伙伴</strong>基于真实历史原文而非有损猜测，记住你如何排错、权衡架构与守住工程边界。",
-        "why.outcome2": "<strong>2. 数字化的你</strong>建立在数千次真实决策、试错与直觉之上，逐字节保留，不被 2026 年的压缩妥协削平。",
-        "capture.kicker": "02 · 跨工具离线索引与 3 工具只读 MCP",
-        "capture.title": "一套本地索引，打通你每天在用的所有 AI 工作台。",
-        "capture.desc": "<code>continuum</code> v0.3 仅靠 Python 标准库（<code>sqlite3</code> FTS5）运行：自动发现本机编程 Agent、安全只读快照 Cursor 数据库、导入官方导出 ZIP，并通过 Stdio MCP 供 Agent 直接只读检索。",
-        "capture.a1Tag": "自动发现 · 100% 离线",
-        "capture.a1Desc": "增量哈希校验并本地索引全部项目的原始 JSONL 会话日志，对 Claude Code 零侵入。",
-        "capture.a2Tag": "只读快照 (?mode=ro)",
-        "capture.a2Desc": "将 <code>state.vscdb</code>（含 WAL）复制到临时目录后强制以 <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code> 读取，绝不锁死运行中的 IDE。",
-        "capture.a3Tag": "自动发现 · 100% 离线",
-        "capture.a3Desc": "增量追踪本地 Codex 会话记录，仅对发生变动的会话重新写入 SQLite FTS5 索引。",
-        "capture.a4Tag": "自动发现 · 100% 离线",
-        "capture.a4Desc": "同步索引 OpenClaw 工作区的 Markdown 与 JSONL 历史，以及 Antigravity 完整 Agent 会话日志。",
-        "capture.a5Tag": "加固 ZIP 导入器",
-        "capture.a5Title": "ChatGPT / Claude / Gemini 导出 ZIP",
-        "capture.a5Desc": "通过 <code>--import-zip</code> 解析官方导出包，严格拦截 Zip-Slip 路径穿越、软链接、敏感文件与解压炸弹（单文件 50 MB / 总计 150 MB）。",
-        "capture.a6Tag": "STDIO JSON-RPC 2.0 · 严格只读",
-        "capture.a6Title": "3 工具编程 Agent MCP",
-        "capture.a6Desc": "仅暴露 <code>search_history</code>、<code>get_session</code>（仅认不透明 <code>session_id</code>）与 <code>list_sessions</code> 三个只读工具，零写盘、零外网。",
-        "qs.title": "30 秒快速上手（零第三方依赖）",
-        "qs.sub": "仅需 Python 3.9+ 标准库。无需 pip install 即可建索引、秒搜原文并启动只读 MCP 服务。",
-        "qs.copyBtn": "复制命令",
-        "qs.copiedBtn": "已复制 ✓",
-        "qs.copyFail": "请手动复制",
-        "sec.kicker": "03 · 安全边界与透明信任模型",
-        "sec.title": "短小到可以逐行审计，再决定是否交出任何字节。",
-        "sec.desc": "Continuum 核心坚持纯 Python 标准库、硬只读 MCP 边界、默认敏感目录强排除，以及可选的客户端加密冷备。零隐藏遥测，零暗中调外部模型。",
-        "sec.p1Title": "MCP 强制只读与不透明 ID 隔离",
-        "sec.p1Desc": "<code>continuum mcp</code> 强制以 <code>?mode=ro</code> 与 <code>PRAGMA query_only = ON</code> 打开索引库；<code>get_session</code> 仅接受校验后的不透明 <code>ses_&lt;hex&gt;</code>，绝不接受任意磁盘路径；日志全走 <code>stderr</code>，零外网、零写盘。",
-        "sec.p2Title": "规范路径校验与敏感文件默认强排除",
-        "sec.p2Desc": "读取前同时校验字面路径与软链接解析后的真实路径，默认拒绝 <code>~/.ssh</code>、<code>~/.aws</code>、<code>~/.gnupg</code>、<code>~/.config/continuum/secrets</code>、<code>.env*</code>、<code>*.pem</code>、<code>*.key</code> 与 <code>credentials.json</code>（磁盘与 ZIP 内均生效）。",
-        "sec.p3Title": "核心 100% 离线零 LLM · 实验脚本清晰隔离",
-        "sec.p3Desc": "核心 <code>continuum</code>（<code>index</code> / <code>search</code> / <code>show</code> / <code>mcp</code> / <code>status</code>）与客户端加密 <code>freeze/thaw</code> <strong>零 LLM 调用</strong>。<code>runtime/</code> 下的可选实验脚本（如 <code>runtime/sleep.py</code>）完全独立隔离，仅在你主动配置 API Key 并手动运行时才会访问外部模型接口。",
-        "sec.p4Title": "可选客户端 256 位 AEAD 加密冷备",
-        "sec.p4Desc": "需要跨机加密备份时，可选 <code>continuum freeze / thaw</code> 在本机通过 <code>HKDF-SHA256</code> + <code>AES-256-GCM</code> / <code>ChaCha20-Poly1305</code> + AAD 客户端加密，支持离线 <code>--local-out</code> 自备存储或可审计 Cloudflare Worker，并随时 <code>nuke --yes</code> 彻底清库。",
-        "sec.linkCore": "审计核心源码 (continuum/)",
-        "sec.linkCli": "审计加密冷备 CLI",
-        "sec.linkWorker": "审计同步服务端 (worker.js)",
-        "sec.linkHealth": "查看同步节点状态",
-        "access.kicker": "04 · 永久开源本地核心与可选云端冷备",
-        "access.title": "今天本地 100% 免费秒搜，未来按需扩展多 GB 加密云备。",
-        "access.desc": "本地无损索引、SQLite FTS5 秒搜、只读 MCP 服务与客户端加密冷备永久 MIT 开源。托管云端对象存储纯属按需选配。",
-        "access.freeTag": "开源免费 · 立即可用",
-        "access.freeTitle": "Continuum v0.3 CLI & MCP + 免费同步节点",
-        "access.freePriceSub": "MIT 协议 · 永久免费",
-        "access.freeLi1": "零依赖本地 SQLite FTS5 <code>index / search / show</code>，覆盖 5 大本地 AI 工具与官方 ZIP",
-        "access.freeLi2": "极简 3 工具严格只读 Stdio MCP 服务（<code>search_history</code> / <code>get_session</code> / <code>list_sessions</code>）",
-        "access.freeLi3": "可选客户端加密 <code>freeze / thaw</code>，支持离线 <code>--local-out</code> 对接 S3 / R2 / NAS / 私有 Git",
-        "access.freeLi4": "免费托管同步节点 <code>vault.continuumspec.com</code>（每库 25 MB / 2,000 分块）+ 一键 <code>nuke --yes</code>",
-        "access.freeCta": "前往 GitHub 获取 v0.3",
-        "access.cloudTag": "可选托管云备 · 即将开放",
-        "access.cloudTitle": "Continuum Cloud Cryo",
-        "access.cloudPriceMain": "抢先候补",
-        "access.cloudPriceSub": "同一套本机 256 位 AEAD 客户端加密",
-        "access.cloudLi1": "基于 Cloudflare R2 对象存储的多 GB 客户端加密云端冷备",
-        "access.cloudLi2": "Mac / Linux / Windows 多台开发机后台加密归档同步",
-        "access.cloudLi3": "浏览器与移动端采集伴侣，覆盖 ChatGPT、Claude 与 Gemini 网页对话",
-        "access.cloudLi4": "零平台锁定：随时一键解冻并在本地重建 SQLite FTS5 索引",
-        "access.cloudCta": "加入 Cloud Cryo 候补",
-        "wl.kicker": "CLOUD CRYO 候补名单",
-        "wl.title": "预约 Continuum Cloud Cryo 抢先体验",
-        "wl.desc": "多 GB 客户端加密 R2 存储库与网页/移动端采集伴侣开放时仅发一封通知邮件。零垃圾邮件，零追踪像素。",
+        "hero.kicker": "MIT 开源 · Python 3.9+ 标准库 · 核心 100% 离线",
+        "hero.title": "跨工具本地无损 AI 记忆层",
+        "hero.deck": "30 秒将 <strong>Claude Code、Cursor、Codex CLI、OpenClaw、Antigravity</strong> 与官方导出 ZIP 中的原始对话编入本机 <strong>SQLite FTS5</strong> 索引，并通过<strong>极简 3 工具只读 Stdio MCP</strong> 让任意编程 Agent 原字读回历史会话。零第三方依赖，零向量数据库，零有损 LLM 摘要。",
+        "hero.ctaPrimary": "30 秒快速上手",
+        "hero.ctaSecondary": "在 GitHub 查阅源码 ↗",
+        "hero.by1": "<strong>开源协议：</strong>MIT",
+        "hero.by2": "<strong>外部依赖：</strong>0 第三方包",
+        "hero.by3": "<strong>MCP 工具面：</strong>3 个只读工具",
+        "hero.by4": "<strong>目录认证：</strong><a class=\"grade-link\" href=\"https://glama.ai/mcp/servers/continuum-spec/continuum\" target=\"_blank\" rel=\"noopener noreferrer\">Glama A 级认证 ↗</a>",
+        "ledger.head": "系统规格台账",
+        "ledger.r1k": "本地检索引擎",
+        "ledger.r1v": "SQLite FTS5（完全离线）",
+        "ledger.r1m": "外部内容表 FTS5 + 中文回退 · 0 LLM 调用 · 0 外网请求",
+        "ledger.r2k": "Agent 读回通道",
+        "ledger.r2v": "3 工具只读 Stdio MCP",
+        "ledger.r2m": "<code>search_history</code> · <code>get_session</code> · <code>list_sessions</code>（<code>?mode=ro</code>）",
+        "ledger.r3k": "Cursor 防锁库",
+        "ledger.r3v": "临时只读 WAL 快照",
+        "ledger.r3m": "复制 <code>state.vscdb</code> 及 WAL 到临时目录 · <code>PRAGMA query_only = ON</code>",
+        "ledger.r4k": "私钥与敏感拦截",
+        "ledger.r4v": "双态规范路径防护",
+        "ledger.r4m": "默认拦截 <code>~/.ssh</code>、<code>~/.aws</code>、<code>~/.gnupg</code>、<code>.env*</code>、<code>*.key</code> 与 Zip-Slip",
+        "ledger.r5k": "冷备同步（可选）",
+        "ledger.r5v": "客户端 256 位 AEAD 加密",
+        "ledger.r5m": "<code>HKDF-SHA256</code> + <code>AES-256-GCM</code> / <code>ChaCha20-Poly1305</code> · 本地或 D1",
+        "fig1.kicker": "图 01 · 30 秒本地检索与 MCP 读回实录",
+        "fig1.title": "本机建索引，原字秒搜，一键挂载只读 MCP。",
+        "fig1.sub": "仅需 Python 3.9+ 标准库即可直接运行，无需安装任何第三方依赖。切换标签可复制命令行流程或主流编程 Agent 的 MCP 接入配置。",
+        "fig1.tabCli": "30 秒 CLI 实录",
+        "fig1.tabMcpCli": "Claude Code / Codex",
+        "fig1.tabMcpJson": "Cursor / Antigravity",
+        "fig1.copyBtn": "复制",
+        "fig1.copiedBtn": "已复制",
+        "fig1.copyFail": "请手动复制",
+        "fig1.strip1Title": "一行接入编程 Agent（Claude Code 与 Codex）",
+        "fig1.strip2Title": "零安装直跑（无需 pip）",
+        "fig1.footLeft": "离线单元测试：<code>python3 -m unittest discover -s tests -v</code>（13/13 通过，0 外部包）。",
+        "fig1.footRight": "自定义索引位置：传入 <code>--db /path/index.db</code> 或设置 <code>CONTINUUM_DB</code>。",
+        "why.num": "第 01 节 · 架构取舍对照",
+        "why.title": "让原始底片今天就能秒搜直读，且永远完整留存",
+        "why.desc": "上下文窗口的扩大会比任何压缩格式演进得更快。唯一永远无法事后补拍的，是当年你与 AI 真实排错、争论与拍板的未删减原声记录。",
+        "why.thDim": "维度",
+        "why.thLossy": "有损摘要与向量 RAG 方案",
+        "why.thLossless": "Continuum v0.3 原始无损底层",
+        "why.r1d": "原始信号保留",
+        "why.r1a": "自动总结、<code>/compact</code> 压栈与向量切片会抹平报错堆栈、边界反驳与当初否决方案 A 的真实原因。",
+        "why.r1b": "在本地 SQLite FTS5 中逐字保留跨工具原始轮次，精准错误码、命令参数与架构权衡随时原字召回。",
+        "why.r2d": "运行时开销",
+        "why.r2a": "引入向量库、嵌入模型、后台 LLM 提炼调用与持续的外部 API 费用。",
+        "why.r2b": "纯 Python 3.9+ 标准库（<code>dependencies = []</code>），零向量库、零 GPU、零后台 LLM 调用。",
+        "why.r3d": "Agent 实时读回",
+        "why.r3a": "纯冷备份包躺死在硬盘里查不到；有损 RAG 返回改写碎片且丢失原始会话上下文。",
+        "why.r3b": "3 工具只读 Stdio MCP（<code>search_history</code> / <code>get_session</code> / <code>list_sessions</code>）按不透明 ID 分页返回原字消息。",
+        "why.r4d": "长期演进红利",
+        "why.r4a": "受制于 2026 年的压缩启发式；一旦原稿丢弃，未来更强模型也无法复原已删信号。",
+        "why.r4b": "一份跨工具原始底盘随时可重建索引并可选客户端加密归档，直接承接未来 10 倍更强模型。",
+        "why.o1k": "长期愿景 01",
+        "why.o1t": "最懂你工作习惯的 AI 伙伴",
+        "why.o1p": "建立在真实历史原稿而非失真摘要之上，准确承接你的排错习惯、权衡口味与工程底线，不必每月从零再教。",
+        "why.o2k": "长期愿景 02",
+        "why.o2t": "数字化的你自己",
+        "why.o2p": "源自数千次真实技术决策、试错弯路与直觉判断的逐字节沉淀，而非事后修饰的人设简介。",
+        "tbl1.num": "表 01 · 跨工具采集与只读矩阵",
+        "tbl1.title": "全工具支持与防锁库采集机制",
+        "tbl1.desc": "全部内置采集器 100% 离线运行，采用 SHA-256 增量哈希跳过未变文件，并统一执行双态敏感路径拦截。",
+        "tbl1.cta": "审查 collectors.py ↗",
+        "tbl1.th1": "数据源 / 接口",
+        "tbl1.th2": "采集方式",
+        "tbl1.th3": "本地路径 / 输入",
+        "tbl1.th4": "锁安全与加固边界",
+        "tbl1.mAuto": "离线自动发现",
+        "tbl1.mRo": "只读快照",
+        "tbl1.mZip": "--import-zip",
+        "tbl1.mMcp": "只读 MCP",
+        "tbl1.d1": "按 SHA-256 增量跳过未改动日志；字面路径 + realpath 软链边界校验，对 Claude Code 零修改。",
+        "tbl1.d2": "将 <code>state.vscdb</code>（含 <code>-wal</code>/<code>-shm</code>）复制到临时目录后强制 <code>?mode=ro</code> + <code>PRAGMA query_only = ON</code> 读取，绝不锁死运行中的 IDE。",
+        "tbl1.d3": "完整无损解析 <code>session_meta</code>、<code>response_item</code> 与 <code>event_msg</code> 轮次，支持增量重建。",
+        "tbl1.d4": "在规范路径边界约束下无损索引工作区 Markdown、JSONL 日志与完整 Agent 会话记录。",
+        "tbl1.s5": "ChatGPT / Claude / Gemini 官方 ZIP",
+        "tbl1.d5": "严格拦截 Zip-Slip 路径穿越、软链条目、敏感文件名与流式解压炸弹（单文件 50 MB / 总计 150 MB / 5,000 条目上限）。",
+        "tbl1.s6": "3 工具只读 Stdio MCP 服务",
+        "tbl1.d6": "仅暴露 <code>search_history</code>、<code>get_session</code>（仅认正则校验的 <code>ses_&lt;hex&gt;</code>）与 <code>list_sessions</code>；<code>?mode=ro</code> 打开，零写盘、零外网。",
+        "tbl1.note": "说明：也可通过 <code>--path</code> 离线索引任意本地目录或文件，并同样受默认敏感路径规则约束。容器化运行已通过 <a href=\"https://glama.ai/mcp/servers/continuum-spec/continuum\" target=\"_blank\" rel=\"noopener noreferrer\">Glama 官方认证（Grade A）</a>，采用非 root、零 pip 依赖的 <code>python:3.12-slim</code> Dockerfile。",
+        "sec.num": "规范 02 · 安全与信任边界",
+        "sec.title": "代码精简到可逐行审计，再决定是否交付任何字节",
+        "sec.desc": "明确的数据库只读约束、默认私钥强排除、清晰隔离的可选实验脚本，以及可自行审计的客户端加密冷备。",
+        "sec.p1t": "SQLite 强制只读与不透明 ID 隔离",
+        "sec.p1p": "<code>continuum mcp</code> 强制以 URI 只读模式（<code>?mode=ro</code>）并执行 <code>PRAGMA query_only = ON</code> 打开本地索引库，库不存在时绝不私自建库。<code>get_session</code> 仅接受严格匹配 <code>^ses_[a-f0-9]{16,40}$</code> 的不透明会话 ID，拒绝任意磁盘路径；诊断日志仅输出到 <code>stderr</code>，保证 <code>stdout</code> 纯净 JSON-RPC 2.0。",
+        "sec.p2t": "双态规范路径与敏感文件强排除",
+        "sec.p2p": "读取任意文件前同时校验字面归一化路径与软链解析后的 <code>realpath</code>。默认拒绝 <code>~/.ssh</code>、<code>~/.aws</code>、<code>~/.gnupg</code>、<code>~/.config/continuum/secrets</code>、<code>~/.config/continuum-vault</code>、<code>.git</code>、<code>.env</code> / <code>.env.*</code>、<code>*.pem</code>、<code>*.key</code> 与 <code>credentials.json</code>——无论位于磁盘还是导入的 ZIP 内部。",
+        "sec.p3t": "核心零 LLM 调用 · 可选脚本严格隔离",
+        "sec.p3p": "核心 <code>continuum</code>（<code>index</code> / <code>search</code> / <code>show</code> / <code>mcp</code> / <code>status</code>）与客户端加密冷备（<code>freeze</code> / <code>thaw</code>）<strong>零 LLM 调用</strong>；核心本地检索与 MCP <strong>零外网请求</strong>。<code>runtime/</code> 下的独立可选实验脚本（如 <code>runtime/sleep.py</code> 与 <code>runtime/verify.py</code>）永不被核心程序导入或触发，仅在用户主动配置外部 API Key 并手动运行时才联系外部模型。",
+        "sec.p4t": "可选客户端 256 位 AEAD 加密冷备",
+        "sec.p4p": "需要跨机加密备份时，可选 <code>continuum init / freeze / thaw</code>（按需安装 PyCA <code>cryptography</code>）在本地保存 256 位主密钥（<code>cvk_...</code>，<code>0600</code>），每块独立派生 <code>HKDF-SHA256</code> 密钥并以 <code>AES-256-GCM</code> 或 <code>ChaCha20-Poly1305</code> + AAD 客户端加密。支持 <code>--local-out</code> 自备存储或可审计 Cloudflare Worker，并随时 <code>nuke --yes</code> 彻底清库。",
+        "sec.auditLabel": "源码直达审查：",
+        "acc.num": "第 03 节 · 开源许可与可选云端同步",
+        "acc.title": "本地核心永久免费。按需平滑选配加密云备。",
+        "acc.desc": "本地无损建库、SQLite FTS5 秒搜、3 工具只读 MCP 服务与客户端加密冷备永久采用 MIT 开源协议，零平台锁定。",
+        "acc.freeTag": "立即可用 · MIT 开源协议",
+        "acc.freeTitle": "Continuum v0.3 核心 CLI 与 MCP",
+        "acc.freeSub": "$0 永久免费 · 完全运行在你的本机",
+        "acc.freeL1": "零第三方依赖的本地 SQLite FTS5 <code>index / search / show / status</code>，覆盖 5 大本地 AI 工具与官方导出 ZIP。",
+        "acc.freeL2": "极简 3 工具严格只读 Stdio MCP 服务（<code>search_history</code> / <code>get_session</code> / <code>list_sessions</code>）。",
+        "acc.freeL3": "可选客户端加密 <code>freeze / thaw</code>，支持离线 <code>--local-out</code> 对接 S3、R2、NAS 或私有 Git。",
+        "acc.freeL4": "免费托管同步节点 <code>vault.continuumspec.com</code>（每库 25 MB / 2,000 分块）+ 随时 <code>nuke --yes</code> 一键销毁。",
+        "acc.freeCta": "前往 GitHub 获取 v0.3 ↗",
+        "acc.cloudTag": "可选托管存储 · 即将开放",
+        "acc.cloudTitle": "Continuum Cloud Cryo",
+        "acc.cloudSub": "抢先候补 · 同一套本机 256 位 AEAD 客户端加密",
+        "acc.cloudL1": "基于 Cloudflare R2 对象存储的多 GB 客户端加密云端冷备。",
+        "acc.cloudL2": "Mac / Linux / Windows 多台工作站后台加密归档同步。",
+        "acc.cloudL3": "浏览器与移动端采集伴侣，覆盖 ChatGPT、Claude 与 Gemini 网页对话。",
+        "acc.cloudL4": "零平台锁定：随时把完整加密归档解冻并在本地重建 SQLite FTS5 索引。",
+        "wl.label": "Cloud Cryo 开放通知",
+        "wl.desc": "多 GB 客户端加密 R2 存储库开放时仅发一封通知邮件。零垃圾邮件，零追踪像素。",
         "wl.emailLabel": "邮箱地址",
         "wl.placeholder": "you@domain.dev",
         "wl.btn": "加入候补",
-        "wl.hint": "你的邮箱仅用于 Cloud Cryo 上线通知。查看 <a href=\"./privacy.html\">隐私政策</a>。",
-        "footer.copy": "<strong style=\"color:var(--text);font-family:var(--mono);\">Continuum</strong> © 2026 · MIT 开源本地无损 AI 记忆层与客户端加密备份",
+        "wl.hint": "仅用于发送 Cloud Cryo 上线通知。查看 <a href=\"./privacy.html\">隐私政策</a>。",
+        "footer.copy": "<strong>Continuum</strong> · MIT 开源本地无损 AI 记忆层与客户端加密备份 · v0.3.0",
         "footer.health": "同步节点状态",
         "footer.privacy": "隐私政策",
         "footer.terms": "服务条款",
@@ -1294,16 +820,34 @@ python3 -m continuum mcp</pre>
         "status.submitting": "提交中...",
         "status.mailto": "正在打开邮件客户端向 hello@continuumspec.com 确认。",
         "status.joinedBtn": "已加入",
-        "status.success": "已加入 Cloud Cryo 候补名单，多 GB 加密库开放时我们会第一时间通知你。",
-        "status.error": "暂无法连接候补服务，请稍后重试或直接发信至 hello@continuumspec.com。"
+        "status.success": "已加入 Cloud Cryo 候补名单，多 GB 客户端加密库开放时我们会第一时间通知你。",
+        "status.error": "暂无法连接候补接口，请稍后重试或直接发信至 hello@continuumspec.com。"
       }
     };
 
     let currentLang = "en";
+    let activeCodeTab = "cli";
     let waitlistSubmitted = false;
 
     function t(key) {
       return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function renderCodeTab(tabId) {
+      activeCodeTab = CODE_TABS[tabId] ? tabId : "cli";
+      const spec = CODE_TABS[activeCodeTab];
+      const fileEl = document.getElementById("codeTabFile");
+      const badgeEl = document.getElementById("codeTabBadge");
+      const preEl = document.getElementById("codeDisplay");
+      if (fileEl) fileEl.textContent = spec.file;
+      if (badgeEl) badgeEl.textContent = currentLang === "zh" ? spec.badgeZh : spec.badgeEn;
+      if (preEl) preEl.innerHTML = spec.html;
+
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        const isAct = btn.getAttribute("data-tab") === activeCodeTab;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
     }
 
     function applyLang(lang) {
@@ -1327,11 +871,16 @@ python3 -m continuum mcp</pre>
         if (key && dict[key] !== undefined) el.setAttribute("placeholder", dict[key]);
       });
 
-      const switcher = document.getElementById("langSwitcher");
-      if (switcher && switcher.value !== currentLang) switcher.value = currentLang;
+      document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+        const active = btn.getAttribute("data-lang-btn") === currentLang;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
 
-      const btn = document.getElementById("waitlistBtn");
-      if (btn && waitlistSubmitted) btn.textContent = t("status.joinedBtn");
+      renderCodeTab(activeCodeTab);
+
+      const wlBtn = document.getElementById("waitlistBtn");
+      if (wlBtn && waitlistSubmitted) wlBtn.textContent = t("status.joinedBtn");
     }
 
     async function detectAndInitLang() {
@@ -1341,7 +890,6 @@ python3 -m continuum mcp</pre>
         applyLang(urlLang);
         return;
       }
-
       try {
         const saved = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
         if (SUPPORTED_LANGS.includes(saved)) {
@@ -1369,24 +917,27 @@ python3 -m continuum mcp</pre>
     }
 
     (function () {
-      const switcher = document.getElementById("langSwitcher");
-      if (switcher) {
-        switcher.addEventListener("change", function () {
-          const chosen = switcher.value;
+      document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const chosen = btn.getAttribute("data-lang-btn");
           applyLang(chosen);
           try { localStorage.setItem(STORAGE_KEY, chosen); } catch (_) {}
         });
-      }
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderCodeTab(btn.getAttribute("data-tab"));
+        });
+      });
 
       detectAndInitLang();
 
-      const copyBtn = document.getElementById("copyQuickstartBtn");
-      const codeEl = document.getElementById("quickstartCode");
+      const copyBtn = document.getElementById("copyCodeBtn");
       let copyTimer = null;
-
-      if (copyBtn && codeEl) {
+      if (copyBtn) {
         copyBtn.addEventListener("click", async function () {
-          const text = codeEl.textContent || "";
+          const text = CODE_TABS[activeCodeTab].raw;
           let ok = false;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { ok = false; }
@@ -1407,14 +958,14 @@ python3 -m continuum mcp</pre>
           clearTimeout(copyTimer);
           if (ok) {
             copyBtn.classList.add("copied");
-            copyBtn.textContent = t("qs.copiedBtn");
+            copyBtn.textContent = t("fig1.copiedBtn");
           } else {
-            copyBtn.textContent = t("qs.copyFail");
+            copyBtn.textContent = t("fig1.copyFail");
           }
           copyTimer = setTimeout(function () {
             copyBtn.classList.remove("copied");
-            copyBtn.textContent = t("qs.copyBtn");
-          }, 2400);
+            copyBtn.textContent = t("fig1.copyBtn");
+          }, 2200);
         });
       }
 
